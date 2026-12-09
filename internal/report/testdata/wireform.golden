@@ -1,0 +1,4 @@
+zero: wire: msgs=0 need=0 unit=0 total=0 id=0
+whole: wire: msgs=1 need=1 unit=0 total=131072 id=20
+group: wire: msgs=12 need=8 unit=16384 total=196608 id=36
+wide: wire: msgs=4096 need=2048 unit=1048576 total=4294967296 id=0

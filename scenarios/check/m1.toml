@@ -1,0 +1,20 @@
+# m1 at seed 1024: stock gossipsub (the whole arm) diffusing one 1 MiB payload through 100 nodes,
+# with geographic latencies and 50/100 Mbps links.
+#
+# One of the cells each structural change of the tree was checked with against v0.1.0 (README.md, "Status").
+# Made from the environment the check's runner hands the cell binary (wavetank convert). The runner also
+# sets GOMAXPROCS=2 and passes -test.timeout=30m.
+
+cell = "payload"
+segment_arms = "whole"
+segment_deadline_ms = 3000
+segment_degree = 70
+segment_det_rand = 1
+segment_down_mbps = 100
+segment_latency_model = "geo"
+segment_mesh_sizes = 100
+segment_messages = 1
+segment_payload_bytes = 1048576
+segment_seed = 1024
+segment_slow_tests = 1
+segment_up_mbps = 50

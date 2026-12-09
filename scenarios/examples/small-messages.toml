@@ -1,0 +1,54 @@
+# One slot of small messages on 100 nodes in five uplink tiers, every message whole on stock gossipsub, over the
+# slot's background traffic, to start from: the knobs of ../check/m5off.toml, explained, but segment_slow_tests,
+# which only the payload cell reads. Run it from the repository with
+#
+#   go run ./cmd/wavetank run scenarios/examples/small-messages.toml
+#
+# `wavetank knobs smsg` lists the small-messages knobs.
+
+# The cell: TestSmallMessages, which runs slots of small messages on one network.
+cell = "small"
+
+# The arm: whole is stock gossipsub, each message sent whole.
+segment_arms = "whole"
+
+# The network: 100 nodes in five tiers, name:count:down/up in Mbps, placed by index from node 0; a random regular
+# graph of degree 50; latencies between five regions.
+segment_mesh_sizes = 100
+segment_tiers = "pools:10:10000/10000,vps:60:500/500,upper:10:200/100,mid:10:100/50,home:10:50/25"
+segment_degree = 50
+segment_latency_model = "geo"
+segment_no_sign = 1                  # unsigned, authorless messages, as Ethereum's consensus layer sends them
+segment_fail_queue_size = 1000       # gossipsub's outbound queue to each peer
+segment_payload_bytes = 2548
+segment_deadline_ms = 3000
+
+# The slot: one slot of 12 s. In it, 16 messages of 2548 bytes on each of two subnets, released 3 s into the slot
+# all at once (no spread), read at 5 s. The pools tier counts them (the aggregators); each subnet's members are drawn
+# by tier. Every node verifies each message in 32 us of virtual time on 4 workers, behind a queue of 1000.
+smsg_slots = 1
+smsg_slot_ms = 12000
+smsg_count = 16
+smsg_bytes = 2548
+smsg_subnets = 2
+smsg_release_ms = 3000
+smsg_spread_ms = 0
+smsg_deadline_ms = 5000
+smsg_aggregators = "tier:pools"
+smsg_members = "pools:all,vps:both8,upper:each2,mid:each2"
+smsg_verify_us = 32
+smsg_verify_workers = 4
+smsg_validate_queue = 1000
+
+# The background, one kind a ";": a block at 0 ms, a 1 MiB payload and 128 column topics at 1 s, 64 aggregates
+# staggered from 7.2 s, and 512 PTC votes at 9 s, each with its size, cutoff, publishers and members (the knob's
+# line in docs/knobs.md gives every field).
+smsg_bg = "block topics=1 count=1 bytes=274432 at=0 cutoff=3000 pubs=proposer:pools members=all;payload topics=1 count=1 bytes=1048576 at=1000 cutoff=6000 pubs=proposer:pools members=all;columns topics=128 count=1 bytes=43008 at=1000 cutoff=6000 pubs=proposer:pools members=pools:all,vps:16,upper:8,mid:8,home:8;aggregates topics=1 count=64 bytes=266240 at=7200 cutoff=12000 pubs=tier:pools members=all stagger=4:4800:600 skip=covered ignore=subset;ptc topics=1 count=512 bytes=2454 at=9000 cutoff=12000 pubs=uniform members=all"
+
+# Run the nodes in 8 partitions, each its own simulation bubble, joined by an exchange that is exact
+# while SMSG_WINDOW_US stays below every latency between partitions (docs/knobs.md).
+smsg_parts = 8
+
+# The seed, and gossipsub's mesh draw tied to it.
+segment_seed = 1024
+segment_det_rand = 1

@@ -1,0 +1,32 @@
+# One 1 MiB payload diffused through 100 nodes by stock gossipsub, to start from: the knobs of ../check/m1.toml,
+# explained, but segment_slow_tests, which changes only the default sizes and rates, both set here. Run it from the
+# repository with
+#
+#   go run ./cmd/wavetank run scenarios/examples/gossipsub-payload.toml
+#
+# and change one knob a run with -set (go run ./cmd/wavetank run -set segment_seed=7 ...). `wavetank knobs` lists
+# every knob; docs/knobs.md is the same list.
+
+# The cell: TestQ6RealisticMesh, which diffuses payloads through one network.
+cell = "payload"
+
+# The arm: whole is stock gossipsub, each message sent whole.
+segment_arms = "whole"
+
+# The network: 100 nodes on a random regular graph of degree 70, with one-way latencies between five regions
+# (geo), and every node on a 50 Mbps uplink and a 100 Mbps downlink.
+segment_mesh_sizes = 100
+segment_degree = 70
+segment_latency_model = "geo"
+segment_up_mbps = 50
+segment_down_mbps = 100
+
+# The workload: one message of 1 MiB, read against a 3 s deadline (the deadline reports; it does not stop the run).
+segment_messages = 1
+segment_payload_bytes = 1048576
+segment_deadline_ms = 3000
+
+# The seed: the topology and every draw keyed to it. segment_det_rand ties gossipsub's mesh draw to it too, so two
+# runs of one seed build the same meshes.
+segment_seed = 1024
+segment_det_rand = 1

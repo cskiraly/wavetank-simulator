@@ -1,0 +1,19 @@
+=== slot 1/1: 100 messages, 254 B wire mean, from 97 publishers (3 messages from datacenter nodes); release to hand-off at most 1.5ms; mesh at the slot's start min 6 med 8 max 12 (sum 812)
+=== slot 4/4: 3 messages, 3 B wire mean, from 1 publishers (messages by publisher tier: pools 3, upper 41, mid 56); release to hand-off at most 0s; mesh at the slot's start  (sum 0)
+CARRY-OVER: the previous slot ended with 17 aggregator pairs undelivered; any of its traffic still moving is in this slot's bytes
+CARRY-OVER: 1 first deliveries in this slot were of earlier slots' messages
+aggregators (16): 1584 pairs; from release p50 212ms p90 480ms p99 2000ms max censored; by the cutoff (5s after the slot's start) 1580/1584 (0.9975); undelivered at the slot's end 2; messages at every one by the cutoff 97/100
+all nodes (100): 9900 pairs; from release p50 0ms p90 0ms p99 1ms max 4000ms; by the cutoff (5s after the slot's start) 9900/9900 (1.0000); undelivered at the slot's end 0; messages at every one by the cutoff 100/100
+subnet 1 (52 members): 0 pairs; from release p50 censored p90 censored p99 censored max censored; by the cutoff (0s after the slot's start) 0/0 (0.0000); undelivered at the slot's end 0; messages at every one by the cutoff 0/0
+tier pools (16): 3 pairs; from release p50 300ms p90 censored p99 censored max censored; by the cutoff (5s after the slot's start) 1/3 (0.3333); undelivered at the slot's end 1; messages at every one by the cutoff 0/1
+aggregators (16) by the collection cutoffs of kind aggregates: 4.8s 1200/1584 (0.7576), 5.4s 1584/1584 (1.0000), 6s 0/0 (0.0000)
+aggregators (0) by the collection cutoffs of kind x: 
+own sends: publisher in the subnet (mesh) 60 messages, frames pushed at the release 480 (8.00 a message, min 0, max 9), messages with none 1, frames sent later 3; publisher outside it (fanout) 0 messages, frames pushed at the release 0 (0.00 a message, min 0, max 0), messages with none 0, frames sent later 0
+bytes [pools 16] per node p50/p99: received data 2548000/3000001, control 12345/99999, link 3100000/4000000; written 5000000/9000000; data received over 100 x 2548 B (duplicates included) p50 10.00; frames received p50 104; duplicates p50 4, IDONTWANT sent p50 98
+bytes [mid 1] per node p50/p99: received data 0/0, control 0/0, link 0/0; written 0/0; data received over 3 x 2 B (duplicates included) p50 0.00; frames received p50 0; duplicates p50 0, IDONTWANT sent p50 0
+written [upper] per node p50/p99 of its own totals: data (push + answers; each frame's whole publish field, topic and tags included, where received data is the payload alone) 2600000/7800000, control (IHAVE + IWANT + IDONTWANT/HAVE + GRAFT/PRUNE + other) 40000/120000; each kind's p99 on its own (they neither sum nor give the totals' tails, as the upload line's medians do not sum to its total): push 7000000, answers 800000, IHAVE 50000, IWANT 4000, IDONTWANT/HAVE 60000, GRAFT/PRUNE 300, other 12; push/answer split derived
+data frames received per message 104.00, answers written per message 0.73 (the mesh's one-forward count, sum of mesh sizes - (n - 1) = 713); IDONTWANT sent per message 98.00; RPCs dropped at the outbound queue or otherwise 0; push/answer split derived
+data frames received per message 0.33, answers written per message 0.00 (no one-forward count: the mesh sizes are over every subnet's topic); IDONTWANT sent per message 0.67; RPCs dropped at the outbound queue or otherwise 5; push/answer split derived
+rejected messages: a 1, validation ignored 69, validation throttled 3
+cpu: 32ms a message on 4 workers; no validations
+cpu: 32ms a message on 4 workers, own messages free; 9900 validations; busy share of the 12s slot p50 0.0661 max 0.1235; wait for a worker over all validations p50 0s p99 96ms, longest 128.000001ms (pubsub's own queue and throttle are before this wait, their refusals among the rejected)

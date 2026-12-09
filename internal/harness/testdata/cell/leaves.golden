@@ -1,0 +1,18 @@
+SEGMENT_STRUCTURED_IDS="", forced false: structured false, 0 options
+  whole (2602 B): id 20 B, md5 6e69424f573d5a0048f47cd86853eab4; id width 20
+  segment 0, prefixed (1233 B): id 20 B, md5 0426aaa2082bc22bf6c502fca2195712; id width 20
+  segment 0, unprefixed (1147 B): id 20 B, md5 448988f66be894a3d43ae30d2d5db736; id width 20
+SEGMENT_STRUCTURED_IDS="", forced true: structured true, 1 options
+  whole (2602 B): id 20 B, md5 6e69424f573d5a0048f47cd86853eab4; id width 20
+  segment 0, prefixed (1233 B): id 101 B, md5 f21131df8cdaa66d2a67040b49f0bfee; id width 101
+  segment 0, unprefixed (1147 B): id 20 B, md5 448988f66be894a3d43ae30d2d5db736; id width 20
+SEGMENT_STRUCTURED_IDS="1", forced false: structured true, 1 options
+  whole (2602 B): id 20 B, md5 6e69424f573d5a0048f47cd86853eab4; id width 20
+  segment 0, prefixed (1233 B): id 101 B, md5 f21131df8cdaa66d2a67040b49f0bfee; id width 101
+  segment 0, unprefixed (1147 B): id 20 B, md5 448988f66be894a3d43ae30d2d5db736; id width 20
+SEGMENT_STRUCTURED_IDS="1", forced true: structured true, 1 options
+  whole (2602 B): id 20 B, md5 6e69424f573d5a0048f47cd86853eab4; id width 20
+  segment 0, prefixed (1233 B): id 101 B, md5 f21131df8cdaa66d2a67040b49f0bfee; id width 101
+  segment 0, unprefixed (1147 B): id 20 B, md5 448988f66be894a3d43ae30d2d5db736; id width 20
+SEGMENT_STRICT="": strict false
+SEGMENT_STRICT="1": strict true

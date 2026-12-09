@@ -1,0 +1,91 @@
+== A, streams open at 0s
+upload {PushBytes:0 AnswerBytes:0 PushFrames:0 AnswerFrames:0 PushRPCs:0 AnswerRPCs:0 MaxPushFrames:0 MaxAnswerFrames:0 IHaveBytes:0 IWantBytes:0 IDontWantBytes:0 GraftPruneBytes:0 OtherBytes:0 Writes:0 AllBytes:0 IHaveIDs:0 IHaveBitmaps:0 IWantIDs:0 IWantAsks:0 IDontWantIDs:0 IDontWantBitmaps:0 BoundFrames:0 BoundBytes:0}
+push frames to:
+pushes per frame:
+times: ihave [] push [] answer []
+asks received 0, from the mesh 0; read whole 0 bytes
+outbound "" {QueuedBytes:0 PeakQueuedBytes:0 WriteBlocked:0s Writes:0 MaxWrite:0s RepairFrames:0 RepairBytes:0}
+outbound "p1" {QueuedBytes:0 PeakQueuedBytes:0 WriteBlocked:0s Writes:0 MaxWrite:0s RepairFrames:0 RepairBytes:0}
+ledger: 0 records, unasked 0
+== A, an answer and a push at 2ms
+upload {PushBytes:9 AnswerBytes:9 PushFrames:1 AnswerFrames:1 PushRPCs:1 AnswerRPCs:1 MaxPushFrames:1 MaxAnswerFrames:1 IHaveBytes:0 IWantBytes:0 IDontWantBytes:0 GraftPruneBytes:0 OtherBytes:2 Writes:2 AllBytes:20 IHaveIDs:0 IHaveBitmaps:0 IWantIDs:0 IWantAsks:0 IDontWantIDs:0 IDontWantBitmaps:0 BoundFrames:0 BoundBytes:0}
+push frames to: "p1"=1
+pushes per frame: m3=1
+times: ihave [] push [2ms] answer [2ms]
+asks received 2, from the mesh 0; read whole 29 bytes
+outbound "" {QueuedBytes:0 PeakQueuedBytes:10 WriteBlocked:2ms Writes:1 MaxWrite:2ms RepairFrames:0 RepairBytes:0}
+outbound "p1" {QueuedBytes:0 PeakQueuedBytes:10 WriteBlocked:0s Writes:1 MaxWrite:0s RepairFrames:0 RepairBytes:0}
+ledger: 0 records, unasked 0
+== A, the bound at 3ms
+upload {PushBytes:27 AnswerBytes:36 PushFrames:3 AnswerFrames:4 PushRPCs:2 AnswerRPCs:3 MaxPushFrames:2 MaxAnswerFrames:2 IHaveBytes:0 IWantBytes:0 IDontWantBytes:0 GraftPruneBytes:0 OtherBytes:5 Writes:5 AllBytes:68 IHaveIDs:0 IHaveBitmaps:0 IWantIDs:0 IWantAsks:0 IDontWantIDs:0 IDontWantBitmaps:0 BoundFrames:2 BoundBytes:18}
+push frames to: "p1"=3
+pushes per frame: m3=1 m6=1 m7=1
+times: ihave [] push [2ms 3ms] answer [2ms 3ms 3ms]
+asks received 4, from the mesh 0; read whole 60 bytes
+outbound "" {QueuedBytes:0 PeakQueuedBytes:19 WriteBlocked:3ms Writes:3 MaxWrite:2ms RepairFrames:0 RepairBytes:0}
+outbound "p1" {QueuedBytes:0 PeakQueuedBytes:10 WriteBlocked:3ms Writes:2 MaxWrite:3ms RepairFrames:0 RepairBytes:0}
+ledger: 0 records, unasked 1
+== A, the ledger at 7ms
+upload {PushBytes:27 AnswerBytes:36 PushFrames:3 AnswerFrames:4 PushRPCs:2 AnswerRPCs:3 MaxPushFrames:2 MaxAnswerFrames:2 IHaveBytes:9 IWantBytes:12 IDontWantBytes:10 GraftPruneBytes:10 OtherBytes:11 Writes:7 AllBytes:115 IHaveIDs:1 IHaveBitmaps:0 IWantIDs:2 IWantAsks:0 IDontWantIDs:2 IDontWantBitmaps:0 BoundFrames:2 BoundBytes:18}
+push frames to: "p1"=3
+pushes per frame: m3=1 m6=1 m7=1
+times: ihave [5ms] push [2ms 3ms] answer [2ms 3ms 3ms]
+asks received 4, from the mesh 0; read whole 121 bytes
+outbound "" {QueuedBytes:0 PeakQueuedBytes:19 WriteBlocked:3ms Writes:4 MaxWrite:2ms RepairFrames:0 RepairBytes:0}
+outbound "p1" {QueuedBytes:0 PeakQueuedBytes:38 WriteBlocked:4ms Writes:3 MaxWrite:3ms RepairFrames:0 RepairBytes:0}
+ledger: 3 records, unasked 5
+  r1: arrived 6ms from "" solicited false dups 0; asks ("p1" at 4ms dropped false)
+  r2: arrived - from "" solicited false dups 0; asks ("p1" at 5ms dropped true)
+  r3: arrived 6ms from "" solicited true dups 1; asks ("" at 5ms dropped false)
+== A, the mesh and the heartbeats at 8ms
+upload {PushBytes:27 AnswerBytes:36 PushFrames:3 AnswerFrames:4 PushRPCs:2 AnswerRPCs:3 MaxPushFrames:2 MaxAnswerFrames:2 IHaveBytes:9 IWantBytes:12 IDontWantBytes:10 GraftPruneBytes:10 OtherBytes:11 Writes:7 AllBytes:115 IHaveIDs:1 IHaveBitmaps:0 IWantIDs:2 IWantAsks:0 IDontWantIDs:2 IDontWantBitmaps:0 BoundFrames:2 BoundBytes:18}
+push frames to: "p1"=3
+pushes per frame: m3=1 m6=1 m7=1
+times: ihave [5ms] push [2ms 3ms] answer [2ms 3ms 3ms]
+asks received 7, from the mesh 2; read whole 156 bytes
+outbound "" {QueuedBytes:0 PeakQueuedBytes:19 WriteBlocked:3ms Writes:4 MaxWrite:2ms RepairFrames:0 RepairBytes:0}
+ledger: 3 records, unasked 5
+  r1: arrived 6ms from "" solicited false dups 0; asks ("p1" at 4ms dropped false)
+  r2: arrived - from "" solicited false dups 0; asks ("p1" at 5ms dropped true)
+  r3: arrived 6ms from "" solicited true dups 1; asks ("" at 5ms dropped false)
+== A, reset at 9ms
+upload {PushBytes:0 AnswerBytes:0 PushFrames:0 AnswerFrames:0 PushRPCs:0 AnswerRPCs:0 MaxPushFrames:0 MaxAnswerFrames:0 IHaveBytes:0 IWantBytes:0 IDontWantBytes:0 GraftPruneBytes:0 OtherBytes:0 Writes:0 AllBytes:0 IHaveIDs:0 IHaveBitmaps:0 IWantIDs:0 IWantAsks:0 IDontWantIDs:0 IDontWantBitmaps:0 BoundFrames:0 BoundBytes:0}
+push frames to:
+pushes per frame:
+times: ihave [] push [] answer []
+asks received 0, from the mesh 0; read whole 156 bytes
+outbound "" {QueuedBytes:0 PeakQueuedBytes:19 WriteBlocked:3ms Writes:4 MaxWrite:2ms RepairFrames:0 RepairBytes:0}
+ledger: 3 records, unasked 5
+  r1: arrived 6ms from "" solicited false dups 0; asks ("p1" at 4ms dropped false)
+  r2: arrived - from "" solicited false dups 0; asks ("p1" at 5ms dropped true)
+  r3: arrived 6ms from "" solicited true dups 1; asks ("" at 5ms dropped false)
+== A, a push after the reset at 9ms
+upload {PushBytes:9 AnswerBytes:0 PushFrames:1 AnswerFrames:0 PushRPCs:1 AnswerRPCs:0 MaxPushFrames:1 MaxAnswerFrames:0 IHaveBytes:0 IWantBytes:0 IDontWantBytes:0 GraftPruneBytes:0 OtherBytes:1 Writes:1 AllBytes:10 IHaveIDs:0 IHaveBitmaps:0 IWantIDs:0 IWantAsks:0 IDontWantIDs:0 IDontWantBitmaps:0 BoundFrames:0 BoundBytes:0}
+push frames to: ""=1
+pushes per frame: m3=1
+times: ihave [] push [9ms] answer []
+asks received 0, from the mesh 0; read whole 156 bytes
+outbound "" {QueuedBytes:0 PeakQueuedBytes:19 WriteBlocked:3ms Writes:5 MaxWrite:2ms RepairFrames:0 RepairBytes:0}
+ledger: 3 records, unasked 5
+  r1: arrived 6ms from "" solicited false dups 0; asks ("p1" at 4ms dropped false)
+  r2: arrived - from "" solicited false dups 0; asks ("p1" at 5ms dropped true)
+  r3: arrived 6ms from "" solicited true dups 1; asks ("" at 5ms dropped false)
+== B, hooked at 11ms
+upload {PushBytes:0 AnswerBytes:9 PushFrames:0 AnswerFrames:1 PushRPCs:0 AnswerRPCs:1 MaxPushFrames:0 MaxAnswerFrames:1 IHaveBytes:0 IWantBytes:0 IDontWantBytes:0 GraftPruneBytes:0 OtherBytes:1 Writes:1 AllBytes:10 IHaveIDs:0 IHaveBitmaps:0 IWantIDs:0 IWantAsks:0 IDontWantIDs:0 IDontWantBitmaps:0 BoundFrames:1 BoundBytes:9}
+push frames to:
+pushes per frame:
+times: ihave [] push [] answer [11ms]
+asks received 1, from the mesh 1; read whole 38 bytes
+ledger: 2 records, unasked 0
+  o1: arrived 11ms from "" solicited false dups 0; asks ("p1" at 10ms dropped false)
+  o2: arrived - from "" solicited false dups 0; asks ("p1" at 10ms dropped true)
+== C, the ledger off at 11ms
+upload {PushBytes:0 AnswerBytes:0 PushFrames:0 AnswerFrames:0 PushRPCs:0 AnswerRPCs:0 MaxPushFrames:0 MaxAnswerFrames:0 IHaveBytes:0 IWantBytes:0 IDontWantBytes:0 GraftPruneBytes:0 OtherBytes:0 Writes:0 AllBytes:0 IHaveIDs:0 IHaveBitmaps:0 IWantIDs:0 IWantAsks:0 IDontWantIDs:0 IDontWantBitmaps:0 BoundFrames:0 BoundBytes:0}
+push frames to:
+pushes per frame:
+times: ihave [] push [] answer []
+asks received 1, from the mesh 0; read whole 28 bytes
+ledger off
+== announce over the three
+announce rate: 4 (peer, heartbeat) pairs, 10 control RPCs (3 carrying IHAVE); control RPCs per peer per heartbeat p50 1 p90 7 p99 7 max 7, over 10: 0.0%; IHAVE-bearing p50 1 p90 1 p99 1 max 1, over 10: 0.0%
+registry: 3 is C true, 5 is B true, 4 is none true

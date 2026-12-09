@@ -1,0 +1,5 @@
+none: announce rate: no (peer, heartbeat) pairs observed
+ignored: announce rate: no (peer, heartbeat) pairs observed
+few: announce rate: 5 (peer, heartbeat) pairs, 18 control RPCs (5 carrying IHAVE); control RPCs per peer per heartbeat p50 2 p90 11 p99 11 max 11, over 10: 20.0%; IHAVE-bearing p50 1 p90 2 p99 2 max 2, over 10: 0.0%
+spread: announce rate: 100 (peer, heartbeat) pairs, 5050 control RPCs (1650 carrying IHAVE); control RPCs per peer per heartbeat p50 51 p90 91 p99 100 max 100, over 10: 90.0%; IHAVE-bearing p50 17 p90 30 p99 33 max 33, over 10: 68.0%
+overflow: announce rate: 4 (peer, heartbeat) pairs, 1556 control RPCs (555 carrying IHAVE); control RPCs per peer per heartbeat p50 255 p90 255 p99 255 max 1000, over 10: 75.0%; IHAVE-bearing p50 254 p90 255 p99 255 max 300, over 10: 50.0%

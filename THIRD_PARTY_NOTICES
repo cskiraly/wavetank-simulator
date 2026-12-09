@@ -1,0 +1,87 @@
+Third-party notices
+
+Wavetank is licensed under the GNU General Public License, version 3 or later (COPYING). Its tree
+carries code that follows go-libp2p (2). Its binaries link three modified dependencies through forks
+that go.mod names: simnet (1), which Wavetank carried in its tree until v0.1.0, so its changes and
+license are listed here; and go-libp2p-pubsub (MIT and Apache-2.0) and go-waggle (MIT), whose
+changes are in their forks' histories and whose licenses come with their modules.
+
+
+1. simnet, through the fork github.com/cskiraly/simnet
+
+go.mod puts github.com/cskiraly/simnet (branch wavetank, commit 458d24a) in place of
+github.com/marcopolo/simnet, so every Wavetank binary links simnet v0.0.7 (github.com/marcopolo/simnet,
+Copyright 2025 Marco Munizaga) with the eight changes listed below, made by Csaba Kiraly in 2026 and
+kept on the fork's branch, one commit each (changes 1 and 2 in one). simnet is distributed under its
+license, reproduced below.
+
+The changes to simnet v0.0.7:
+
+  1. 2026-08-30, ratelink.go: the token bucket may hold a few milliseconds of line rate, so that a
+     link driven on the real clock delivers its rated speed (a 50 Mbps link delivered about
+     21 Mbps to a 1400-byte flow).
+  2. 2026-08-30, ratelink.go, simlink.go: the burst window is a link setting (BurstWindow), zero
+     by default, which keeps the burst at one MTU: exact under a virtual clock (testing/synctest).
+  3. 2026-09-19, simlink.go: CoDel's target and interval can be set through
+     SIMNET_CODEL_TARGET_MS and SIMNET_CODEL_INTERVAL_MS; unset, they are Linux's defaults.
+  4. 2026-09-20, codel.go, fq_codel.go, simlink.go, simnet.go: each queue counts CoDel's drops,
+     and Simnet.LinkStats reports every link's counters, each direction apart.
+  5. 2026-09-20, fq_codel.go: FQ-CoDel runs both of CoDel's drop rules, not only the sojourn-time
+     half.
+  6. 2026-10-22, simnet.go: Simnet.ConnStats reports what each socket has received.
+  7. 2026-12-01, partition.go, router.go, simnet.go: a network can run in partitions, each a
+     Simnet in its own synctest bubble, joined by an exchange of packets in time windows.
+  8. 2026-12-01, partition.go: every partition can meet the others at one virtual instant
+     (Exchange.Meet).
+
+simnet's license:
+
+  Copyright 2025 Marco Munizaga
+
+  Redistribution and use in source and binary forms, with or without modification, are permitted
+  provided that the following conditions are met:
+
+  1. Redistributions of source code must retain the above copyright notice, this list of
+     conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright notice, this list of
+     conditions and the following disclaimer in the documentation and/or other materials provided
+     with the distribution.
+
+  3. Neither the name of the copyright holder nor the names of its contributors may be used to
+     endorse or promote products derived from this software without specific prior written
+     permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR
+  IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+  FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+  CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY
+  WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+2. go-libp2p, in internal/network/partition.go
+
+NewSimHost in internal/network/partition.go follows newBlankHost in go-libp2p v0.51.0's
+x/simlibp2p/libp2p.go (github.com/libp2p/go-libp2p) step by step. go-libp2p's license:
+
+  The MIT License (MIT)
+
+  Copyright (c) 2014 Juan Batiz-Benet
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+  associated documentation files (the "Software"), to deal in the Software without restriction,
+  including without limitation the rights to use, copy, modify, merge, publish, distribute,
+  sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all copies or
+  substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+  NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+  DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+  OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

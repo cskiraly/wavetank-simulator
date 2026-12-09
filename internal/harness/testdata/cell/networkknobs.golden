@@ -1,0 +1,174 @@
+# the link tiers
+defaults: tiers nil true
+SEGMENT_TIERS=pools:10:10000/10000,vps:60:500/500,upper:10:200/100,mid:10:100/50,home:10:50/25:
+  tier pools: 10 nodes, down 10000000000, up 10000000000 bit/s
+  tier vps: 60 nodes, down 500000000, up 500000000 bit/s
+  tier upper: 10 nodes, down 200000000, up 100000000 bit/s
+  tier mid: 10 nodes, down 100000000, up 50000000 bit/s
+  tier home: 10 nodes, down 50000000, up 25000000 bit/s
+  link tiers (down/up): pools 10 (nodes 0-9) 10000/10000 Mbps, vps 60 (nodes 10-69) 500/500 Mbps, upper 10 (nodes 70-79) 200/100 Mbps, mid 10 (nodes 80-89) 100/50 Mbps, home 10 (nodes 90-99) 50/25 Mbps
+  link block: 10 nodes, down 10000000000, up 10000000000 bit/s
+  link block: 60 nodes, down 500000000, up 500000000 bit/s
+  link block: 10 nodes, down 200000000, up 100000000 bit/s
+  link block: 10 nodes, down 100000000, up 50000000 bit/s
+  link block: 10 nodes, down 50000000, up 25000000 bit/s
+  tier of each node: 100 [0x10 1x60 2x10 3x10 4x10]
+  range of pools: [0, 10) true
+  range of vps: [10, 70) true
+  range of upper: [70, 80) true
+  range of mid: [80, 90) true
+  range of home: [90, 100) true
+  range of none: [0, 0) false
+parse "pools:100:10000/10000,vps:75:500/500,upper:6:200/100,mid:6:100/50" at 187: <nil>
+  link tiers (down/up): pools 100 (nodes 0-99) 10000/10000 Mbps, vps 75 (nodes 100-174) 500/500 Mbps, upper 6 (nodes 175-180) 200/100 Mbps, mid 6 (nodes 181-186) 100/50 Mbps
+parse "" at 100: tier "" is not name:count:down/up
+parse "pools:10:10000/10000" at 100: the tiers count 10 nodes, the network 100
+parse "pools:10" at 100: tier "pools:10" is not name:count:down/up
+parse ":100:1/1" at 100: tier ":100:1/1": a name is one word
+parse "a b:100:1/1" at 100: tier "a b:100:1/1": a name is one word
+parse "a:10:1/1,a:90:1/1" at 100: tier "a" named twice
+parse "a:0:1/1" at 100: tier "a": count "0" is not a whole number above 0
+parse "a:x:1/1" at 100: tier "a": count "x" is not a whole number above 0
+parse "a:100:1" at 100: tier "a": link "1" is not down/up
+parse "a:100:0/1" at 100: tier "a": rate "0" is not a whole number of Mbps above 0
+parse "a:100:1/x" at 100: tier "a": rate "x" is not a whole number of Mbps above 0
+parse "a:60:1/1,b:41:1/1" at 100: the tiers count 101 nodes, the network 100
+# the delay the tiers add
+SEGMENT_TIERS=pools:10:10000/10000,vps:60:500/500,upper:10:200/100,mid:10:100/50,home:10:50/25:
+  latency function nil true, summary ""
+SEGMENT_TIERS=pools:10:10000/10000,vps:60:500/500,upper:10:200/100,mid:10:100/50,home:10:50/25 SEGMENT_TIER_DELAY=mid:15:5,home:40:10:
+  base nil true: added delay on each sending node's egress: mid (nodes 80-89) +15 ms ± 5 ms, home (nodes 90-99) +40 ms ± 10 ms
+    packet 0 -> 1: 25ms
+    packet 85 -> 3: 44.682ms
+    packet 3 -> 85: 25ms
+    packet 95 -> 3: 63.651ms
+    packet 99 -> 0: 57.306ms
+    packet 99 -> 100: 25ms
+  base nil false: added delay on each sending node's egress: mid (nodes 80-89) +15 ms ± 5 ms, home (nodes 90-99) +40 ms ± 10 ms
+    packet 0 -> 1: 7ms
+    packet 85 -> 3: 26.682ms
+    packet 3 -> 85: 7ms
+    packet 95 -> 3: 45.651ms
+    packet 99 -> 0: 39.306ms
+    packet 99 -> 100: 7ms
+parse "mid:15:5,home:40:10", seed 7: error <nil>; every pair's delay: sum 55.10447s, 10000, md5 c22be48258bda3f1db87803702383828; 85->1 13.838ms, 1->85 0s, 95->1 38.491ms
+parse "mid:15:5,home:40:10", seed 1024: error <nil>; every pair's delay: sum 54.991771s, 10000, md5 aa36b71d05fbebc9d03afde25e2434b5; 85->1 13.085ms, 1->85 0s, 95->1 35.573ms
+parse "mid:15:20": part "mid:15:20": jitter "20" is not a whole number of ms at most the delay
+parse "none:5": part "none:5": want a SEGMENT_TIERS tier, each once
+parse "mid:15,mid:20": part "mid:20": want a SEGMENT_TIERS tier, each once
+parse "mid:x": part "mid:x": delay "x" is not a whole number of ms
+parse "mid": part "mid" is not <tier>:<ms>[:<jitter ms>]
+parse "mid:1:2:3": part "mid:1:2:3" is not <tier>:<ms>[:<jitter ms>]
+parse "mid:-1": part "mid:-1": delay "-1" is not a whole number of ms
+parse "mid:15:x": part "mid:15:x": jitter "x" is not a whole number of ms at most the delay
+# the link rates
+SEGMENT_UP_MBPS=50 SEGMENT_DOWN_MBPS=0 SEGMENT_MESH_MBPS=x SEGMENT_SLOW_UP_MBPS=-3:
+  SEGMENT_UP_MBPS, default 123: 50000000 bit/s
+  SEGMENT_DOWN_MBPS, default 123: 123 bit/s
+  SEGMENT_MESH_MBPS, default 123: 123 bit/s
+  SEGMENT_SLOW_UP_MBPS, default 123: 123 bit/s
+  SEGMENT_BUILDER_UP_MBPS, default 123: 123 bit/s
+# the datacenter and slow counts
+defaults at 100: datacenter 0, slow 0
+SEGMENT_DATACENTER_PCT=20 at 100: datacenter 19, slow 0
+SEGMENT_DATACENTER_PCT=20 at 1024: datacenter 204, slow 0
+SEGMENT_SLOW_PCT=10 at 100: datacenter 0, slow 9
+SEGMENT_SLOW_PCT=33 at 1024: datacenter 0, slow 337
+SEGMENT_DATACENTER_PCT=20 SEGMENT_SLOW_PCT=30 at 100: datacenter 19, slow 29
+SEGMENT_DATACENTER_PCT=50 SEGMENT_SLOW_PCT=50 at 100: datacenter 49, slow 49
+SEGMENT_DATACENTER_PCT=0 SEGMENT_SLOW_PCT=100 at 100: datacenter 0, slow 99
+# the regime rule
+defaults:
+  active false, rtt 0s, bytes 0, uplinks 0
+SEGMENT_A_REGIME_RULE=1 SEGMENT_PAYLOAD_BYTES=393216:
+  active true, rtt 50ms, bytes 393216, uplinks 100
+  node 0: uplink 10000000000, R 0.006291, push degree 4
+  node 10: uplink 500000000, R 0.125829, push degree 4
+  node 70: uplink 100000000, R 0.629146, push degree 4
+  node 80: uplink 50000000, R 1.258291, push degree 3
+  node 90: uplink 0, R 0.000000, push degree 4
+SEGMENT_A_REGIME_RULE=1 SEGMENT_PAYLOAD_BYTES=1048576 SEGMENT_A_REGIME_RTT_MS=80:
+  active true, rtt 80ms, bytes 1048576, uplinks 100
+  node 0: uplink 10000000000, R 0.010486, push degree 4
+  node 10: uplink 500000000, R 0.209715, push degree 4
+  node 70: uplink 100000000, R 1.048576, push degree 3
+  node 80: uplink 50000000, R 2.097152, push degree 2
+  node 90: uplink 0, R 0.000000, push degree 4
+SEGMENT_A_REGIME_RULE=1 SEGMENT_PAYLOAD_BYTES=131072 SEGMENT_A_REGIME_RTT_MS=x:
+  active true, rtt 50ms, bytes 131072, uplinks 100
+  node 0: uplink 10000000000, R 0.002097, push degree 4
+  node 10: uplink 500000000, R 0.041943, push degree 4
+  node 70: uplink 100000000, R 0.209715, push degree 4
+  node 80: uplink 50000000, R 0.419430, push degree 4
+  node 90: uplink 0, R 0.000000, push degree 4
+# the segment size
+defaults: 32768 B
+SEGMENT_SIZE_BYTES=16384: 16384 B
+SEGMENT_SIZE_BYTES=32768: 32768 B
+# the graph's degree, seed and edges
+SEGMENT_DEGREE= at 100: degree 20
+SEGMENT_DEGREE=70 at 100: degree 70
+SEGMENT_DEGREE=16 at 100: degree 16
+SEGMENT_DEGREE=70 at 1024: degree 70
+SEGMENT_DEGREE= at 16: degree 15
+SEGMENT_DEGREE= at 15: degree 14
+SEGMENT_DEGREE=20 at 11: degree 10
+SEGMENT_DEGREE=3 at 9: degree 2
+SEGMENT_DEGREE=1 at 5: degree 2
+SEGMENT_DEGREE=-5 at 100: degree 2
+SEGMENT_SEED=: seed 7
+SEGMENT_SEED=1026: seed 1026
+SEGMENT_SEED=18446744073709551615: seed 18446744073709551615
+defaults at 100: edges 1000, md5 88eb4321a6d6c3c00be20806905cd98f; degrees 20 to 20, connected true; first [{0 4} {0 8} {0 12} {0 24}]
+SEGMENT_SEED=1026 at 100: edges 1000, md5 c4645450043537d0702482a08e7b3f54; degrees 20 to 20, connected true; first [{0 9} {0 10} {0 14} {0 17}]
+SEGMENT_DEGREE=16 SEGMENT_SEED=1024 at 100: edges 800, md5 723336c8db6c4a48278b3aaeaa199b03; degrees 16 to 16, connected true; first [{0 1} {0 2} {0 13} {0 15}]
+defaults at 500: edges 5000, md5 97b28dad44d91e5dacdeed28e6e576db; degrees 20 to 20, connected true; first [{0 33} {0 60} {0 80} {0 86}]
+# the fault sets
+defaults at 100: withholders nil; spoofers nil
+SEGMENT_FAIL_WITHHOLD_PCT=10 SEGMENT_FAIL_IDW_SPOOF_PCT=10 at 100: withholders 10 [6 10 15 22 41 42 61 85 98 99]; spoofers 10 [3 5 16 29 46 52 69 73 75 82]
+SEGMENT_FAIL_WITHHOLD_PCT=33 SEGMENT_FAIL_IDW_SPOOF_PCT=50 at 100: withholders 33 [2 6 7 10 13 15 18 22 23 35 36 37 40 41 42 43 52 55 59 60 61 70 77 79 81 84 85 86 89 90 93 98 99]; spoofers 50 [1 3 4 5 10 11 13 15 16 17 18 22 26 29 30 31 36 37 39 40 43 46 49 51 52 53 54 55 58 60 62 63 68 69 72 73 74 75 79 81 82 84 86 87 88 90 91 95 96 99]
+SEGMENT_FAIL_WITHHOLD_PCT=60 SEGMENT_SEED=1026 at 100: withholders 59 [1 2 3 4 5 6 7 8 9 10 11 12 15 17 19 20 23 24 26 28 29 33 34 35 36 37 39 41 42 43 47 48 53 54 57 62 65 68 69 74 75 76 77 78 79 81 82 85 87 89 91 92 93 94 95 96 97 98 99]; spoofers nil
+SEGMENT_FAIL_WITHHOLD_PCT=5 SEGMENT_FAIL_IDW_SPOOF_PCT=99 at 10: withholders 1 [6]; spoofers 9 [1 2 3 4 5 6 7 8 9]
+SEGMENT_FAIL_WITHHOLD_PCT=20 SEGMENT_FAIL_IDW_SPOOF_PCT=20 at 1024: withholders 205, md5 3449b90b79c35a7b75b0a328ea7da961; spoofers 205, md5 a2ea15ece099088f555bfc0fc1fd59c8
+defaults at 100: narrow 0, holders []
+SEGMENT_FAIL_PUBLISH_NARROW=2:3 at 100: narrow 2, holders [1 2 3]
+SEGMENT_FAIL_PUBLISH_NARROW=2:3 SEGMENT_FAIL_WITHHOLD_PCT=10 SEGMENT_FAIL_IDW_SPOOF_PCT=10 at 100: narrow 2, holders [1 2 4]
+SEGMENT_FAIL_PUBLISH_NARROW=1:5 SEGMENT_FAIL_WITHHOLD_PCT=33 SEGMENT_DATACENTER_PCT=20 SEGMENT_SLOW_PCT=10 at 100: narrow 1, holders [20 21 24 25 26]
+SEGMENT_SRC_PER_PEER=: source frames per mesh peer 0
+SEGMENT_SRC_PER_PEER=1: source frames per mesh peer 1
+SEGMENT_SRC_PER_PEER=3: source frames per mesh peer 3
+SEGMENT_DEADLINE_MS=: deadline 4s
+SEGMENT_DEADLINE_MS=3000: deadline 3s
+SEGMENT_DEADLINE_MS=250: deadline 250ms
+# the heterogeneity sweep
+defaults at 100: sweep on false, node classes slow [], dc []
+  uplinks nil
+SEGMENT_UPLINK_SIGMA=0 at 100: sweep on false, node classes slow [], dc []
+  uplinks nil
+SEGMENT_UPLINK_SIGMA=0.6 at 1: sweep on false, node classes slow [], dc []
+  uplinks nil
+SEGMENT_UPLINK_SIGMA=0.6 at 100: sweep on true, node classes slow [4 16 17 27 38 41 46 47 48 49 56 57 65 71 75 78 94 96 98], dc [13 15 29 37 51 55 63 77]
+  uplinks 100, md5 5607b0af33744bfc04244e3b4e38240f; first [50000000 46347913 83888019 74990374 16943053 47538623]
+  classes slow [4 16 17 27 38 41 46 47 48 49 56 57 65 71 75 78 94 96 98], dc [13 15 29 37 51 55 63 77]
+  uplink population: 99 nodes, arithmetic mean 50.0 Mbps, harmonic mean 35.7 Mbps; min 12.3 p10 21.0 p50 39.8 p90 96.6 max 170.7; slow(<mean/2) 19, dc(>2xmean) 8, at the clamp 2
+SEGMENT_UPLINK_SIGMA=0.6 SEGMENT_SEED=1026 at 100: sweep on true, node classes slow [6 15 18 20 21 25 27 35 37 39 47 49 52 54 57 58 59 65 84 92 95 97], dc [3 11 44 53 72 80 91]
+  uplinks 100, md5 82f6a3f063821348729215217c8030ee; first [50000000 54582049 36231955 155539902 58597138 57614338]
+  classes slow [6 15 18 20 21 25 27 35 37 39 47 49 52 54 57 58 59 65 84 92 95 97], dc [3 11 44 53 72 80 91]
+  uplink population: 99 nodes, arithmetic mean 50.0 Mbps, harmonic mean 33.1 Mbps; min 10.1 p10 17.2 p50 41.9 p90 93.8 max 160.3; slow(<mean/2) 22, dc(>2xmean) 7, at the clamp 2
+SEGMENT_UPLINK_SIGMA=1.0 SEGMENT_UPLINK_MEAN=harmonic at 100: sweep on true, node classes slow [4 9 10 11 12 16 17 21 24 25 27 33 34 35 36 38 39 41 42 44 46 47 48 49 52 56 57 59 62 65 71 72 73 75 78 81 87 88 90 93 94 95 96 98], dc [8 13 15 29 37 51 55 63 77 82 91]
+  uplinks 100, md5 23ad87215f8702f29a3353d112e98f8b; first [50000000 90833388 244171571 202552560 16976493 94755886]
+  classes slow [4 9 10 11 12 16 17 21 24 25 27 33 34 35 36 38 39 41 42 44 46 47 48 49 52 56 57 59 62 65 71 72 73 75 78 81 87 88 90 93 94 95 96 98], dc [8 13 15 29 37 51 55 63 77 82 91]
+  uplink population: 99 nodes, arithmetic mean 125.4 Mbps, harmonic mean 50.0 Mbps; min 10.0 p10 24.2 p50 70.4 p90 308.8 max 797.9; slow(<mean/2) 44, dc(>2xmean) 11, at the clamp 2
+SEGMENT_UPLINK_SIGMA=1.5 SEGMENT_UPLINK_MEAN=arithmetic at 100: sweep on true, node classes slow [1 4 5 7 9 10 11 12 16 17 18 19 21 24 25 26 27 30 31 33 34 35 36 38 39 41 42 43 44 46 47 48 49 52 54 56 57 58 59 61 62 65 67 69 71 72 73 75 78 81 85 86 87 88 90 92 93 94 95 96 98 99], dc [8 13 15 29 37 51 55 63 77 82 91]
+  uplinks 100, md5 a04df7066c63370cd09e8592f6c22f70; first [50000000 21685743 95575965 72212545 3260209 23105498]
+  classes slow [1 4 5 7 9 10 11 12 16 17 18 19 21 24 25 26 27 30 31 33 34 35 36 38 39 41 42 43 44 46 47 48 49 52 54 56 57 58 59 61 62 65 67 69 71 72 73 75 78 81 85 86 87 88 90 92 93 94 95 96 98 99], dc [8 13 15 29 37 51 55 63 77 82 91]
+  uplink population: 99 nodes, arithmetic mean 50.0 Mbps, harmonic mean 9.6 Mbps; min 3.3 p10 3.3 p50 14.8 p90 135.9 max 564.5; slow(<mean/2) 62, dc(>2xmean) 11, at the clamp 12
+SEGMENT_UPLINK_SIGMA=1.0 SEGMENT_UPLINK_CLAMP=3 at 100: sweep on true, node classes slow [4 9 10 11 12 16 17 21 25 27 34 35 36 38 39 41 42 44 46 47 48 49 56 57 59 62 65 71 72 73 75 78 81 87 88 90 93 94 95 96 98], dc [2 8 13 15 29 37 50 51 55 63 77 82 91]
+  uplinks 100, md5 551e8e1793ef16ae0799fa9d50f84b78; first [50000000 39088849 105075742 87165596 21139375 40776839]
+  classes slow [4 9 10 11 12 16 17 21 25 27 34 35 36 38 39 41 42 44 46 47 48 49 56 57 59 62 65 71 72 73 75 78 81 87 88 90 93 94 95 96 98], dc [2 8 13 15 29 37 50 51 55 63 77 82 91]
+  uplink population: 99 nodes, arithmetic mean 50.0 Mbps, harmonic mean 32.4 Mbps; min 21.1 p10 21.1 p50 30.3 p90 132.9 max 150.0; slow(<mean/2) 41, dc(>2xmean) 13, at the clamp 43
+SEGMENT_UPLINK_SIGMA=0.8 at 500: sweep on true, node classes slow [4 10 11 12 16 17 21 25 27 34 35 36 38 41 42 44 46 47 48 49 56 57 59 62 65 71 72 73 75 78 81 87 90 93 94 95 96 98 112 115 124 128 130 132 141 143 144 147 154 162 164 168 169 170 179 183 186 190 191 194 200 204 205 210 212 214 217 222 224 227 233 234 235 238 244 247 251 254 255 261 262 263 266 278 280 283 287 294 300 301 308 310 312 313 314 315 317 321 330 331 333 335 339 340 352 355 356 362 370 371 376 378 382 383 387 388 393 394 399 400 402 404 405 408 412 414 417 423 437 438 439 444 447 449 451 452 463 466 470 474 476 477 480 482 483 484 486 489 490 491 495], dc [8 13 15 29 37 51 55 63 77 82 91 100 106 116 119 131 136 181 199 201 225 257 281 299 302 306 323 324 328 338 342 344 353 358 374 375 381 407 410 413 416 424 426 431 443 445 485]
+  uplinks 500, md5 e135a41269a5c1fb0b250761cb3428e6; first [50000000 39826951 87848980 75650331 10410199 41197001]
+  classes slow [4 10 11 12 16 17 21 25 27 34 35 36 38 41 42 44 46 47 48 49 56 57 59 62 65 71 72 73 75 78 81 87 90 93 94 95 96 98 112 115 124 128 130 132 141 143 144 147 154 162 164 168 169 170 179 183 186 190 191 194 200 204 205 210 212 214 217 222 224 227 233 234 235 238 244 247 251 254 255 261 262 263 266 278 280 283 287 294 300 301 308 310 312 313 314 315 317 321 330 331 333 335 339 340 352 355 356 362 370 371 376 378 382 383 387 388 393 394 399 400 402 404 405 408 412 414 417 423 437 438 439 444 447 449 451 452 463 466 470 474 476 477 480 482 483 484 486 489 490 491 495], dc [8 13 15 29 37 51 55 63 77 82 91 100 106 116 119 131 136 181 199 201 225 257 281 299 302 306 323 324 328 338 342 344 353 358 374 375 381 407 410 413 416 424 426 431 443 445 485]
+  uplink population: 499 nodes, arithmetic mean 50.0 Mbps, harmonic mean 28.9 Mbps; min 2.7 p10 16.2 p50 37.3 p90 97.4 max 281.1; slow(<mean/2) 151, dc(>2xmean) 47, at the clamp 2
+classes of a one-node draw: slow [], dc []

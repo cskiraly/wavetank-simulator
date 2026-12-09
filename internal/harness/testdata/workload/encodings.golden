@@ -1,0 +1,313 @@
+topic: /eth2/cc2c5cdb/execution_payload_segment/ssz_snappy
+topic 0: /eth2/cc2c5cdb/execution_payload_segment/ssz_snappy/0
+topic 7: /eth2/cc2c5cdb/execution_payload_segment/ssz_snappy/7
+block root of slot 0: fd3ca4f7957b5cba17e09c89442c89f4fe1ddd0a01ee2cdf6f513b1059e21e1a
+block root of slot 7: e248b5eb77eef5c7db8ca0b931d97a86ca95770c98bb0b3f5faa2b657ba59db3
+chunk bound of code 2: 256
+chunk bound of code 3: 8192
+chunk bound of code 4: 256
+raw blob: size 7, bytes 04000000616263
+== payload 1000 B, segments of 16384 B, parity 1
+group id: dd832b39b135f665d203878f5756676a8fb0e20e0e9bb2c643269da4f25ffcf5
+whole: whole, 1 messages, complete at 1, total 303, max 303
+  0: 303 B, md5 a9b1c01214f942664fde18a4cb5a0fd6
+signed segment 0: 1059 B, md5 4843e28104c2ce88164b9d99a97f6694
+segmented, prefix false: segmented/K=1, 1 messages, complete at 1, total 362, max 362
+  0: 362 B, md5 c174fca1df5c93e66f3b2e61dd6fae2c
+coded "", prefix false: rs/K=1/N=2, 2 messages, complete at 1, total 1518, max 1121
+  0: 397 B, md5 df5822887fee9d39b4b78ed515f4a43a
+  1: 1121 B, md5 89a4e89475c3fa10512cc1641ff6826b
+coded "gf8", prefix false: rs/K=1/N=2, 2 messages, complete at 1, total 1518, max 1121
+  0: 397 B, md5 df5822887fee9d39b4b78ed515f4a43a
+  1: 1121 B, md5 89a4e89475c3fa10512cc1641ff6826b
+coded "leo8", prefix false: rs-leo8/K=1/N=2, 2 messages, complete at 1, total 1518, max 1121
+  0: 397 B, md5 45f593aa311169e10e79dac9eced9cad
+  1: 1121 B, md5 727a830c07b508ab21ad578359c594f5
+coded "leo16", prefix false: rs-leo16/K=1/N=2, 2 messages, complete at 1, total 1518, max 1121
+  0: 397 B, md5 5204efe7cb00df304ff7613a25f6f859
+  1: 1121 B, md5 71f87bb9cb97b3d471f9514cbe924ada
+segmented, prefix true: segmented/K=1, 1 messages, complete at 1, total 440, max 440
+  0: 440 B, md5 ede9925ab17ad5c3a50f6dafe667e57c
+coded "", prefix true: rs/K=1/N=2, 2 messages, complete at 1, total 1674, max 1199
+  0: 475 B, md5 a3deb881d90ac1b01e70edaf676557a7
+  1: 1199 B, md5 d781da41396f659ba55befb35f767c7e
+coded "gf8", prefix true: rs/K=1/N=2, 2 messages, complete at 1, total 1674, max 1199
+  0: 475 B, md5 a3deb881d90ac1b01e70edaf676557a7
+  1: 1199 B, md5 d781da41396f659ba55befb35f767c7e
+coded "leo8", prefix true: rs-leo8/K=1/N=2, 2 messages, complete at 1, total 1674, max 1199
+  0: 475 B, md5 831f48ab258fc64963a807c3c90e8962
+  1: 1199 B, md5 6b830de80a7beb44cb2bf29166dc091e
+coded "leo16", prefix true: rs-leo16/K=1/N=2, 2 messages, complete at 1, total 1674, max 1199
+  0: 475 B, md5 743528c478a62815ce04166f703de660
+  1: 1199 B, md5 9e59de6f8008cc909ee82e28b1450eaa
+segmentedArm, SEGMENT_STRUCTURED_IDS="": segmented/K=1, 1 messages, complete at 1, total 362, max 362
+  0: 362 B, md5 c174fca1df5c93e66f3b2e61dd6fae2c
+codedArm, SEGMENT_STRUCTURED_IDS="": rs/K=1/N=2, 2 messages, complete at 1, total 1518, max 1121
+  0: 397 B, md5 df5822887fee9d39b4b78ed515f4a43a
+  1: 1121 B, md5 89a4e89475c3fa10512cc1641ff6826b
+segmentedArm, SEGMENT_STRUCTURED_IDS="1": segmented/K=1, 1 messages, complete at 1, total 440, max 440
+  0: 440 B, md5 ede9925ab17ad5c3a50f6dafe667e57c
+codedArm, SEGMENT_STRUCTURED_IDS="1": rs/K=1/N=2, 2 messages, complete at 1, total 1674, max 1199
+  0: 475 B, md5 a3deb881d90ac1b01e70edaf676557a7
+  1: 1199 B, md5 d781da41396f659ba55befb35f767c7e
+structured id, segment topic, prefixed last: id 101 B, md5 8db98bb69199c2d5cf2520f1fbf4f871; slot 7, root e248b5eb, group dd832b39, index 0
+structured id, topic 1, prefixed first: id 101 B, md5 1f7fb0856c5748545dd1e55e43132fc5; slot 7, root e248b5eb, group dd832b39, index 0
+structured id, other topic, prefixed first: id 20 B, md5 edc5b33dd07db0f8b0e98ac61bfacaad
+structured id, segment topic, unprefixed first: id 20 B, md5 9b2663e26e1e0786771d1a6fff1711a7
+structured id, segment topic, whole: id 20 B, md5 9b8a91592db11ea2db40c8138582d803
+prefix from gossip, prefixed last: true, index 0, structural slot 0
+prefix from gossip, whole: false
+== payload 50000 B, segments of 16384 B, parity 4
+group id: 70392c63646ae0aa7e81a2367cb5e8f9d9754aaf15b77552b00912e0e19e6088
+whole: whole, 1 messages, complete at 1, total 2602, max 2602
+  0: 2602 B, md5 137e53186f25c1d4a3b7164f1d75739c
+signed segment 0: 16507 B, md5 75e287bf46c047177166db17142a842e
+signed segment 1: 16507 B, md5 a287c14834240b0e06058a0811676560
+signed segment 2: 16507 B, md5 085e9738b60d2e9a6e3de79c0b8c9222
+signed segment 3: 971 B, md5 424669750f96739911c57e1cd9a772db
+segmented, prefix false: segmented/K=4, 4 messages, complete at 4, total 3849, max 1147
+  0: 1147 B, md5 d0d5182c5a41f6aa503d3102afe39c93
+  1: 1143 B, md5 6fd2c4025fdf835ea06f50b1acbfa77d
+  2: 1143 B, md5 4c3e0e83abe66541f0222b8ef1300189
+  3: 416 B, md5 1be8da02e69018e119a158424781efe7
+coded "", prefix false: rs/K=4/N=8, 8 messages, complete at 4, total 9784, max 1437
+  0: 1182 B, md5 d80d4242097f3a1551b7d4c014137684
+  1: 1182 B, md5 6dd5ff9242f6cd5d926a3a4facbaf57c
+  2: 1182 B, md5 5796ff97c5a6fc75bd5a96289f0f8995
+  3: 490 B, md5 5581274aafa2822210acf5cc950d122b
+  4: 1437 B, md5 a0692bc3edf4b43ca90d2230b392250d
+  5: 1437 B, md5 dd206399a582a5773c22aa64bd0a24c9
+  6: 1437 B, md5 67f1a14df968e4953f6a7f58c7bb6b68
+  7: 1437 B, md5 e15e192009c6d2f129a25b32575f2bd0
+coded "gf8", prefix false: rs/K=4/N=8, 8 messages, complete at 4, total 9784, max 1437
+  0: 1182 B, md5 d80d4242097f3a1551b7d4c014137684
+  1: 1182 B, md5 6dd5ff9242f6cd5d926a3a4facbaf57c
+  2: 1182 B, md5 5796ff97c5a6fc75bd5a96289f0f8995
+  3: 490 B, md5 5581274aafa2822210acf5cc950d122b
+  4: 1437 B, md5 a0692bc3edf4b43ca90d2230b392250d
+  5: 1437 B, md5 dd206399a582a5773c22aa64bd0a24c9
+  6: 1437 B, md5 67f1a14df968e4953f6a7f58c7bb6b68
+  7: 1437 B, md5 e15e192009c6d2f129a25b32575f2bd0
+coded "leo8", prefix false: rs-leo8/K=4/N=8, 8 messages, complete at 4, total 9784, max 1437
+  0: 1182 B, md5 f039c7a544ab1076de0b953f804aee8a
+  1: 1182 B, md5 0f3b0a219382fa2eac80460f3e8decf5
+  2: 1182 B, md5 e08afa75462ff45afeddafb437a605aa
+  3: 490 B, md5 766c18a919cce0df6e7ad64141d601f6
+  4: 1437 B, md5 bbe66aa0b0773834aeed73f30d6332c8
+  5: 1437 B, md5 2cdff974c536c96076a82a3fb6caa1d0
+  6: 1437 B, md5 1e5145bdd64594c8f0d7b44b6a40d583
+  7: 1437 B, md5 fee811763bb4d266270fb0977c230ac6
+coded "leo16", prefix false: rs-leo16/K=4/N=8, 8 messages, complete at 4, total 9804, max 1452
+  0: 1181 B, md5 84b8b43f1b6f1bcd64dfda64d26d670a
+  1: 1181 B, md5 79ea5bce86c02de056682fce1c51d686
+  2: 1181 B, md5 f023e4f703f46602fd40c317ba2a2bbd
+  3: 453 B, md5 a6aff0de90538d81100ea9f13235aa5e
+  4: 1452 B, md5 e2671d21a705ee32ce69ac547702618e
+  5: 1452 B, md5 6f349f2f5db25c383c51616a10f99213
+  6: 1452 B, md5 21f80482bc6846797c8d4db7ec7daf0d
+  7: 1452 B, md5 2d1a93c36558e08556dcdc7c7249a6f9
+segmented, prefix true: segmented/K=4, 4 messages, complete at 4, total 4204, max 1233
+  0: 1233 B, md5 ad6dcd505a96872807f8fc9dc93c94df
+  1: 1233 B, md5 a98884726c2a114c55dd835de7d95963
+  2: 1233 B, md5 fc6d67f8bf6a1db973202e06dee6ffaf
+  3: 505 B, md5 dd27fd556b239351c7464cf51ec4c178
+coded "", prefix true: rs/K=4/N=8, 8 messages, complete at 4, total 10408, max 1515
+  0: 1260 B, md5 3ef2e93c0e1632a150848d4eb77c01b0
+  1: 1260 B, md5 4a488bb3c6051b71aeaa8e60a8431f79
+  2: 1260 B, md5 a3ecf672f2d78acb4ac2758eba6960eb
+  3: 568 B, md5 9f4856f3d0ebe82e912b1637c989d6a3
+  4: 1515 B, md5 846c8a9df01025f86340cc33ee4e6fd5
+  5: 1515 B, md5 bff00e7346c3273064e6caae309cc820
+  6: 1515 B, md5 37aaf8fdf106adcc7ab846d26fb4ec60
+  7: 1515 B, md5 55f43f16545eca8323181fdcd9900449
+coded "gf8", prefix true: rs/K=4/N=8, 8 messages, complete at 4, total 10408, max 1515
+  0: 1260 B, md5 3ef2e93c0e1632a150848d4eb77c01b0
+  1: 1260 B, md5 4a488bb3c6051b71aeaa8e60a8431f79
+  2: 1260 B, md5 a3ecf672f2d78acb4ac2758eba6960eb
+  3: 568 B, md5 9f4856f3d0ebe82e912b1637c989d6a3
+  4: 1515 B, md5 846c8a9df01025f86340cc33ee4e6fd5
+  5: 1515 B, md5 bff00e7346c3273064e6caae309cc820
+  6: 1515 B, md5 37aaf8fdf106adcc7ab846d26fb4ec60
+  7: 1515 B, md5 55f43f16545eca8323181fdcd9900449
+coded "leo8", prefix true: rs-leo8/K=4/N=8, 8 messages, complete at 4, total 10408, max 1515
+  0: 1260 B, md5 52c4cc6f26df121a32d0a8f3e4c7f1ff
+  1: 1260 B, md5 3b26dfaf2970634463120a5e66f26b23
+  2: 1260 B, md5 c857f5dfca0a067328dc5cc734e8ef9e
+  3: 568 B, md5 63d2bb567a4ea5e579490b89af5c9fec
+  4: 1515 B, md5 ec12a8250b5ea98e5bfd63ce9c082123
+  5: 1515 B, md5 da46ad4d3fc51da420d7b74774738968
+  6: 1515 B, md5 a0874fa95b213f6c191c4600a4569d3d
+  7: 1515 B, md5 581ccc003b5511ee1f4456608629841a
+coded "leo16", prefix true: rs-leo16/K=4/N=8, 8 messages, complete at 4, total 10428, max 1530
+  0: 1259 B, md5 f9bbb49764c48e31496c7c012b3cda46
+  1: 1259 B, md5 6cc7e55f7c4d6d32dd1353b0f34b59fa
+  2: 1259 B, md5 52ac1caaea4fc8138cd1e103b39eea4c
+  3: 531 B, md5 e37de1cd0df5016114d91954ed800c70
+  4: 1530 B, md5 d04b4de287b472ee2c3bc0d9d3f3cdd7
+  5: 1530 B, md5 20094c830cf4ff090ef3c90bf030ca9b
+  6: 1530 B, md5 058d757e313506c6dcbe7990e41e1592
+  7: 1530 B, md5 e73cb819513e0651fedc88dd782348cb
+segmentedArm, SEGMENT_STRUCTURED_IDS="": segmented/K=4, 4 messages, complete at 4, total 3849, max 1147
+  0: 1147 B, md5 d0d5182c5a41f6aa503d3102afe39c93
+  1: 1143 B, md5 6fd2c4025fdf835ea06f50b1acbfa77d
+  2: 1143 B, md5 4c3e0e83abe66541f0222b8ef1300189
+  3: 416 B, md5 1be8da02e69018e119a158424781efe7
+codedArm, SEGMENT_STRUCTURED_IDS="": rs/K=4/N=8, 8 messages, complete at 4, total 9784, max 1437
+  0: 1182 B, md5 d80d4242097f3a1551b7d4c014137684
+  1: 1182 B, md5 6dd5ff9242f6cd5d926a3a4facbaf57c
+  2: 1182 B, md5 5796ff97c5a6fc75bd5a96289f0f8995
+  3: 490 B, md5 5581274aafa2822210acf5cc950d122b
+  4: 1437 B, md5 a0692bc3edf4b43ca90d2230b392250d
+  5: 1437 B, md5 dd206399a582a5773c22aa64bd0a24c9
+  6: 1437 B, md5 67f1a14df968e4953f6a7f58c7bb6b68
+  7: 1437 B, md5 e15e192009c6d2f129a25b32575f2bd0
+segmentedArm, SEGMENT_STRUCTURED_IDS="1": segmented/K=4, 4 messages, complete at 4, total 4204, max 1233
+  0: 1233 B, md5 ad6dcd505a96872807f8fc9dc93c94df
+  1: 1233 B, md5 a98884726c2a114c55dd835de7d95963
+  2: 1233 B, md5 fc6d67f8bf6a1db973202e06dee6ffaf
+  3: 505 B, md5 dd27fd556b239351c7464cf51ec4c178
+codedArm, SEGMENT_STRUCTURED_IDS="1": rs/K=4/N=8, 8 messages, complete at 4, total 10408, max 1515
+  0: 1260 B, md5 3ef2e93c0e1632a150848d4eb77c01b0
+  1: 1260 B, md5 4a488bb3c6051b71aeaa8e60a8431f79
+  2: 1260 B, md5 a3ecf672f2d78acb4ac2758eba6960eb
+  3: 568 B, md5 9f4856f3d0ebe82e912b1637c989d6a3
+  4: 1515 B, md5 846c8a9df01025f86340cc33ee4e6fd5
+  5: 1515 B, md5 bff00e7346c3273064e6caae309cc820
+  6: 1515 B, md5 37aaf8fdf106adcc7ab846d26fb4ec60
+  7: 1515 B, md5 55f43f16545eca8323181fdcd9900449
+structured id, segment topic, prefixed last: id 101 B, md5 2400ab6c11ed2ab69e40c8414ff3489a; slot 7, root e248b5eb, group 70392c63, index 3
+structured id, topic 1, prefixed first: id 101 B, md5 487dd00e377bc9c949120a3778b9fc94; slot 7, root e248b5eb, group 70392c63, index 0
+structured id, other topic, prefixed first: id 20 B, md5 edc5b33dd07db0f8b0e98ac61bfacaad
+structured id, segment topic, unprefixed first: id 20 B, md5 448988f66be894a3d43ae30d2d5db736
+structured id, segment topic, whole: id 20 B, md5 6e69424f573d5a0048f47cd86853eab4
+prefix from gossip, prefixed last: true, index 3, structural slot 0
+prefix from gossip, whole: false
+== payload 65536 B, segments of 16384 B, parity 4
+group id: f3235d142190610f1e252fb0f0af2ed079b5c5aeeb8b8117749d8d1151fd711d
+whole: whole, 1 messages, complete at 1, total 3333, max 3333
+  0: 3333 B, md5 5f1b2a74b81278c9c5c4388fc9ef64b2
+signed segment 0: 16507 B, md5 e1d7b61cd556017a43f9cf2703a01da7
+signed segment 1: 16507 B, md5 be2880be701858b3c462b173436aa3eb
+signed segment 2: 16507 B, md5 9d07ef1c21e8e538635df938c18bec8f
+signed segment 3: 16507 B, md5 01e1835b375fe12c5820fa642ede3057
+segmented, prefix false: segmented/K=4, 4 messages, complete at 4, total 4568, max 1145
+  0: 1145 B, md5 a9260a2251445113621dd9ff41dd2414
+  1: 1141 B, md5 b4ce0f24f8993ea14afe7abc80147782
+  2: 1141 B, md5 584c46572a4566a313aedb519363f2d0
+  3: 1141 B, md5 1aff4f481394ee7e63f2a29d5784bbc1
+coded "", prefix false: rs/K=4/N=8, 8 messages, complete at 4, total 9637, max 1220
+  0: 1179 B, md5 78e06c3c6292c33390b8e2dfd83022a5
+  1: 1179 B, md5 3bb20e27bdbb8e1c9ed14adfe63449e7
+  2: 1220 B, md5 470385f303b9ea23d137b8dfa8e62369
+  3: 1220 B, md5 fc20cc93bc011ff7b935e606c1615046
+  4: 1179 B, md5 53362476136544eea7ea92575527505a
+  5: 1220 B, md5 c923f97c9bb923da2a888d1d4f3a0f49
+  6: 1220 B, md5 8d2ef20c13ec91acd2e3dcafc9bb195d
+  7: 1220 B, md5 4e6fff844f3f6819c338633c8a66c3af
+coded "gf8", prefix false: rs/K=4/N=8, 8 messages, complete at 4, total 9637, max 1220
+  0: 1179 B, md5 78e06c3c6292c33390b8e2dfd83022a5
+  1: 1179 B, md5 3bb20e27bdbb8e1c9ed14adfe63449e7
+  2: 1220 B, md5 470385f303b9ea23d137b8dfa8e62369
+  3: 1220 B, md5 fc20cc93bc011ff7b935e606c1615046
+  4: 1179 B, md5 53362476136544eea7ea92575527505a
+  5: 1220 B, md5 c923f97c9bb923da2a888d1d4f3a0f49
+  6: 1220 B, md5 8d2ef20c13ec91acd2e3dcafc9bb195d
+  7: 1220 B, md5 4e6fff844f3f6819c338633c8a66c3af
+coded "leo8", prefix false: rs-leo8/K=4/N=8, 8 messages, complete at 4, total 9637, max 1220
+  0: 1179 B, md5 7019fb12d98fece57edc57f45b6fb9dc
+  1: 1179 B, md5 6745e51aee099c133d6d2dfe19a2edf3
+  2: 1220 B, md5 96afb6120d09dbdbc81e7d191a16dc01
+  3: 1220 B, md5 2c639ef686a23c8ca3e859fe924e628b
+  4: 1179 B, md5 49dddfe964bfd3373adb68633d58241b
+  5: 1220 B, md5 910bc79216d51012862dc9f5bc47b71f
+  6: 1220 B, md5 795102e59d60cab356b86786e16f08a2
+  7: 1220 B, md5 b2da514c49b6246fdd213687475071d7
+coded "leo16", prefix false: rs-leo16/K=4/N=8, 8 messages, complete at 4, total 9637, max 1220
+  0: 1179 B, md5 63c36dead2a074f795454374825f59f7
+  1: 1179 B, md5 d4d90631de973d8884b3ed9ab8f86810
+  2: 1220 B, md5 7ee3f82fd9b19356a73f873daba14efe
+  3: 1220 B, md5 8b1608eb9d30e374eca82ae572af9c1c
+  4: 1179 B, md5 ca4f6b55ad3cc9de17f11824fef5a206
+  5: 1220 B, md5 e2d3e971f9441143656962d34041fc89
+  6: 1220 B, md5 4a38724cdf68e6deb2c4ee23b88f8bb7
+  7: 1220 B, md5 a567d586f18cbe5825d893f0ac4a315d
+segmented, prefix true: segmented/K=4, 4 messages, complete at 4, total 4906, max 1227
+  0: 1226 B, md5 46d7e6dc029c7dce767bf546e14b60c2
+  1: 1226 B, md5 a1a4b649cda76282910a3fd36f6c6a0d
+  2: 1227 B, md5 d389b3d05c188a81d7fc04ea48533bb3
+  3: 1227 B, md5 f96d4cf380d4daca1924a4743fb3686e
+coded "", prefix true: rs/K=4/N=8, 8 messages, complete at 4, total 10220, max 1298
+  0: 1257 B, md5 ccf7205876b17277e526bf75b050d509
+  1: 1257 B, md5 7154b2c0f152d5a042c98ef6418ac575
+  2: 1298 B, md5 4e722e95f709bcc8300e2aae67ff35fd
+  3: 1298 B, md5 799e7febb9d023ff849a9f380eb772ec
+  4: 1257 B, md5 94b43e4ac0b1399dd860a0991671b6cb
+  5: 1298 B, md5 b65627be2e321c08802f5e631a67fc31
+  6: 1298 B, md5 06deacf32f2b3a906293f6e2cf393972
+  7: 1257 B, md5 abe27517f3e2485bd9f9944ffa954640
+coded "gf8", prefix true: rs/K=4/N=8, 8 messages, complete at 4, total 10220, max 1298
+  0: 1257 B, md5 ccf7205876b17277e526bf75b050d509
+  1: 1257 B, md5 7154b2c0f152d5a042c98ef6418ac575
+  2: 1298 B, md5 4e722e95f709bcc8300e2aae67ff35fd
+  3: 1298 B, md5 799e7febb9d023ff849a9f380eb772ec
+  4: 1257 B, md5 94b43e4ac0b1399dd860a0991671b6cb
+  5: 1298 B, md5 b65627be2e321c08802f5e631a67fc31
+  6: 1298 B, md5 06deacf32f2b3a906293f6e2cf393972
+  7: 1257 B, md5 abe27517f3e2485bd9f9944ffa954640
+coded "leo8", prefix true: rs-leo8/K=4/N=8, 8 messages, complete at 4, total 10220, max 1298
+  0: 1257 B, md5 c228f3262d0a42b0592f06c107bab0bb
+  1: 1257 B, md5 6ffecec514fea61a910437c573180967
+  2: 1298 B, md5 17366a65b74189e4f403ee8a3445f818
+  3: 1298 B, md5 b0ea489f9f16b1c6746df64bdddc87c0
+  4: 1257 B, md5 0376e8aa2a4e48e3d4dacb2bcd726b87
+  5: 1298 B, md5 a59a555e40ffd81696a218de6e3ae763
+  6: 1298 B, md5 6d74c8f77a90196ff88e07d5284752c7
+  7: 1257 B, md5 ee9639cc92f107f8dbf2e66ef3153107
+coded "leo16", prefix true: rs-leo16/K=4/N=8, 8 messages, complete at 4, total 10220, max 1298
+  0: 1257 B, md5 f02c81b14e25656fd405df2678d61e79
+  1: 1257 B, md5 604c0cbef1fb5f30bfc3811b431058bb
+  2: 1298 B, md5 0ae9144f3c148a860932452fcb01560b
+  3: 1298 B, md5 693bc038e29f6af44c1098042967e89d
+  4: 1257 B, md5 c349bea8a3932398ffdd8c4d46ab5689
+  5: 1298 B, md5 8752c0f3293fba232da3611485ce35e9
+  6: 1298 B, md5 fbe08b4bde2ad0cce5f08276461ac6ea
+  7: 1257 B, md5 648457cbe2ea441b8cfbf701b9944b9e
+segmentedArm, SEGMENT_STRUCTURED_IDS="": segmented/K=4, 4 messages, complete at 4, total 4568, max 1145
+  0: 1145 B, md5 a9260a2251445113621dd9ff41dd2414
+  1: 1141 B, md5 b4ce0f24f8993ea14afe7abc80147782
+  2: 1141 B, md5 584c46572a4566a313aedb519363f2d0
+  3: 1141 B, md5 1aff4f481394ee7e63f2a29d5784bbc1
+codedArm, SEGMENT_STRUCTURED_IDS="": rs/K=4/N=8, 8 messages, complete at 4, total 9637, max 1220
+  0: 1179 B, md5 78e06c3c6292c33390b8e2dfd83022a5
+  1: 1179 B, md5 3bb20e27bdbb8e1c9ed14adfe63449e7
+  2: 1220 B, md5 470385f303b9ea23d137b8dfa8e62369
+  3: 1220 B, md5 fc20cc93bc011ff7b935e606c1615046
+  4: 1179 B, md5 53362476136544eea7ea92575527505a
+  5: 1220 B, md5 c923f97c9bb923da2a888d1d4f3a0f49
+  6: 1220 B, md5 8d2ef20c13ec91acd2e3dcafc9bb195d
+  7: 1220 B, md5 4e6fff844f3f6819c338633c8a66c3af
+segmentedArm, SEGMENT_STRUCTURED_IDS="1": segmented/K=4, 4 messages, complete at 4, total 4906, max 1227
+  0: 1226 B, md5 46d7e6dc029c7dce767bf546e14b60c2
+  1: 1226 B, md5 a1a4b649cda76282910a3fd36f6c6a0d
+  2: 1227 B, md5 d389b3d05c188a81d7fc04ea48533bb3
+  3: 1227 B, md5 f96d4cf380d4daca1924a4743fb3686e
+codedArm, SEGMENT_STRUCTURED_IDS="1": rs/K=4/N=8, 8 messages, complete at 4, total 10220, max 1298
+  0: 1257 B, md5 ccf7205876b17277e526bf75b050d509
+  1: 1257 B, md5 7154b2c0f152d5a042c98ef6418ac575
+  2: 1298 B, md5 4e722e95f709bcc8300e2aae67ff35fd
+  3: 1298 B, md5 799e7febb9d023ff849a9f380eb772ec
+  4: 1257 B, md5 94b43e4ac0b1399dd860a0991671b6cb
+  5: 1298 B, md5 b65627be2e321c08802f5e631a67fc31
+  6: 1298 B, md5 06deacf32f2b3a906293f6e2cf393972
+  7: 1257 B, md5 abe27517f3e2485bd9f9944ffa954640
+structured id, segment topic, prefixed last: id 101 B, md5 598ea4250a7984a9d4eb575ecf59a038; slot 7, root e248b5eb, group f3235d14, index 3
+structured id, topic 1, prefixed first: id 101 B, md5 d4dedc3a737f790ccc8ec3200b1b1b21; slot 7, root e248b5eb, group f3235d14, index 0
+structured id, other topic, prefixed first: id 20 B, md5 edc5b33dd07db0f8b0e98ac61bfacaad
+structured id, segment topic, unprefixed first: id 20 B, md5 29f557575c3b369c8cd9bd080de676c5
+structured id, segment topic, whole: id 20 B, md5 0be9c740d7813781bfb73af07dddb206
+prefix from gossip, prefixed last: true, index 3, structural slot 0
+prefix from gossip, whole: false
+prefix of slot 9, index 5 (structural slot 0, index 5): 81 B, md5 81e93866078d49f8c273433606506db4; parses back true, equal true
+prefix one byte short parses: false
+prefix with a wrong magic parses: false
+prefixed body: 85 B, md5 1e377e8a17867bfee41e3926106659a5

@@ -1,0 +1,19 @@
+repairlate, publisher 0: repairlate: rebuilt chunks written 16; after the receiver completed 3; before it by at most 50ms 2, 50-100ms 2, 100-200ms 2, more 3; to the publisher 1, to a receiver never completed 1, to no node 2
+repairlate, publisher 3: repairlate: rebuilt chunks written 16; after the receiver completed 2; before it by at most 50ms 1, 50-100ms 1, 100-200ms 2, more 3; to the publisher 3, to a receiver never completed 2, to no node 2
+repairlate, no completions known: repairlate: rebuilt chunks written 16; after the receiver completed 0; before it by at most 50ms 0, 50-100ms 0, 100-200ms 0, more 0; to the publisher 0, to a receiver never completed 0, to no node 16
+repairlate, no writes: repairlate: rebuilt chunks written 0; after the receiver completed 0; before it by at most 50ms 0, 50-100ms 0, 100-200ms 0, more 0; to the publisher 0, to a receiver never completed 0, to no node 0
+resolved: to [1 1 -1 0 2] at [40ms 40ms 60ms -5ms 90ms]
+resolved, line: repairlate: rebuilt chunks written 5; after the receiver completed 0; before it by at most 50ms 2, 50-100ms 0, 100-200ms 0, more 0; to the publisher 1, to a receiver never completed 1, to no node 1
+repairpop, none: repairpop: rebuilt chunks popped 0; kept 0; cancelled 0; projected 0
+repairpop, one kept, no wait: repairpop: rebuilt chunks popped 1; kept 1 (waited ms: mean 0.0, p50 0.0, p90 0.0, p99 0.0); cancelled 0; projected 0
+repairpop, every fate but sent once: repairpop: rebuilt chunks popped 7; kept 3 (waited ms: mean 1.2, p50 1.2, p90 1.2, p99 1.2); cancelled 3 (waited ms: mean 3.7, p50 2.0, p90 7.0, p99 7.0); projected 1 (waited ms: mean 33.4, p50 33.4, p90 33.4, p99 33.4)
+repairpop, sent once too: repairpop: rebuilt chunks popped 3; kept 1 (waited ms: mean 4.0, p50 4.0, p90 4.0, p99 4.0); cancelled 0; projected 0; sent once 2 (waited ms: mean 0.0, p50 0.0, p90 0.0, p99 0.0)
+repairpop, an entry of no chunk: repairpop: rebuilt chunks popped 0; kept 0; cancelled 0; projected 0
+repairpop, many waits: repairpop: rebuilt chunks popped 111; kept 100 (waited ms: mean 5.0, p50 5.0, p90 9.0, p99 9.9); cancelled 4 (waited ms: mean 12.0, p50 12.0, p90 12.0, p99 12.0); projected 0; sent once 7 (waited ms: mean 9.0, p50 9.0, p90 18.0, p99 18.0)
+summarise, all 4 receivers of 5: p50 20ms p90 40ms p99 40ms rx/node 1000
+summarise, 2 receivers of 5, censored: p50 25ms p90 -1ns p99 -1ns rx/node 999
+summarise, the 1 receiver of 2: p50 9ms p90 9ms p99 9ms rx/node 1
+summarise, none of 2: p50 -1ns p90 -1ns p99 -1ns rx/node 0
+summarise, a cell of 1: p50 -1ns p90 -1ns p99 -1ns rx/node 7
+summarise, partial-message bytes: p50 2ms p90 3ms p99 3ms rx/node 334
+summarise, 99 receivers of 100: p50 50ms p90 90ms p99 99ms rx/node 131072

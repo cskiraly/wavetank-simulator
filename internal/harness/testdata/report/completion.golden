@@ -1,0 +1,11 @@
+empty: p50 cens p90 cens p99 cens rate@4s 0/0
+none done: p50 cens p90 cens p99 cens rate@4s 0/5
+one within: p50 120ms p90 120ms p99 120ms rate@4s 1/1
+one after: p50 5s p90 5s p99 5s rate@4s 0/1
+all of 100: p50 50ms p90 90ms p99 99ms rate@1.5s 100/100
+950 of 1000: p50 1s p90 1.8s p99 cens rate@2s 950/1000
+unordered, at the deadline: p50 900ms p90 cens p99 cens rate@1s 4/6
+rounding: p50 2ms p90 1h0m0.001s p99 1h0m0.001s rate@0s 0/5
+half at 1.5ms: p50 2ms p90 2ms p99 2ms rate@1s 1/1
+half at 2.5ms: p50 3ms p90 3ms p99 3ms rate@1s 1/1
+below half: p50 0s p90 0s p99 0s rate@1s 1/1

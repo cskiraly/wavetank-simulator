@@ -1,0 +1,16 @@
+bytes@1200ms [solo 1]: completed 1/1 rx/node 65536B ctrl rx/node 512B dups 0 post-completion rx/node 100B
+dups@1200ms [solo 1]: events 0 (counter 0) copies/frame 1.00 over K=4; behind first <50ms - 50-100 - 100-200 - 200-500 - >=500 -, p50 0ms p90 0ms; want-set at arrival >3/4 - 1/2-3/4 - 1/4-1/2 - 1/8-1/4 - <=1/8 - complete -
+cancel@1200ms [solo 1]: dups 2 joined 0%: failed - blind - signal - pull -; have-signal delay p50 0ms p90 0ms; pop-to-arrival p50 0ms p90 0ms; signal-class pop behind first p50 0ms p90 0ms
+codel@1200ms [solo 1]: dropped 0 of 7 packets (0.000%), 0.0 drops/node
+requests@1200ms [solo 1]: ids asked 1 answered 1 overtaken 0 open 0 (age p50 0ms) abandoned 0 dropped-asks 0 pushes 3; asks/id 1.00 answered-dups 0; service p50 12ms p90 12ms p99 12ms; top answerer p50 1.00 answerers p50 1
+outbound@1200ms [solo 1]: peak queued/peer 1KB; writer blocked 0ms, busiest peer 0ms
+repair@1200ms [solo 1]: rebuilt chunks written to these nodes 3, data/node 49152B
+xcheck@1200ms [solo 1]: push 4 answer 1
+bytes@1200ms [many 3]: completed 2/3 rx/node 1048576B ctrl rx/node 4096B dups 9 post-completion rx/node 7B
+dups@1200ms [many 3]: events 9 (counter 10) copies/frame 1.09 over K=32; behind first <50ms 11% 50-100 22% 100-200 33% 200-500 22% >=500 11%, p50 150ms p90 499ms; want-set at arrival >3/4 11% 1/2-3/4 11% 1/4-1/2 11% 1/8-1/4 11% <=1/8 11% complete 44%
+cancel@1200ms [many 3]: dups 9 joined 33%: failed 33% blind 33% signal 33% pull 0%; have-signal delay p50 1ms p90 2ms; pop-to-arrival p50 3ms p90 4ms; signal-class pop behind first p50 5ms p90 6ms
+requests@1200ms [many 3]: ids asked 10 answered 7 overtaken 1 open 1 (age p50 250ms) abandoned 1 dropped-asks 2 pushes 30; asks/id 1.25 answered-dups 2; service p50 40ms p90 90ms p99 180ms; top answerer p50 0.50 answerers p50 2
+outbound@1200ms [many 3]: peak queued/peer p50 1024KB p90 3072KB; writer blocked/node p50 10ms p90 30ms, busiest peer p50 8ms; cancelled at dispatch 0, HAVEs attached 0, reordered 0, projected 0
+outbound@1200ms [publisher]: peak queued/peer 4096KB; writer blocked 1500ms, busiest peer 1000ms
+xcheck@1200ms [publisher]: push 40 answer 0
+source-pulls@1200ms: asks to the publisher 5, ids it answered 4 (first ask 3, after another announcer 1), overtaken or unanswered 1; askers 4, in its mesh 2

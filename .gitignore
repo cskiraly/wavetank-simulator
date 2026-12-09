@@ -1,0 +1,5 @@
+# A workspace for development against local checkouts of the dependencies; never committed.
+/go.work
+/go.work.sum
+# Cell binaries built with go test -c.
+*.test

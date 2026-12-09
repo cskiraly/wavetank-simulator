@@ -1,0 +1,3 @@
+cold: messages: M=1 gap 0s publisher fixed [0]; cold (1): p50 120 p90 250 p99 400 ms rx/node 131072B
+fixed: messages: M=3 gap 500ms publisher fixed [3 3 3]; cold (1): p50 130 p90 260 p99 cens ms rx/node 140000B; warm (2..3) median [min..max]: p50 95 [90..95] p90 cens [180..cens] p99 cens [300..cens] ms rx/node 132000B
+rotate: messages: M=5 gap 12s publisher rotate [0 25 50 75 100]; cold (1): p50 0 p90 1 p99 2 ms rx/node 9000B; warm (2..5) median [min..max]: p50 110 [100..cens] p90 cens [200..cens] p99 cens [330..cens] ms rx/node 134000B

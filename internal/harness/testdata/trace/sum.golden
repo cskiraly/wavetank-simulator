@@ -1,0 +1,6 @@
+publisher 0: drops 2 dups 1 rx 100 tx 150 idw sent 1 recv 2 ctrl rx 26 mesh slots 3
+  partial rx 40 tx 40 rpcs 2 tx rpcs 1 meta rx 6 tx 4
+  publisher control {IhaveSent:1 IhaveRecv:0 IwantSent:0 IwantRecv:0 IwantIdsSent:0 IwantIdsRecv:0 IdontwantSent:0 IdontwantRecv:0 GraftSent:1 PruneSent:1 BytesSent:23 BytesRecv:0} tx 150 partial tx 40
+publisher 1: drops 2 dups 1 rx 100 tx 150 idw sent 1 recv 2 ctrl rx 26 mesh slots 3
+  partial rx 40 tx 40 rpcs 2 tx rpcs 1 meta rx 6 tx 4
+  publisher control {IhaveSent:0 IhaveRecv:0 IwantSent:0 IwantRecv:1 IwantIdsSent:0 IwantIdsRecv:3 IdontwantSent:1 IdontwantRecv:2 GraftSent:0 PruneSent:0 BytesSent:6 BytesRecv:26} tx 0 partial tx 0
