@@ -4,8 +4,8 @@
 package network
 
 // The resolved network as a record: what a cell's network is before anything runs on it, computed
-// from the cell's parameters and its seed. The segmentation harness writes it as the first record
-// of its cross-check dump (SEGMENT_XC_DUMP), and a catalogue that builds networks without a run
+// from the cell's parameters and its seed. A cell writes it as the first record of its
+// cross-check dump (SEGMENT_XC_DUMP), and a catalogue that builds networks without a run
 // can write the same record from the same inputs, so that the two can be compared byte for byte.
 // The record is protocol-neutral: the links a protocol adds on
 // top of the base graph (custody floors, a source's fanout) and the fault assignment are the

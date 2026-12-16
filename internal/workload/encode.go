@@ -74,7 +74,7 @@ func encodeGossipAll(segs []*consensus.ExecutionPayloadSegment) ([][]byte, error
 	return out, nil
 }
 
-// EncodeCoded is the payload's Reed-Solomon coded segments under code (a descriptor version, rsCodeFromEnv's): K
+// EncodeCoded is the payload's Reed-Solomon coded segments under code (a descriptor version, cell.RSCodeFromEnv's): K
 // systematic plus parity segments as gossip messages' bytes, any K completing a node, each with its structured
 // prefix if prefix is set. A coded segment carries no signature, so it takes no key. It returns the messages and K.
 func EncodeCoded(payload []byte, segmentSize, parity int, slot consensus.Slot, prefix bool, code uint8) ([][]byte, int, error) {

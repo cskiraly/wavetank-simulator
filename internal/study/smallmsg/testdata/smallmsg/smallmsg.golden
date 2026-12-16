@@ -1,0 +1,187 @@
+# the configuration and the setup (a child test binary)
+1 config, SMSG_COUNT=8: passed
+  {pubTier: aggTier: members: count:8 bytes:2600 slots:2 aggregators:16 workers:4 validateQueue:1000 subnets:1 fixedPublisher:-1 q6Payloads:false spread:500000000 slot:12000000000 deadline:3000000000 verify:0 release:0 bg:[] setupOnly:false subBatches:1 subGap:1000000000 sgKinds:map[] sgFanIn:0 sgSendQ:0 sgStripe:0 sgPace:0 sgWoof:false sgWoofPush:0 sgWoofDelay:0 order:map[] orderDump: segShapes:map[]}
+2 config, no knob: passed
+  {pubTier: aggTier: members: count:0 bytes:2600 slots:2 aggregators:16 workers:4 validateQueue:1000 subnets:1 fixedPublisher:-1 q6Payloads:false spread:500000000 slot:12000000000 deadline:3000000000 verify:0 release:0 bg:[] setupOnly:false subBatches:1 subGap:1000000000 sgKinds:map[] sgFanIn:0 sgSendQ:0 sgStripe:0 sgPace:0 sgWoof:false sgWoofPush:0 sgWoofDelay:0 order:map[] orderDump: segShapes:map[]}
+3 config, SMSG_COUNT=0: failed
+  bad SMSG_COUNT "0" (want a whole number >= 1)
+4 config, SMSG_COUNT=8 SMSG_BYTES=x: failed
+  bad SMSG_BYTES "x" (want a whole number >= 1)
+5 config, SMSG_COUNT=8 SMSG_SPREAD_MS=0 SMSG_VERIFY_US=150 SMSG_RELEASE_MS=100 SMSG_SLOTS=3 SMSG_SUBNETS=4 SMSG_MEMBERS=home:2 SMSG_SUB_BATCHES=3 SMSG_SUB_GAP_MS=250 SMSG_VALIDATE_QUEUE=600 SMSG_VERIFY_WORKERS=2 SMSG_SLOT_MS=6000 SMSG_DEADLINE_MS=4000 SMSG_SETUP_ONLY=1: passed
+  {pubTier: aggTier: members:home:2 count:8 bytes:2600 slots:3 aggregators:16 workers:2 validateQueue:600 subnets:4 fixedPublisher:-1 q6Payloads:false spread:0 slot:6000000000 deadline:4000000000 verify:150000 release:100000000 bg:[] setupOnly:true subBatches:3 subGap:250000000 sgKinds:map[] sgFanIn:0 sgSendQ:0 sgStripe:0 sgPace:0 sgWoof:false sgWoofPush:0 sgWoofDelay:0 order:map[] orderDump: segShapes:map[]}
+6 config, SMSG_COUNT=8 SMSG_AGGREGATORS=tier:dc: passed
+  {pubTier: aggTier:dc members: count:8 bytes:2600 slots:2 aggregators:0 workers:4 validateQueue:1000 subnets:1 fixedPublisher:-1 q6Payloads:false spread:500000000 slot:12000000000 deadline:3000000000 verify:0 release:0 bg:[] setupOnly:false subBatches:1 subGap:1000000000 sgKinds:map[] sgFanIn:0 sgSendQ:0 sgStripe:0 sgPace:0 sgWoof:false sgWoofPush:0 sgWoofDelay:0 order:map[] orderDump: segShapes:map[]}
+7 config, SMSG_COUNT=8 SMSG_AGGREGATORS=tier:: failed
+  SMSG_AGGREGATORS=tier: names no tier
+8 config, SMSG_COUNT=8 SMSG_AGGREGATORS=0: failed
+  bad SMSG_AGGREGATORS "0" (want a whole number >= 1)
+9 config, SMSG_COUNT=8 SMSG_SETUP_ONLY=yes: failed
+  bad SMSG_SETUP_ONLY "yes" (want 1 or unset)
+10 config, SMSG_COUNT=8 SMSG_PUBLISHERS=rotate: passed
+  {pubTier: aggTier: members: count:8 bytes:2600 slots:2 aggregators:16 workers:4 validateQueue:1000 subnets:1 fixedPublisher:-2 q6Payloads:false spread:500000000 slot:12000000000 deadline:3000000000 verify:0 release:0 bg:[] setupOnly:false subBatches:1 subGap:1000000000 sgKinds:map[] sgFanIn:0 sgSendQ:0 sgStripe:0 sgPace:0 sgWoof:false sgWoofPush:0 sgWoofDelay:0 order:map[] orderDump: segShapes:map[]}
+11 config, SMSG_COUNT=8 SMSG_PUBLISHERS=7: passed
+  {pubTier: aggTier: members: count:8 bytes:2600 slots:2 aggregators:16 workers:4 validateQueue:1000 subnets:1 fixedPublisher:7 q6Payloads:false spread:500000000 slot:12000000000 deadline:3000000000 verify:0 release:0 bg:[] setupOnly:false subBatches:1 subGap:1000000000 sgKinds:map[] sgFanIn:0 sgSendQ:0 sgStripe:0 sgPace:0 sgWoof:false sgWoofPush:0 sgWoofDelay:0 order:map[] orderDump: segShapes:map[]}
+12 config, SMSG_COUNT=8 SMSG_PUBLISHERS=tier:home: passed
+  {pubTier:home aggTier: members: count:8 bytes:2600 slots:2 aggregators:16 workers:4 validateQueue:1000 subnets:1 fixedPublisher:-3 q6Payloads:false spread:500000000 slot:12000000000 deadline:3000000000 verify:0 release:0 bg:[] setupOnly:false subBatches:1 subGap:1000000000 sgKinds:map[] sgFanIn:0 sgSendQ:0 sgStripe:0 sgPace:0 sgWoof:false sgWoofPush:0 sgWoofDelay:0 order:map[] orderDump: segShapes:map[]}
+13 config, SMSG_COUNT=8 SMSG_PUBLISHERS=-1: failed
+  bad SMSG_PUBLISHERS "-1" (want uniform, rotate, a node index or tier:<name>)
+14 config, SMSG_COUNT=8 SMSG_PUBLISHERS=tier:: failed
+  bad SMSG_PUBLISHERS "tier:" (want uniform, rotate, a node index or tier:<name>)
+15 config, SMSG_COUNT=8 SMSG_PAYLOAD=q6: passed
+  {pubTier: aggTier: members: count:8 bytes:2600 slots:2 aggregators:16 workers:4 validateQueue:1000 subnets:1 fixedPublisher:-1 q6Payloads:true spread:500000000 slot:12000000000 deadline:3000000000 verify:0 release:0 bg:[] setupOnly:false subBatches:1 subGap:1000000000 sgKinds:map[] sgFanIn:0 sgSendQ:0 sgStripe:0 sgPace:0 sgWoof:false sgWoofPush:0 sgWoofDelay:0 order:map[] orderDump: segShapes:map[]}
+16 config, SMSG_COUNT=8 SMSG_PAYLOAD=zip: failed
+  bad SMSG_PAYLOAD "zip" (want random or q6)
+17 config, SMSG_COUNT=8 SMSG_RELEASE_MS=2600: failed
+  SMSG_RELEASE_MS 2.6s plus SMSG_SPREAD_MS 500ms must be below SMSG_DEADLINE_MS 3s, and the deadline within a slot of 12s
+18 config, SMSG_COUNT=8 SMSG_DEADLINE_MS=13000: failed
+  SMSG_RELEASE_MS 0s plus SMSG_SPREAD_MS 500ms must be below SMSG_DEADLINE_MS 13s, and the deadline within a slot of 12s
+19 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all: passed
+  {pubTier: aggTier: members: count:8 bytes:2600 slots:2 aggregators:16 workers:4 validateQueue:1000 subnets:1 fixedPublisher:-1 q6Payloads:false spread:500000000 slot:12000000000 deadline:3000000000 verify:0 release:0 bg:[{name:aggregates topics:1 count:64 bytes:266240 at:4000000000 cutoff:8000000000 pubs:tier:dc pubTier:dc proposer:false members: stagger:{positions:16 collect:3300000000 step:100000000 skip:true subset:true}} {name:block topics:1 count:1 bytes:1048576 at:0 cutoff:4000000000 pubs:proposer:dc pubTier:dc proposer:true members: stagger:{positions:0 collect:0 step:0 skip:false subset:false}}] setupOnly:false subBatches:1 subGap:1000000000 sgKinds:map[] sgFanIn:0 sgSendQ:0 sgStripe:0 sgPace:0 sgWoof:false sgWoofPush:0 sgWoofDelay:0 order:map[] orderDump: segShapes:map[]}
+20 config, SMSG_COUNT=8 SMSG_BG=Agg topics=1 count=2 bytes=10 at=0 cutoff=100 pubs=uniform: failed
+  bad SMSG_BG kind name "Agg": want [a-z][a-z0-9]*, each once, not votes
+21 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=0 cutoff=100 pubs=uniform; agg topics=1: failed
+  bad SMSG_BG kind name "agg": want [a-z][a-z0-9]*, each once, not votes
+22 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=0 pubs=uniform: failed
+  SMSG_BG kind agg: cutoff= is required
+23 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=0 cutoff=100: failed
+  SMSG_BG kind agg: bad pubs="" (want uniform, tier:<name> or proposer:<tier>)
+24 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=0 cutoff=100 pubs=uniform color=red: failed
+  SMSG_BG kind agg: unknown field color
+25 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=0 cutoff=100 pubs=uniform x: failed
+  bad SMSG_BG field "x" of kind agg: want key=value, each key once
+26 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=100 cutoff=100 pubs=uniform: failed
+  SMSG_BG kind agg: at 100ms and cutoff 100ms: the cutoff must come after the release, within a slot of 12s
+27 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=200 cutoff=400 pubs=uniform stagger=0:1:1: failed
+  SMSG_BG kind agg: bad stagger="0:1:1" (want <positions>:<collect ms>:<step ms>, positions at least 1)
+28 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=200 cutoff=400 pubs=uniform skip=covered: failed
+  SMSG_BG kind agg: skip= and ignore= need stagger=
+29 config, SMSG_COUNT=8 SMSG_BG=agg topics=2 count=2 bytes=10 at=200 cutoff=400 pubs=uniform stagger=2:100:10: failed
+  SMSG_BG kind agg: stagger= needs topics=1 (one aggregate topic)
+30 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=3 bytes=10 at=200 cutoff=400 pubs=uniform stagger=2:100:10: failed
+  SMSG_BG kind agg: stagger=2 positions, count=3 is not committees x positions
+31 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=200 cutoff=400 pubs=uniform stagger=2:200:10: failed
+  SMSG_BG kind agg: a position collects until 200ms and releases at 200ms: the collection must end first
+32 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=200 cutoff=400 pubs=uniform stagger=2:100:200: failed
+  SMSG_BG kind agg: the last position releases at 400ms, not before the cutoff 400ms
+33 config, SMSG_COUNT=8 SMSG_BG=agg topics=1 count=2 bytes=10 at=200 cutoff=400 pubs=proposer:dc stagger=2:100:10: failed
+  SMSG_BG kind agg: stagger= draws its own aggregators: pubs=tier:<name> or uniform, not proposer:
+34 config, SMSG_COUNT=8 SMSG_SG_FANIN=2: failed
+  SMSG_SG_FANIN is a setting of SMSG_SG_KINDS' kinds, and needs it
+35 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_SG_KINDS=votes,aggregates,block SMSG_SEG_SHAPES=aggregates:17+17,block:64+64 SMSG_SG_FANIN=2 SMSG_SG_SENDQ=32 SMSG_SG_STRIPE_MBPS=500 SMSG_SG_GOSSIP_PACE=16 SMSG_ORDER=block SMSG_ORDER_DUMP=/tmp/order.tsv: passed
+  {pubTier: aggTier: members: count:8 bytes:2600 slots:2 aggregators:16 workers:4 validateQueue:1000 subnets:1 fixedPublisher:-1 q6Payloads:false spread:500000000 slot:12000000000 deadline:3000000000 verify:0 release:0 bg:[{name:aggregates topics:1 count:64 bytes:266240 at:4000000000 cutoff:8000000000 pubs:tier:dc pubTier:dc proposer:false members: stagger:{positions:16 collect:3300000000 step:100000000 skip:true subset:true}} {name:block topics:1 count:1 bytes:1048576 at:0 cutoff:4000000000 pubs:proposer:dc pubTier:dc proposer:true members: stagger:{positions:0 collect:0 step:0 skip:false subset:false}}] setupOnly:false subBatches:1 subGap:1000000000 sgKinds:map[aggregates:true block:true votes:true] sgFanIn:2 sgSendQ:32 sgStripe:500000000 sgPace:16 sgWoof:false sgWoofPush:0 sgWoofDelay:0 order:map[block:true] orderDump:/tmp/order.tsv segShapes:map[aggregates:{K:17 Parity:17} block:{K:64 Parity:64}]}
+36 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SMSG_SG_KINDS=aggregates SMSG_SG_WOOF=1 SMSG_SEG_SHAPES=aggregates:64+0 SMSG_SG_WOOF_PUSH_PHASE_MS=250 SMSG_SG_WOOF_REQUEST_DELAY_MS=100: passed
+  {pubTier: aggTier: members: count:8 bytes:2600 slots:2 aggregators:16 workers:4 validateQueue:1000 subnets:1 fixedPublisher:-1 q6Payloads:false spread:500000000 slot:12000000000 deadline:3000000000 verify:0 release:0 bg:[{name:aggregates topics:1 count:64 bytes:266240 at:4000000000 cutoff:8000000000 pubs:tier:dc pubTier:dc proposer:false members: stagger:{positions:16 collect:3300000000 step:100000000 skip:true subset:true}} {name:block topics:1 count:1 bytes:1048576 at:0 cutoff:4000000000 pubs:proposer:dc pubTier:dc proposer:true members: stagger:{positions:0 collect:0 step:0 skip:false subset:false}}] setupOnly:false subBatches:1 subGap:1000000000 sgKinds:map[aggregates:true] sgFanIn:1 sgSendQ:0 sgStripe:1000000000 sgPace:0 sgWoof:true sgWoofPush:250000000 sgWoofDelay:100000000 order:map[] orderDump: segShapes:map[aggregates:{K:64 Parity:0}]}
+37 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SMSG_SG_KINDS=aggregates SMSG_SG_WOOF=1 SMSG_SEG_SHAPES=aggregates:17+17: failed
+  SMSG_SG_WOOF: the aggregates' shape is 17+17; WOOF's is 64+0, EIP-8529's TOTAL_PROOF_CHUNKS and no parity
+38 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SMSG_SG_KINDS=aggregates,block SMSG_SG_WOOF=1: failed
+  SMSG_SG_WOOF runs the aggregates alone on seacast-go; SMSG_SG_KINDS is "aggregates,block"
+39 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SMSG_SG_KINDS=aggregates SMSG_SG_WOOF=2: failed
+  bad SMSG_SG_WOOF "2" (want 1, or unset)
+40 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SMSG_SG_KINDS=aggregates SMSG_SG_WOOF=1 SMSG_SG_FANIN=2: failed
+  SMSG_SG_WOOF cannot run with SMSG_SG_FANIN: the WOOF arm fixes what it sets
+41 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SMSG_SG_KINDS=aggregates SMSG_SG_WOOF_PUSH_PHASE_MS=5: failed
+  SMSG_SG_WOOF_PUSH_PHASE_MS is a setting of the WOOF arm, and needs SMSG_SG_WOOF=1
+42 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SMSG_SG_KINDS=aggregates: failed
+  SMSG_SG_KINDS beside the whole arm runs the WOOF arm alone (SMSG_SG_WOOF=1): the other seacast-go settings take the node's push degree, which the whole arm doesn't give
+43 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SMSG_SG_KINDS=votes,aggregates: failed
+  SMSG_SG_KINDS beside the phase arm needs SEGMENT_STRUCTURED_IDS, with which its cells have always run
+44 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=gs SMSG_SG_KINDS=votes,aggregates: failed
+  SMSG_SG_KINDS runs beside SEGMENT_ARMS=phase or whole, not gs
+45 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_SG_KINDS=votes,votes: failed
+  SMSG_SG_KINDS names votes twice
+46 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_SG_KINDS=votes,blob: failed
+  SMSG_SG_KINDS names "blob": want SMSG_BG's kinds, each once
+47 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_SG_KINDS=votes,aggregates SMSG_SG_STRIPE_MBPS=fast: failed
+  bad SMSG_SG_STRIPE_MBPS "fast" (want Mbps, a whole number >= 0, or off)
+48 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_SG_KINDS=votes,aggregates SMSG_SG_GOSSIP_PACE=700000001: failed
+  bad SMSG_SG_GOSSIP_PACE 700000001: its tick, the 700ms heartbeat over 700000001, rounds to zero
+49 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_SG_KINDS=votes,aggregates SMSG_TIMELINE_MS=100: failed
+  SMSG_SG_KINDS cannot run with SMSG_TIMELINE_MS
+50 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_SG_KINDS=votes,aggregates: failed
+  SMSG_SG_KINDS: aggregates needs its shape in SMSG_SEG_SHAPES
+51 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_SG_KINDS=votes,aggregates SMSG_SEG_SHAPES=aggregates:17+17,aggregates:4+0: failed
+  SMSG_SEG_SHAPES names aggregates twice
+52 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_SG_KINDS=votes,aggregates SMSG_SEG_SHAPES=block:4+0: failed
+  SMSG_SEG_SHAPES: block is not a kind of SMSG_SG_KINDS
+53 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_SG_KINDS=votes,aggregates SMSG_SEG_SHAPES=aggregates:0+1: failed
+  bad SMSG_SEG_SHAPES item "aggregates:0+1" (want <kind>:<K>+<P>, K at least 1, P at least 0)
+54 config, SMSG_COUNT=8 SMSG_SEG_SHAPES=aggregates:4+0: failed
+  SMSG_SEG_SHAPES needs SMSG_SG_KINDS
+55 config, SMSG_COUNT=8 SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SMSG_ORDER=block,block: failed
+  SMSG_ORDER names "block": want SMSG_BG's kinds, each once
+56 config, SMSG_COUNT=8 SMSG_ORDER_DUMP=/tmp/order.tsv: failed
+  SMSG_ORDER_DUMP is SMSG_ORDER's record, and needs it
+57 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=whole: failed
+  SEGMENT_DIFFUSION is not run by TestSmallMessages
+58 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40,50 SEGMENT_ARMS=whole: failed
+  SEGMENT_MESH_SIZES must be one network size, got "40,50"
+59 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=1 SEGMENT_ARMS=whole: failed
+  SEGMENT_MESH_SIZES must be one network size, got "1"
+60 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40: failed
+  SEGMENT_DIFFUSION is not run by TestSmallMessages
+61 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=whole SMSG_AGGREGATORS=41: failed
+  SMSG_AGGREGATORS 41 or SMSG_PUBLISHERS -1 does not fit 40 nodes
+62 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=whole SMSG_PUBLISHERS=40: failed
+  SMSG_AGGREGATORS 16 or SMSG_PUBLISHERS 40 does not fit 40 nodes
+63 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=whole SMSG_AGGREGATORS=tier:dc: failed
+  tier "dc" of SMSG_PUBLISHERS, SMSG_AGGREGATORS or SMSG_BG's pubs is not in SEGMENT_TIERS ""
+64 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=whole SEGMENT_TIERS=dc:10:1000/1000,home:30:50/25 SMSG_AGGREGATORS=tier:dc SMSG_PUBLISHERS=tier:home: failed
+  link tiers (down/up): dc 10 (nodes 0-9) 1000/1000 Mbps, home 30 (nodes 10-39) 50/25 Mbps
+  SEGMENT_DIFFUSION is not run by TestSmallMessages
+65 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=whole SMSG_PHASE_ALL=0: failed
+  SMSG_PHASE_ALL=0 is the phase arm's knob
+66 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=whole SMSG_PHASE_ALL=2: failed
+  bad SMSG_PHASE_ALL "2" (want 1, 0 or unset)
+67 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=whole SMSG_EXPIRE=1: failed
+  SMSG_EXPIRE is not in Wavetank: it sets a mechanism of the old pubsub fork, which stays in the simulator's Prysm checkout
+68 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=phase: failed
+  Wavetank runs the phase arm only with every kind on seacast-go: SMSG_PHASE_ALL=0 and SMSG_SG_KINDS naming the votes and every kind of SMSG_BG
+69 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_PHASE_ALL=0 SMSG_SG_KINDS=votes: failed
+  SMSG_SG_KINDS: votes alone; the Waggle binding runs a type other than the payload alone only without relations (SMSG_SG_WOOF)
+70 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_PHASE_ALL=0 SMSG_SG_KINDS=votes,aggregates SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_TIERS=dc:10:1000/1000,home:30:50/25 SMSG_SEG_SHAPES=aggregates:17+17: failed
+  link tiers (down/up): dc 10 (nodes 0-9) 1000/1000 Mbps, home 30 (nodes 10-39) 50/25 Mbps
+  Wavetank runs the phase arm only with every kind on seacast-go: SMSG_PHASE_ALL=0 and SMSG_SG_KINDS naming the votes and every kind of SMSG_BG
+71 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SMSG_PHASE_ALL=0 SMSG_SG_KINDS=votes,aggregates,block SMSG_BG=aggregates topics=1 count=64 bytes=266240 at=4000 cutoff=8000 pubs=tier:dc stagger=16:3300:100 skip=covered ignore=subset; block topics=1 count=1 bytes=1048576 at=0 cutoff=4000 pubs=proposer:dc members=all SEGMENT_TIERS=dc:10:1000/1000,home:30:50/25 SMSG_SEG_SHAPES=aggregates:17+17,block:64+64: failed
+  link tiers (down/up): dc 10 (nodes 0-9) 1000/1000 Mbps, home 30 (nodes 10-39) 50/25 Mbps
+  SEGMENT_DIFFUSION is not run by TestSmallMessages
+72 cell, SMSG_COUNT=8 SEGMENT_MESH_SIZES=40 SEGMENT_ARMS=whole SEGMENT_MESSAGES=2: failed
+  SEGMENT_MESSAGES is not run by TestSmallMessages
+# the seacast-go kinds' line without kinds
+SEGMENT_GOSSIP_PACE 0, SMSG_SG_GOSSIP_PACE 0, SEGMENT_HEARTBEAT_PHASE "", SEGMENT_STRUCTURED_IDS "", WOOF false: seacast-go on Waggle (SMSG_SG_KINDS): ; each node one binding with its own relations at the mesh's sizes, the Q6 arm's node settings at the node's push degree, its writer room for its uplink, its heartbeat in lockstep with every other seacast-go node (the library's initial delay after its router was made), while each router beats at the phase drawn for its node (SEGMENT_HEARTBEAT_PHASE=random), gossip unpaced, a beat a heartbeat (no SMSG_SG_GOSSIP_PACE or SEGMENT_GOSSIP_PACE); each frame's group from its structured prefix (the prefix alone: the cell's message ids are Prysm's); the kinds' gossipsub topics carry no messages, only their subscriptions and mesh control
+SEGMENT_GOSSIP_PACE 16, SMSG_SG_GOSSIP_PACE 0, SEGMENT_HEARTBEAT_PHASE "", SEGMENT_STRUCTURED_IDS "", WOOF false: seacast-go on Waggle (SMSG_SG_KINDS): ; each node one binding with its own relations at the mesh's sizes, the Q6 arm's node settings at the node's push degree, its writer room for its uplink, its heartbeat in lockstep with every other seacast-go node (the library's initial delay after its router was made), while each router beats at the phase drawn for its node (SEGMENT_HEARTBEAT_PHASE=random), gossip paced at 16 ticks a heartbeat (SEGMENT_GOSSIP_PACE); each frame's group from its structured prefix (the prefix alone: the cell's message ids are Prysm's); the kinds' gossipsub topics carry no messages, only their subscriptions and mesh control
+SEGMENT_GOSSIP_PACE 0, SMSG_SG_GOSSIP_PACE 16, SEGMENT_HEARTBEAT_PHASE "", SEGMENT_STRUCTURED_IDS "1", WOOF false: seacast-go on Waggle (SMSG_SG_KINDS): ; each node one binding with its own relations at the mesh's sizes, the Q6 arm's node settings at the node's push degree, its writer room for its uplink, its heartbeat in lockstep with every other seacast-go node (the library's initial delay after its router was made), while each router beats at the phase drawn for its node (SEGMENT_HEARTBEAT_PHASE=random), gossip paced at 16 ticks a heartbeat (SMSG_SG_GOSSIP_PACE); each frame's group from its structured prefix (the cell's structured ids); the kinds' gossipsub topics carry no messages, only their subscriptions and mesh control
+SEGMENT_GOSSIP_PACE 4, SMSG_SG_GOSSIP_PACE 16, SEGMENT_HEARTBEAT_PHASE "lockstep", SEGMENT_STRUCTURED_IDS "1", WOOF false: seacast-go on Waggle (SMSG_SG_KINDS): ; each node one binding with its own relations at the mesh's sizes, the Q6 arm's node settings at the node's push degree, its writer room for its uplink, its heartbeat on its router's grid, every node's at one phase (SEGMENT_HEARTBEAT_PHASE=lockstep), gossip paced at 16 ticks a heartbeat (SMSG_SG_GOSSIP_PACE); each frame's group from its structured prefix (the cell's structured ids); the kinds' gossipsub topics carry no messages, only their subscriptions and mesh control
+SEGMENT_GOSSIP_PACE 0, SMSG_SG_GOSSIP_PACE 0, SEGMENT_HEARTBEAT_PHASE "random-last", SEGMENT_STRUCTURED_IDS "", WOOF true: seacast-go on Waggle (SMSG_SG_KINDS): ; each node one binding without relations, the Q6 arm's node settings as WOOF sets them (the next line), its writer room for its uplink, its heartbeat at the phase drawn for its node, while the routers beat in lockstep (the cell applies no draw to them under SEGMENT_HEARTBEAT_PHASE=random-last), gossip unpaced, a beat a heartbeat (no SMSG_SG_GOSSIP_PACE or SEGMENT_GOSSIP_PACE); each frame's group from its structured prefix (the prefix alone: the cell's message ids are Prysm's); the kinds' gossipsub topics carry no messages, only their subscriptions and mesh control
+# the WOOF setup line
+network 3: seacast-go configured as WOOF (SMSG_SG_WOOF; seacast-rs's TypeParams::woof, EIP-8529): the aggregates alone on the binding, no relations (every topic peer joined and told of each chunk), the source's push to 2 peers with offers at publish, no other node pushing (R_NODE 0), one ask per peer and group with refill, rarest first, ask window = promise 762.144ms (500 ms + 16 us x 16384 B: MAX_STARK_PROOF_SIZE / 64, the chunk ceiling pq-silver gives TypeParams::woof; the cell's largest chunk carries 4161 B), no parking, gossip retransmission 1, no serve limit, no IHAVE limits, push ties by a hash of chunk and peer, the writer's send_once; pq-silver's claim and rule as on the aggregates' arm; SEGMENT_IWANT_DISCIPLINE_MS, SEGMENT_IHAVE_PARK_PROMISE_MS, SEGMENT_IHAVE_PARK_TTL_MS and SEGMENT_MAX_IHAVE_MESSAGES don't act on seacast-go's nodes
+network 2: seacast-go configured as WOOF (SMSG_SG_WOOF; seacast-rs's TypeParams::woof, EIP-8529): the aggregates alone on the binding, no relations (every topic peer joined and told of each chunk), the source's push to 2 peers with offers at publish, each relay's push of a chunk it forwards to 2 peers (R_NODE 2) within 250ms of its first chunk of the group, and offers after (PUSH_PHASE, SMSG_SG_WOOF_PUSH_PHASE_MS), one ask per peer and group with refill, rarest first, no ask before 100ms from when the node learned of the group (REQUEST_DELAY, SMSG_SG_WOOF_REQUEST_DELAY_MS), ask window = promise 762.144ms (500 ms + 16 us x 16384 B: MAX_STARK_PROOF_SIZE / 64, the chunk ceiling pq-silver gives TypeParams::woof; the cell's largest chunk carries 4161 B), no parking, gossip retransmission 1, no serve limit, no IHAVE limits, push ties by a hash of chunk and peer, the writer's send_once; pq-silver's claim and rule as on the aggregates' arm; SEGMENT_IWANT_DISCIPLINE_MS, SEGMENT_IHAVE_PARK_PROMISE_MS, SEGMENT_IHAVE_PARK_TTL_MS and SEGMENT_MAX_IHAVE_MESSAGES don't act on seacast-go's nodes
+# the WOOF slot line
+network 3: WOOF counts: one-ask held 101, freed 102; retries 103, deferred 104; promises broken 105; last resorts 106; send_once drops 107; chunks written again to a peer 7; asks naming more than one index 8; the sources' pushes 127 (the plan's 151; 2 x 64 x the published groups 128) over 64 chunks of 1 published groups, the chunks pushed twice 63, once 1, never 0, more than twice 0; the chunks pushed fewer than twice, a group's fewest 1 and most 1, by index (index in groups) 5 in 1; the sources' pushes at the writer's pop: kept 130, cancelled 3, sent once 2, projected 1; taken back unwritten (refused at the driver's queue to the peer, or retired with its link: seacast-go's Unpushed) 11; left at the snapshot (exact accounting needs both 0): planned and neither popped nor taken back (still queued, or discarded with an expired group) 4, popped as kept and not reported written 3; drops over every write: the writer's Cancel 108, send_once 107, expired 109; relinks at most 12 (link notices past each peer's first; most at a node 13)
+network 2: WOOF counts: one-ask held 101, freed 102; retries 103, deferred 104; promises broken 105; last resorts 106; send_once drops 107; chunks written again to a peer 7; asks naming more than one index 8; the sources' pushes 127 (the plan's 151; 2 x 64 x the published groups 128) over 64 chunks of 1 published groups, the chunks pushed twice 63, once 1, never 0, more than twice 0; the chunks pushed fewer than twice, a group's fewest 1 and most 1, by index (index in groups) 5 in 1; the sources' pushes at the writer's pop: kept 130, cancelled 3, sent once 2, projected 1; taken back unwritten (refused at the driver's queue to the peer, or retired with its link: seacast-go's Unpushed) 11, the relays' pushes included; left at the snapshot (exact accounting needs both 0): planned and neither popped nor taken back (still queued, or discarded with an expired group) not counted with the relays pushing, popped as kept and not reported written 3; drops over every write: the writer's Cancel 108, send_once 107, expired 109; relinks at most 12 (link notices past each peer's first; most at a node 13); network 2's timings: forwards past the push phase 14; offers deferred within the request delay 15, delays ended 16
+# the WOOF window and the pace's check
+window at 0 B: 500ms
+window at 4161 B: 566.576ms
+window at 16384 B: 762.144ms
+pace 0 at 700ms: <nil>
+pace 16 at 700ms: <nil>
+pace 700000000 at 700ms: <nil>
+pace 700000001 at 700ms: bad SMSG_SG_GOSSIP_PACE 700000001: its tick, the 700ms heartbeat over 700000001, rounds to zero
+# the stripe line
+SMSG_SG_STRIPE_MBPS "": seacast-go's sources stripe (seacast.md §4.7, card 13) at an uplink of at least 1000 Mbps (the spec's STRIPE_UPLINK, SMSG_SG_STRIPE_MBPS unset): 4 nodes (3 at 1000 Mbps, 1 at 10000 Mbps; nodes 1-4)
+SMSG_SG_STRIPE_MBPS "500": seacast-go's sources stripe (seacast.md §4.7, card 13) at an uplink of at least 500 Mbps (SMSG_SG_STRIPE_MBPS=500): 5 nodes (1 at 500 Mbps, 3 at 1000 Mbps, 1 at 10000 Mbps; nodes 1-4,6)
+SMSG_SG_STRIPE_MBPS "off": seacast-go's sources stripe (seacast.md §4.7, card 13) at no uplink (SMSG_SG_STRIPE_MBPS=off): 0 nodes
+SMSG_SG_STRIPE_MBPS "20000": seacast-go's sources stripe (seacast.md §4.7, card 13) at an uplink of at least 20000 Mbps (SMSG_SG_STRIPE_MBPS=20000): 0 nodes (; nodes )
+# the stagger's line and times
+16 aggregators a committee, position p collecting until 3.3s + p x 100ms and releasing at its release + p x 100ms; times from a release at 4s: 0: 3.3s, 4s; 1: 3.4s, 4.1s; 15: 4.8s, 5.5s
+16 aggregators a committee, position p collecting until 3.3s + p x 100ms and releasing at its release + p x 100ms; each skips when an aggregate of its committee that it holds covers its votes (should_broadcast_aggregate); times from a release at 4s: 0: 3.3s, 4s; 1: 3.4s, 4.1s; 15: 4.8s, 5.5s
+4 aggregators a committee, position p collecting until 2s + p x 250ms and releasing at its release + p x 250ms; a node ignores an aggregate whose votes are all in one it accepted (the topic's subset rule, on a kind sent whole); times from a release at 4s: 0: 2s, 4s; 1: 2.25s, 4.25s; 3: 2.75s, 4.75s
+1 aggregators a committee, position p collecting until 0s + p x 0s and releasing at its release + p x 0s; each skips when an aggregate of its committee that it holds covers its votes (should_broadcast_aggregate); a node ignores an aggregate whose votes are all in one it accepted (the topic's subset rule, on a kind sent whole); times from a release at 4s: 0: 0s, 4s; 1: 0s, 4s; 0: 0s, 4s
+# the order's line and dump
+line: arrival order, slot 1: kind block (seacast-go): 2 pairs, 1 without the K-th (K = 3); to the K-th distinct, arrivals p50 3 p90 3 max 3, of them duplicates p50 0 p90 0 max 0; senders of the K p50 1 p90 1 max 1, the most of the K from one sender p50 3 p90 3 max 3; the distinct frames from the release, 1: p50 100ms p90 100ms, 2: p50 200ms p90 200ms, K-th: p50 400ms p90 400ms; the arrival record after the K-th p50 0ms p90 0ms (0 pairs before it); the K by write: push 2, answer 1, repair 0, other 0, unmatched 0; the last 4 of the K: push 2, answer 1, repair 0, other 0, unmatched 0; the K's times from the release, pushes p50 100ms p90 400ms, answers p50 200ms p90 200ms, repairs none; first arrivals: 2 distinct indices, index 0 at 1 pairs, data indices (below K) at 1 of 2
+dump: 1 0 block 0 0 0 9 0 0 - 1 1 3
+dump: 1 0 block 1 0 100000 3 2 0 unmatched 0 1 3
+dump: 1 0 block 1 1 150000 3 0 1 unmatched 0 1 3
+dump: 1 0 block 1 2 200000 70 0 0 unmatched 0 1 3
+dump: 1 0 block 2 0 100000 0 1 0 push 0 1 3
+dump: 1 0 block 2 1 200000 1 1 0 answer 0 1 3
+dump: 1 0 block 2 2 400000 2 1 0 push 0 1 3

@@ -20,7 +20,7 @@ const modulePath = "github.com/cskiraly/wavetank-simulator"
 // runCell runs a scenario file's cell and exits with the cell binary's status.
 func runCell(args []string, _ io.Reader, stdout, stderr io.Writer) int {
 	fs := newFlagSet("run", "[-bin PATH] [-n] [-set key=value]... FILE [-- TEST FLAGS]", stderr)
-	bin := fs.String("bin", "", "the cell binary (go test -c ./internal/harness); when empty, it is built from the "+
+	bin := fs.String("bin", "", "the cell binary (go test -c ./internal/cells); when empty, it is built from the "+
 		"module root above the working directory")
 	dry := fs.Bool("n", false, "print the cell binary's command and run nothing")
 	var sets setList
@@ -46,7 +46,7 @@ func runCell(args []string, _ io.Reader, stdout, stderr io.Writer) int {
 	for _, kv := range c.fromEnv {
 		fmt.Fprintf(stderr, "wavetank run: the environment sets %s, which the file leaves alone\n", kv)
 	}
-	cellArgs := []string{"-test.run", "^" + scenario.Cells[c.cell] + "$", "-test.v", "-scenario", c.path}
+	cellArgs := []string{"-test.run", "^TestCell$", "-test.v", "-scenario", c.path}
 	for _, s := range sets {
 		cellArgs = append(cellArgs, "-set", s)
 	}
@@ -54,7 +54,7 @@ func runCell(args []string, _ io.Reader, stdout, stderr io.Writer) int {
 	if *dry {
 		b := *bin
 		if b == "" {
-			b = "harness.test"
+			b = "cells.test"
 		}
 		fmt.Fprintln(stdout, shellJoin(append([]string{b}, cellArgs...)))
 		return 0
@@ -77,9 +77,9 @@ func runCell(args []string, _ io.Reader, stdout, stderr io.Writer) int {
 			return 1
 		}
 		defer os.RemoveAll(dir)
-		path = filepath.Join(dir, "harness.test")
+		path = filepath.Join(dir, "cells.test")
 		fmt.Fprintf(stderr, "wavetank run: building the cell binary in %s\n", root)
-		build := exec.Command("go", "test", "-c", "-o", path, "./internal/harness")
+		build := exec.Command("go", "test", "-c", "-o", path, "./internal/cells")
 		build.Dir, build.Stdout, build.Stderr = root, stderr, stderr
 		if err := build.Run(); err != nil {
 			fmt.Fprintln(stderr, "wavetank run: building the cell binary:", err)

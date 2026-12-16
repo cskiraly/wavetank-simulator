@@ -1,0 +1,64 @@
+== segmentIDs
+arm: 4 frames, completes at 4
+structured: 4 ids
+  0: 534749440100080000000000007e0c1df7cd0d6a82a07ad538ee41e0fe9fc936c46afc0b9dfda639d29da2bc18975050b89fd29696ebb35ae9e7eefac21af77de2a64c58665d669fb4ee37635a000000007028b080451a9f8c016d147d6b1b096f5ff09a94
+  1: 534749440100080000000000007e0c1df7cd0d6a82a07ad538ee41e0fe9fc936c46afc0b9dfda639d29da2bc18975050b89fd29696ebb35ae9e7eefac21af77de2a64c58665d669fb4ee37635a010000004f7599cba8c441c9e9a1e492df4e124a55079ae5
+  2: 534749440100080000000000007e0c1df7cd0d6a82a07ad538ee41e0fe9fc936c46afc0b9dfda639d29da2bc18975050b89fd29696ebb35ae9e7eefac21af77de2a64c58665d669fb4ee37635a0200000037248b33ae9e9e0716eebf8690e228d1b923ca68
+  3: 534749440100080000000000007e0c1df7cd0d6a82a07ad538ee41e0fe9fc936c46afc0b9dfda639d29da2bc18975050b89fd29696ebb35ae9e7eefac21af77de2a64c58665d669fb4ee37635a03000000367a53a29163163dbb070bbaf46f0027e488525b
+the other group's: 4 ids
+  0: 53474944010108000000000000caa9581bc46e8aab7b6442fdf0ed28eab758f19e2f8da7e2d956938943b3afc6854c51446473097564526414779ae461043fc48111f5d0802a7f2db4f53d616100000000ca326c1d9cf5adf4f26b0017d896508cf9c922f6
+  1: 53474944010108000000000000caa9581bc46e8aab7b6442fdf0ed28eab758f19e2f8da7e2d956938943b3afc6854c51446473097564526414779ae461043fc48111f5d0802a7f2db4f53d616101000000431e04dd84bca5eda7da5f11d1a89dc2bcf04352
+  2: 53474944010108000000000000caa9581bc46e8aab7b6442fdf0ed28eab758f19e2f8da7e2d956938943b3afc6854c51446473097564526414779ae461043fc48111f5d0802a7f2db4f53d61610200000068887cd65411719e6e394e0fa2cbbd2c648bc919
+  3: 53474944010108000000000000caa9581bc46e8aab7b6442fdf0ed28eab758f19e2f8da7e2d956938943b3afc6854c51446473097564526414779ae461043fc48111f5d0802a7f2db4f53d616103000000d8d7effcb7d8b55e6af3d89a6eba1c6c76fb3ea5
+content-hash (SEGMENT_STRUCTURED_IDS unset): 4 ids
+  0: 7028b080451a9f8c016d147d6b1b096f5ff09a94
+  1: 4f7599cba8c441c9e9a1e492df4e124a55079ae5
+  2: 37248b33ae9e9e0716eebf8690e228d1b923ca68
+  3: 367a53a29163163dbb070bbaf46f0027e488525b
+== ask tracer
+ask 0: from "" at 5ms byIndex false current true repeat false queued true
+ask 1: from "" at 5ms byIndex false current true repeat false queued false
+ask 2: from "" at 5ms byIndex false current false repeat false queued false
+ask 3: from "" at 10ms byIndex false current true repeat true queued true
+asks [publisher 1]: ids 4 from 1 askers; by index 0%; other group 25%; repeat 25%; already queued to the asker 50%; asker complete 25%; asker in mesh 100%; age p50 5ms p90 10ms
+asks [relays 1]: ids 0 from 0 askers; by index -; other group -; repeat -; already queued to the asker -; asker complete -; asker in mesh -; age p50 0ms p90 0ms
+asks [none 0]: ids 0 from 0 askers; by index -; other group -; repeat -; already queued to the asker -; asker complete -; asker in mesh -; age p50 0ms p90 0ms
+asks [publisher, out of mesh 2]: ids 4 from 1 askers; by index 0%; other group 25%; repeat 25%; already queued to the asker 50%; asker complete 25%; asker in mesh 0%; age p50 5ms p90 10ms
+== pull tracer
+pullTraceNodes(5,3): [3 5]
+pull trace node 3: held 1 of 4 needed, the last at 16ms; copies from (peer:count) 0:1; offered and never held 1 (asked 0, never asked 1); asked and never answered 1 indices; events: ask 2 (last 20ms); asked-by 1 (last 16ms); data 1 (last 16ms); data-out 1 (last 20ms); offer 2 (last 11ms)
+pull trace node 5: held 0 of 4 needed, the last at 0s; copies from (peer:count) ; offered and never held 0 (asked 0, never asked 0); asked and never answered 0 indices; events: 
+SEGMENT_PULL_TRACE_OUT:
+3	11.0	offer	0	0
+3	11.0	offer	0	1
+3	13.0	ask	1	1
+3	16.0	data	0	1
+3	16.0	asked-by	0	3
+3	20.0	data-out	1	1
+3	20.0	ask	0	2
+pullTraceNodes(unset) is nil: true
+== diffusion curves
+tracked: got [0.008 0.003 -1 -1] heard [0.006 0.003 0.005 -1]
+not tracked: got [-1 0.003 -1 -1] heard [-1 0.003 -1 -1]
+empty arm: got [] (nil true) heard [] (nil true)
+diffusionOut is the knob: true
+writeDiffusionMatrix: {"arm":"phase","n":2,"segments":4,"need":4,"publisher":0,"first_got_s":[[0,0,0,0],[0.008,0.003,-1,-1]],"first_heard_s":[[0,0,0,0],[0.006,0.003,0.005,-1]]}
+== peer traces
+newPeerTraces(unset) is nil: true
+off: onHost nil true, opts 0
+newPeerTraces(1): 3 nodes, opts 2
+events over every node: connection opened 4, error opening new stream to peer 1 (the first: boom), identify failed 1 (the first: stream reset), outbound stream closed 1, outbound stream opened 2; (node, peer) pairs with more than one connection opened 1 [0-1 (2)]; (node, peer) pairs connected now with no outbound stream open 2 [0-2 1-0]
+node 0 about node 1: [0.000s connection opened (outbound c1); 0.001s connection opened (outbound c2); 0.001s outbound stream opened (/meshsub/1.2.0)]; node 1 about node 0: [0.000s connection opened (inbound c1); 0.001s outbound stream opened (/meshsub/1.2.0); 0.003s outbound stream closed]
+node 1 about node 2: none; node 2 about node 1: none
+peerIndex: n2 2, unknown -1
+a peer as a string: 12D3KooWDpJ7As7BWAwRMfu1VU2WCqNjvq387JEYKDBj4kx6nXTN about [0.003s peer declared dead but still connected; respawning writer]
+Enabled: handler true, rpc logger's false; another system's handler is the same true; WithGroup the same true
+== topology
+no regions: ""
+region 0: "rest"
+region 1: "eu"
+region 2: "asia"
+region 3: "na-east"
+region 4: "na-west"
+nodeUplinks: [10000000 10000000 50000000 50000000 50000000]
+nodeUplinks(none): []

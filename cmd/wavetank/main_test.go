@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -147,13 +148,13 @@ func TestRun(t *testing.T) {
 	p := write(t, "a.toml", "cell = \"payload\"\nsegment_mesh_sizes = 8\n")
 	t.Setenv("WAVETANK_FAKE_CELL", "3")
 	code, out, errOut := call(t, "", "run", "-bin", os.Args[0], p, "-set", "smsg_slots=2", "--", "-test.count=1")
-	want := strings.Join([]string{"-test.run", "^TestQ6RealisticMesh$", "-test.v", "-scenario", p, "-set",
+	want := strings.Join([]string{"-test.run", "^TestCell$", "-test.v", "-scenario", p, "-set",
 		"smsg_slots=2", "-test.count=1"}, "\n") + "\n"
 	if code != 3 || out != want {
 		t.Errorf("status %d, stderr %q, arguments %q, want %q", code, errOut, out, want)
 	}
 	code, out, _ = call(t, "", "run", "-n", p)
-	if want := "harness.test -test.run '^TestQ6RealisticMesh$' -test.v -scenario " + p + "\n"; code != 0 ||
+	if want := "cells.test -test.run '^TestCell$' -test.v -scenario " + p + "\n"; code != 0 ||
 		out != want {
 		t.Errorf("-n: status %d, %q, want %q", code, out, want)
 	}
@@ -167,8 +168,9 @@ func TestRun(t *testing.T) {
 // segment_slow_tests, which neither cell reads once the sizes and the uplink are set.
 func TestScenarioFiles(t *testing.T) {
 	files, err := filepath.Glob("../../scenarios/*/*.toml")
-	if err != nil || len(files) < 9 {
-		t.Fatalf("scenarios: %d files, %v; want the 7 check cells and the examples", len(files), err)
+	if err != nil || len(files) < 25 {
+		t.Fatalf("scenarios: %d files, %v; want the 9 check cells, the 14 of the regression set and the 2 examples",
+			len(files), err)
 	}
 	for _, f := range files {
 		code, out, errOut := call(t, "", "check", f)
@@ -189,6 +191,58 @@ func TestScenarioFiles(t *testing.T) {
 		if !maps.Equal(e, c) {
 			t.Errorf("examples/%s.toml sets %v; check/%s.toml %v", example, e, twin, c)
 		}
+	}
+}
+
+// TestScenariosDoc: docs/scenarios.md has one section for each file in scenarios/, headed by the file's name and
+// path, and no section for any other; and each file of check/ and regression/ starts with its name at the seed it
+// sets, as the doc's walls and peaks assume.
+func TestScenariosDoc(t *testing.T) {
+	files, err := filepath.Glob("../../scenarios/*/*.toml")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("scenarios: %d files, %v", len(files), err)
+	}
+	doc, err := os.ReadFile("../../docs/scenarios.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	heading := regexp.MustCompile("(?m)^### (\\S+) \\(`(scenarios/[^`]+)`\\)$")
+	sections := map[string]string{} // a section's path, to the name in its heading
+	for _, m := range heading.FindAllStringSubmatch(string(doc), -1) {
+		if _, dup := sections[m[2]]; dup {
+			t.Errorf("docs/scenarios.md: two sections for %s", m[2])
+		}
+		sections[m[2]] = m[1]
+	}
+	header := regexp.MustCompile(`^# (\S+) at seed (\d+): `)
+	for _, f := range files {
+		rel := strings.TrimPrefix(filepath.ToSlash(f), "../../")
+		name := strings.TrimSuffix(filepath.Base(f), ".toml")
+		if got, ok := sections[rel]; !ok {
+			t.Errorf("%s: no section in docs/scenarios.md (### %s (`%s`))", rel, name, rel)
+		} else if got != name {
+			t.Errorf("docs/scenarios.md: the section for %s is headed %s", rel, got)
+		}
+		delete(sections, rel)
+		if dir := filepath.Base(filepath.Dir(f)); dir != "check" && dir != "regression" {
+			continue
+		}
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		knobs, err := scenario.Parse(string(b), rel)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := header.FindStringSubmatch(string(b))
+		if m == nil || m[1] != name || m[2] != knobs["SEGMENT_SEED"] {
+			t.Errorf("%s: header %q; want \"# %s at seed %s: \"", rel, strings.SplitN(string(b), "\n", 2)[0], name,
+				knobs["SEGMENT_SEED"])
+		}
+	}
+	for rel := range sections {
+		t.Errorf("docs/scenarios.md: a section for %s, which is no file", rel)
 	}
 }
 

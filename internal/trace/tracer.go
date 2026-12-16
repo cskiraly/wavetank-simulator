@@ -78,10 +78,10 @@ type RecordingTracer struct {
 	recvBytes  int
 	recvFrames int
 	sentBytes  int
-	// Partial-message bytes are counted separately from rpc.Publish bytes. The segment study's variant B's
-	// payload never appears in rpc.Publish at all -- it travels in rpc.Partial -- so a tracer
-	// that only sums Publish reports zero wire bytes for the whole variant, which reads as
-	// "nothing moved" rather than "the tracer cannot see it".
+	// Partial-message bytes are counted separately from rpc.Publish bytes. The segment study's
+	// partial-messages variant's payload never appears in rpc.Publish at all -- it travels in
+	// rpc.Partial -- so a tracer that only sums Publish reports zero wire bytes for the whole
+	// variant, which reads as "nothing moved" rather than "the tracer cannot see it".
 	//
 	// Payload and signalling are counted apart. rpc.Partial carries both a PartialMessage
 	// (the data) and a PartsMetadata (the have/want bitmaps), and summing them into one

@@ -1,0 +1,126 @@
+== dasFromEnv
+unset: nil
+defaults: rows 32, cell bytes 2048, cgc 8, floor 6, source floor 2, preseed full 0 miss 0, withhold 0, supernodes 0 %, verify workers 4 batch 0, row subnets 0, reconstructors 0 %, repair floor 0, preseed delay 100ms, recon delay 1s jitter 200ms, verify fixed 0s per cell 0s wait 0s, trace "", sidecars true, verify adapt false, recon by column false; verifies false, cells a message 32
+every running knob: rows 16, cell bytes 1024, cgc 16, floor 5, source floor 3, preseed full 40 miss 10, withhold 4, supernodes 10 %, verify workers 2 batch 64, row subnets 0, reconstructors 0 %, repair floor 0, preseed delay 150ms, recon delay 900ms jitter 100ms, verify fixed 2.3ms per cell 200µs wait 5ms, trace "/x/tr", sidecars true, verify adapt true, recon by column true; verifies true, cells a message 16
+the rows network, dump only: rows 32, cell bytes 2048, cgc 8, floor 6, source floor 2, preseed full 0 miss 0, withhold 0, supernodes 0 %, verify workers 4 batch 0, row subnets 32, reconstructors 10 %, repair floor 1, preseed delay 100ms, recon delay 1s jitter 200ms, verify fixed 0s per cell 0s wait 0s, trace "", sidecars true, verify adapt false, recon by column false; verifies false, cells a message 32
+a short deadline: rows 32, cell bytes 2048, cgc 8, floor 6, source floor 2, preseed full 0 miss 0, withhold 0, supernodes 0 %, verify workers 4 batch 0, row subnets 0, reconstructors 0 %, repair floor 0, preseed delay 100ms, recon delay 1s jitter 200ms, verify fixed 0s per cell 0s wait 0s, trace "", sidecars true, verify adapt false, recon by column false; verifies false, cells a message 32
+== encodings
+columns 128, proof bytes 48, topic of column 3 "/eth2/cc2c5cdb/execution_payload_segment/ssz_snappy/col/3"
+labels: "das proxy (column proxy on tier 4, not PeerDAS, not v2)"; "das peerdas (column sidecars on stock gossipsub, Fulu's gossip; no req/resp, stub KZG)"
+node 0: id 470ba01ab49f5914addb205c606ab66c6a59d28d77204fab30cbec761ae933f3; row subnet of 32 30, of 128 94
+  custody of 1 groups: 1 columns, first [34], digest ae2a71fa69f94eac
+  custody of 4 groups: 4 columns, first [5 34 71 79], digest eadc48a6dbd9ea2d
+  custody of 8 groups: 8 columns, first [5 6 12 34 71 79 117 120], digest 432bf2fbfa665bc6
+  custody of 64 groups: 64 columns, first [2 3 4 5 6 9 10 12], digest 0debdb3de4dbe557
+  custody of 128 groups: 128 columns, first [0 1 2 3 4 5 6 7], digest e06bd8eb591d9ea1
+node 1: id 1b047d6a1766c4cb6f3d7c8474752c0c7350514b10f33e79061d4736b6afbc85; row subnet of 32 7, of 128 7
+  custody of 1 groups: 1 columns, first [126], digest 6aa067b740d8e5d9
+  custody of 4 groups: 4 columns, first [58 65 75 126], digest d3e04e4fa365a305
+  custody of 8 groups: 8 columns, first [45 58 65 75 90 100 115 126], digest 36dfd264539b8fb9
+  custody of 64 groups: 64 columns, first [1 2 5 6 11 13 14 21], digest d9ed7c6da2a15988
+  custody of 128 groups: 128 columns, first [0 1 2 3 4 5 6 7], digest e06bd8eb591d9ea1
+node 2: id 5b4170e8ebd32330fa5e52475e38cc53bc8d1e8dfe5e81f3382f1531f6071c92; row subnet of 32 22, of 128 118
+  custody of 1 groups: 1 columns, first [79], digest e3551b917d8035be
+  custody of 4 groups: 4 columns, first [8 18 37 79], digest 02aa1d6f85f84afa
+  custody of 8 groups: 8 columns, first [8 15 18 37 79 108 115 125], digest 44fa0f9e0b462fff
+  custody of 64 groups: 64 columns, first [0 1 5 8 9 11 12 13], digest e31699302a69cc69
+  custody of 128 groups: 128 columns, first [0 1 2 3 4 5 6 7], digest e06bd8eb591d9ea1
+node 3: id 4160113cb4cbae7d322598d8700c4489e7f2fdc48bd3499af4aecbdf93e61768; row subnet of 32 25, of 128 57
+  custody of 1 groups: 1 columns, first [6], digest f6890a98b018a6d7
+  custody of 4 groups: 4 columns, first [6 77 106 121], digest 5a8ef5083cb242af
+  custody of 8 groups: 8 columns, first [6 17 66 77 106 109 121 124], digest 488a3d95965ef870
+  custody of 64 groups: 64 columns, first [3 6 9 12 14 15 16 17], digest cc4948539af5c968
+  custody of 128 groups: 128 columns, first [0 1 2 3 4 5 6 7], digest e06bd8eb591d9ea1
+custody of 129 groups: error consensus: custody of 129 groups, there are 128
+block root of slot 2048 7e0c1df7cd0d6a82a07ad538ee41e0fe9fc936c46afc0b9dfda639d29da2bc18
+column root 0: 7580a502b8c13f112bd8a141aad008864f92cd3a45eb26fbf40c465d24e556e6
+column root 5: 7cbeb6d1a15689631c021ba175383686553b744c1da337c0a98733ff34cdf3af
+column root 127: 510ce30880fdf12a8eab6c151ecf2b9841f1258cf3e0ab8adf7ee58e2c7c4942
+commitment 0: 827422936fb5d7e5f0f6f06ef36cacf6e98e2c17f1422c2d038e57c885394008c78f5f8f3ca6bc8ac570aa2100cbbdfe
+commitment 31: 5b2b6612c0dfc970654806f0caca3082e907c2183aadf75f297522cc3ffb7e68c2482d02c01867c252e85c9bd2639476
+commitment -1: 6c38b6395a134e479dbae31debb03c642d72c8cf601cf92fe48dd44c4c02adab144b0a7bcb007b0728059225d7f8aab4
+commitment -1003: f95a5c41e1c9d243656b52c6376025383860250afe8f8c58cb34246eb85ea56896134e53e4882c6990c5777cf048b401
+stub proof: 352692fb605099b763e8e86204550430669a112cb57b88dcab9984ad9e31b8a1bf1a57a7001abfa49cc1731e9c5a2235
+slot check: own slot true, another slot false
+== blocks
+block 1: slot 2048, index 1, root 7e0c1df7cd0d6a82a07ad538ee41e0fe9fc936c46afc0b9dfda639d29da2bc18, roots digest 0f6a30cbe1d7137c, wire digest 8eff59571ff8814f, sidecars 0
+  cells arm "das/128x32": 4096 messages, need 32, total 8945663, max 2184, known 4096 (0 off their index), digest 8eff59571ff8814f
+  the arm it carries: "das/128x32"
+  verified on their columns 4096, on the next column 0
+block 2: slot 4098, index 2, root 8758a552cdd485f12ba3dce4defc95ab604f8abb0798269b8d28fe925de6c048, roots digest 6c0ac61a3d759cf9, wire digest e0c77735a0ddc034, sidecars 0
+  cells arm "das/128x32": 4096 messages, need 32, total 8945663, max 2184, known 4096 (0 off their index), digest e0c77735a0ddc034
+  the arm it carries: "das/128x32"
+  verified on their columns 4096, on the next column 0
+cell 5/3: rows 3 false, cell bytes 2047 false; changed in the prefix's first byte false, its last false, the cell false, the proof false
+sidecar block 1: side digest 1024e22faf85985d
+  cells arm "das/128x32": 4096 messages, need 32, total 8945663, max 2184, known 4096 (0 off their index), digest 8eff59571ff8814f
+  sidecars arm "das/128 sidecars of 32": 128 messages, need 1, total 8827006, max 68961, known 128 (0 off their index), digest 1024e22faf85985d
+  the arm it carries: "das/128 sidecars of 32"
+  verified on their columns 128, on the next column 0
+sidecar block 2: side digest 90cd5860e3683b23
+  cells arm "das/128x32": 4096 messages, need 32, total 8945663, max 2184, known 4096 (0 off their index), digest e0c77735a0ddc034
+  sidecars arm "das/128 sidecars of 32": 128 messages, need 1, total 8827006, max 68961, known 128 (0 off their index), digest 90cd5860e3683b23
+  the arm it carries: "das/128 sidecars of 32"
+  verified on their columns 128, on the next column 0
+sidecar 7: rows 31 false, cell bytes 2047 false; a cell changed false, a proof changed false, the body root changed false, a row dropped false, not a sidecar false
+== state
+floors: rows 32, cell bytes 2048, cgc 8, floor 6, source floor 2, preseed full 0 miss 0, withhold 0, supernodes 0 %, verify workers 0 batch 0, row subnets 0, reconstructors 0 %, repair floor 0, preseed delay 100ms, recon delay 0s jitter 0s, verify fixed 0s per cell 0s wait 0s, trace "", sidecars false, verify adapt false, recon by column false; verifies false, cells a message 1
+  custody digest 9c6a6c7f8f65bf5e; node 1 [45 58 65 75 90 100 115 126], node 2 [8 15 18 37 79 108 115 125]; supernodes []; reconstructors []; preseed full 0 miss 0, digest b5777f8a633184f0; row subnets digest b5777f8a633184f0; verifiers 0
+  shape: 1000 base edges, 2372 after; added custody 1332, source 40, subnet 0, repair 0; shaped 1372, digest 2d5ba67468ebb9ae; edges digest cd6428cd954af484; links per node-column digest d6e6bb33b68fd7d7; source links [4 4 5 5 8 4 4 4]
+  graph line: das proxy (column proxy on tier 4, not PeerDAS, not v2): 128 columns x 32 rows, cell 2048 B + 48 B stub proof; custody 8 columns per node (das-core get_custody_groups), 0 supernodes; custodians per column min 0 median 6 max 13; custodian links per node-column min 0 median 6 max 10 (1 with none), floor 6 added 1332 links, source floor 2 added 40 (source's custodian links per column min 0 median 4 max 10; it is a member of every column's mesh, the toy's source of none); pre-seeded 0 with every blob, 0 missing the last, at +100ms; withheld 0 columns
+  predicted complete 99; held rows of nodes 0 to 5 [0 0 0 0 0 0]
+  xc shape 73404 B, digest d72ab7d40748bfbe
+  xc das 3764 B, digest 757d4d6e6751ceb4
+  xc block 85 B, digest 9e3a74d1d7e775eb
+pre-seeded: rows 32, cell bytes 2048, cgc 8, floor 6, source floor 2, preseed full 50 miss 10, withhold 0, supernodes 0 %, verify workers 0 batch 0, row subnets 0, reconstructors 0 %, repair floor 0, preseed delay 100ms, recon delay 0s jitter 0s, verify fixed 0s per cell 0s wait 0s, trace "", sidecars false, verify adapt false, recon by column false; verifies false, cells a message 1
+  custody digest 9c6a6c7f8f65bf5e; node 1 [45 58 65 75 90 100 115 126], node 2 [8 15 18 37 79 108 115 125]; supernodes []; reconstructors []; preseed full 50 miss 10, digest bce1c3220a49d1e0; row subnets digest b5777f8a633184f0; verifiers 0
+  shape: 1000 base edges, 2372 after; added custody 1332, source 40, subnet 0, repair 0; shaped 1372, digest 2d5ba67468ebb9ae; edges digest cd6428cd954af484; links per node-column digest d6e6bb33b68fd7d7; source links [4 4 5 5 8 4 4 4]
+  graph line: das proxy (column proxy on tier 4, not PeerDAS, not v2): 128 columns x 32 rows, cell 2048 B + 48 B stub proof; custody 8 columns per node (das-core get_custody_groups), 0 supernodes; custodians per column min 0 median 6 max 13; custodian links per node-column min 0 median 6 max 10 (1 with none), floor 6 added 1332 links, source floor 2 added 40 (source's custodian links per column min 0 median 4 max 10; it is a member of every column's mesh, the toy's source of none); pre-seeded 50 with every blob, 10 missing the last, at +100ms; withheld 0 columns
+  predicted complete 99; held rows of nodes 0 to 5 [0 32 32 32 31 32]
+  xc shape 73404 B, digest d72ab7d40748bfbe
+  xc das 3764 B, digest 757d4d6e6751ceb4
+  xc block 255 B, digest 363ded4be1494f4d
+supernodes, withheld: rows 32, cell bytes 2048, cgc 16, floor 4, source floor 3, preseed full 0 miss 0, withhold 4, supernodes 10 %, verify workers 4 batch 0, row subnets 0, reconstructors 0 %, repair floor 0, preseed delay 0s, recon delay 0s jitter 0s, verify fixed 2.3ms per cell 200µs wait 0s, trace "", sidecars false, verify adapt false, recon by column false; verifies true, cells a message 1
+  custody digest 89b79468b88e3826; node 1 [0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127], node 2 [0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127]; supernodes [1 2 3 4 5 6 7 8 9]; reconstructors []; preseed full 0 miss 0, digest b5777f8a633184f0; row subnets digest b5777f8a633184f0; verifiers 100
+  shape: 1000 base edges, 1292 after; added custody 291, source 1, subnet 0, repair 0; shaped 292, digest 986e352c31d2ee3f; edges digest 62cc32850760ee0c; links per node-column digest f36136890c90b5d1; source links [5 7 6 5 7 5 5 4]
+  graph line: das proxy (column proxy on tier 4, not PeerDAS, not v2): 128 columns x 32 rows, cell 2048 B + 48 B stub proof; custody 16 columns per node (das-core get_custody_groups), 9 supernodes; custodians per column min 11 median 20 max 27; custodian links per node-column min 4 median 7 max 16 (0 with none), floor 4 added 291 links, source floor 3 added 1 (source's custodian links per column min 3 median 5 max 9; it is a member of every column's mesh, the toy's source of none); pre-seeded 0 with every blob, 0 missing the last, at +0s; withheld 4 columns
+  predicted complete 51; held rows of nodes 0 to 5 [0 0 0 0 0 0]
+  xc shape 15556 B, digest f72062f87e73888d
+  xc das 9492 B, digest eeae62de145492ac
+  xc block 100 B, digest 615fcd6e1b636571
+the rows network: rows 32, cell bytes 2048, cgc 8, floor 6, source floor 2, preseed full 0 miss 0, withhold 4, supernodes 0 %, verify workers 0 batch 0, row subnets 32, reconstructors 10 %, repair floor 1, preseed delay 0s, recon delay 0s jitter 0s, verify fixed 0s per cell 0s wait 0s, trace "", sidecars false, verify adapt false, recon by column false; verifies false, cells a message 1
+  custody digest 8df593323b91799e; node 1 [1 2 5 6 11 13 14 21 22 25 28 30 33 36 37 41 42 43 45 46 50 53 55 56 58 60 62 63 65 66 68 69 70 73 75 77 81 84 85 86 87 90 91 92 93 94 96 97 99 100 101 105 106 110 113 114 115 117 120 121 124 125 126 127], node 2 [8 15 18 37 79 108 115 125]; supernodes []; reconstructors [1 4 7 25 28 39 51 77 81 91]; preseed full 0 miss 0, digest b5777f8a633184f0; row subnets digest 3b5347aa26b49942; verifiers 0
+  shape: 1000 base edges, 2193 after; added custody 1071, source 11, subnet 95, repair 16; shaped 1193, digest ee80021a2f8595a8; edges digest 21ae2c9c07545a8f; links per node-column digest 2056e8110e259b1f; source links [4 7 7 6 8 6 7 4]
+  graph line: das proxy (column proxy on tier 4, not PeerDAS, not v2): 128 columns x 32 rows, cell 2048 B + 48 B stub proof; custody 8 columns per node (das-core get_custody_groups), 0 supernodes; custodians per column min 1 median 11 max 17; custodian links per node-column min 0 median 8 max 16 (1 with none), floor 6 added 1071 links, source floor 2 added 11 (source's custodian links per column min 1 median 5 max 10; it is a member of every column's mesh, the toy's source of none); pre-seeded 0 with every blob, 0 missing the last, at +0s; withheld 4 columns; rows network (dump only): 32 row subnets over 99 members, 10 reconstructors of 64 columns, subnet floor 6 added 95 links, repair floor 1 added 16 links
+  predicted complete 72; held rows of nodes 0 to 5 [0 0 0 0 0 0]
+  xc shape 63627 B, digest 28ecbc071d97122c
+  xc das 5330 B, digest b5d6e2684e3552e8
+  xc block 100 B, digest 615fcd6e1b636571
+supernodes, nothing withheld: predicted complete 90
+== tracer
+outside 2 of 3 received; dropped queue full 1, throttled 2; mesh of col 3 [9YC 9YD], of col 4 []
+after reset: outside 0 of 0, dropped 0 and 0, mesh of col 3 still 2 peers
+xc topic meshes: 128 records, 15178 B, digest 4a3f483f4e422a00; column 6's [[] [] [] [4 5]]
+== trace
+# das trace: seed 7 block 1 n 6 sidecars false rows 32 withhold 0 verify 1ms+100µs batch 8 wait 2ms; times in µs after the publish
+n 0 0 0 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127
+n 1 0 0 45,58,65,75,90,100,115,126
+n 2 0 0 8,15,18,37,79,108,115,125
+n 3 0 0 6,17,66,77,106,109,121,124
+n 4 0 0 2,10,54,65,79,95,99,108
+n 5 0 0 4,6,17,22,45,49,76,96
+u 3 5 2 0 5000 7300
+u 4 5 2 3 9100 9100
+u 1 127 -1 -1 12 12345
+r 2 31000 32 7
+c 2 8 7300
+c 5 96 40000
+== verifier
+workers 2 batch 0 wait 0s adapt false: elapsed 54.011ms, calls 40, cells 79, largest 3, busy 107.8ms, waits 40 min 2.5ms median 26.823ms max 48.731ms
+  after reset: calls 0, cells 0, largest 0, busy 0s, waits 0
+workers 2 batch 32 wait 0s adapt false: elapsed 15.448ms, calls 6, cells 79, largest 31, busy 29.6ms, waits 40 min 2.5ms median 10.115ms max 12.56ms
+  after reset: calls 0, cells 0, largest 0, busy 0s, waits 0
+workers 1 batch 64 wait 5ms adapt false: elapsed 24.795ms, calls 2, cells 79, largest 63, busy 20.4ms, waits 40 min 15.037ms median 17.777ms max 20.4ms
+  after reset: calls 0, cells 0, largest 0, busy 0s, waits 0
+workers 2 batch 64 wait 5ms adapt true: elapsed 18.314ms, calls 3, cells 79, largest 42, busy 22.7ms, waits 40 min 2.5ms median 13.097ms max 15.7ms
+  after reset: calls 0, cells 0, largest 0, busy 0s, waits 0

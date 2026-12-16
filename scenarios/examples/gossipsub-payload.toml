@@ -7,7 +7,7 @@
 # and change one knob a run with -set (go run ./cmd/wavetank run -set segment_seed=7 ...). `wavetank knobs` lists
 # every knob; docs/knobs.md is the same list.
 
-# The cell: TestQ6RealisticMesh, which diffuses payloads through one network.
+# The cell: the payload cell, which diffuses payloads through one network (its own test is TestQ6RealisticMesh).
 cell = "payload"
 
 # The arm: whole is stock gossipsub, each message sent whole.

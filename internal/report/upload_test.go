@@ -7,11 +7,13 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/cskiraly/wavetank-simulator/internal/golden"
 )
 
-// TestUploadLine feeds UploadLine the medians of the harness's upload cases (internal/harness,
-// TestReportGoldenUpload), so its golden is that test's, byte for byte. Each value is the harness's bytes over
-// 1000, which as a literal is the same float64.
+// TestUploadLine feeds UploadLine the medians of TestReportGoldenUpload's cases (report_golden_test.go), so its
+// golden is that test's, byte for byte. Each value is that test's bytes over 1000, which as a literal is the same
+// float64.
 func TestUploadLine(t *testing.T) {
 	cases := []Upload{
 		{Name: "publisher", N: 1, All: 1400.123, Push: 1300, Answers: 80, IHave: 9.05, IWant: 0, IDontWant: 1.234,
@@ -28,15 +30,15 @@ func TestUploadLine(t *testing.T) {
 	for _, u := range cases {
 		fmt.Fprintln(&b, UploadLine(u))
 	}
-	checkGolden(t, "upload", b.String())
+	golden.Check(t, "", "upload", b.String())
 }
 
-// TestPushShareLine feeds PushShareLine the counts of the harness's push-share cases (internal/harness,
-// TestReportGoldenPushShare), so its golden is that test's, byte for byte.
+// TestPushShareLine feeds PushShareLine the counts of TestReportGoldenPushShare's cases (report_golden_test.go), so
+// its golden is that test's, byte for byte.
 func TestPushShareLine(t *testing.T) {
 	var b strings.Builder
 	fmt.Fprintln(&b, PushShareLine(PushShare{}))
 	fmt.Fprintln(&b, PushShareLine(PushShare{RelayAll: 12_345, RelayToAttackers: 2_469, PubAll: 512, PubToAttackers: 77,
 		Attackers: 30, Receivers: 199, MedianAttacker: 81, MedianHonest: 64}))
-	checkGolden(t, "pushshare", b.String())
+	golden.Check(t, "", "pushshare", b.String())
 }

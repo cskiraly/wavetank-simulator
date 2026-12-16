@@ -9,7 +9,6 @@ import (
 	"slices"
 	"sync"
 	"sync/atomic"
-	"testing"
 	"testing/synctest"
 	"time"
 
@@ -122,7 +121,7 @@ func (s *Network) Leads() bool { return s.Part == nil || s.Part.part == 0 }
 // The returned stop function must be deferred *inside* the synctest bubble. t.Cleanup runs after
 // the bubble exits, and a bubble whose goroutines are still blocked panics as a deadlock --
 // gossipsub keeps a process loop and validation workers running until its context is cancelled.
-func New(t *testing.T, cfg NetworkConfig) (*Network, func()) {
+func New(t TB, cfg NetworkConfig) (*Network, func()) {
 	t.Helper()
 	n := 0
 	for _, l := range cfg.Links {
@@ -235,7 +234,7 @@ func Settle(wallClock bool) {
 // The returned cancel function must be deferred *inside* the synctest bubble, for the same
 // reason New's stop must be: t.Cleanup runs after the bubble exits, and touching bubbled state
 // from there is the documented way to turn this into a deadlock panic.
-func JoinAndSubscribe(t *testing.T, nw *Network, topicStr string, wallClock bool) ([]*pubsub.Topic, []*pubsub.Subscription, func()) {
+func JoinAndSubscribe(t TB, nw *Network, topicStr string, wallClock bool) ([]*pubsub.Topic, []*pubsub.Subscription, func()) {
 	t.Helper()
 	topics := make([]*pubsub.Topic, nw.Len())
 	subs := make([]*pubsub.Subscription, nw.Len())
@@ -277,7 +276,7 @@ func JoinAndSubscribe(t *testing.T, nw *Network, topicStr string, wallClock bool
 // The publisher goroutines live in the caller's synctest bubble and must be stopped before it
 // exits: cancel the returned context, then the caller's own defer wg.Wait already drains them.
 // The background context is derived from the passed ctx so a run timeout also tears them down.
-func StartBackgroundTraffic(t *testing.T, nw *Network, ctx context.Context, wg *sync.WaitGroup, bgTopic string, interval time.Duration, msgBytes int) (sent *atomic.Int64, stop func()) {
+func StartBackgroundTraffic(t TB, nw *Network, ctx context.Context, wg *sync.WaitGroup, bgTopic string, interval time.Duration, msgBytes int) (sent *atomic.Int64, stop func()) {
 	t.Helper()
 	if interval <= 0 {
 		return nil, func() {}
@@ -350,14 +349,14 @@ const MeshPollInterval = 100 * time.Millisecond
 //
 // gsp is the caller's gossipsub parameters, so a study that overrides the mesh degree settles
 // against its own band rather than production's.
-func AwaitMesh(t *testing.T, tracers []*trace.RecordingTracer, wallClock bool, gsp pubsub.GossipSubParams) []int {
+func AwaitMesh(t TB, tracers []*trace.RecordingTracer, wallClock bool, gsp pubsub.GossipSubParams) []int {
 	return AwaitMeshOn(t, nil, tracers, wallClock, gsp)
 }
 
 // AwaitMeshOn is AwaitMesh on nw, which may be a partition's view: each check of every node's mesh
 // is then a step of the whole network (Global), taken by every partition at the same instants, so
 // they all stop waiting at the same one. nw nil is one bubble.
-func AwaitMeshOn(t *testing.T, nw *Network, tracers []*trace.RecordingTracer, wallClock bool, gsp pubsub.GossipSubParams) []int {
+func AwaitMeshOn(t TB, nw *Network, tracers []*trace.RecordingTracer, wallClock bool, gsp pubsub.GossipSubParams) []int {
 	t.Helper()
 	deadline := time.Now().Add(MeshSettleTimeout)
 	sizes := make([]int, len(tracers))
@@ -413,7 +412,7 @@ func AwaitMeshOn(t *testing.T, nw *Network, tracers []*trace.RecordingTracer, wa
 // which is correct rather than unsettled, and gossipsub's own band does not describe it.
 //
 // Nodes with no subscription to the topic are skipped, which is what `subscribed` says.
-func AwaitTopicMesh(t *testing.T, tracers []*trace.RecordingTracer, wallClock bool, topic string, subscribed func(i int) bool, lo, hi int) []int {
+func AwaitTopicMesh(t TB, tracers []*trace.RecordingTracer, wallClock bool, topic string, subscribed func(i int) bool, lo, hi int) []int {
 	t.Helper()
 	deadline := time.Now().Add(MeshSettleTimeout)
 	sizes := make([]int, len(tracers))

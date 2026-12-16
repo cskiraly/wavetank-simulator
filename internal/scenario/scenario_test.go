@@ -37,7 +37,7 @@ func TestTable(t *testing.T) {
 // The literals of the knobs' prefixes that name no knob: a domain-separation string.
 var notKnobs = []string{"SEGMENT_CELL_BLOCK_ROOT_V1"}
 
-// Knobs the harness reads through eth-networking-lab's shadowsim constants, so no literal in this tree names them.
+// Knobs the Shadow cell reads through eth-networking-lab's shadowsim constants, so no literal in this tree names them.
 var viaConst = []string{"SHADOW_EDGES", "SHADOW_IP_PREFIX"}
 
 // Knobs that simnet (the fork go.mod puts in place of github.com/marcopolo/simnet) reads itself.
@@ -216,6 +216,37 @@ func TestCell(t *testing.T) {
 		if !strings.HasPrefix(test, "Test") {
 			t.Errorf("cell %s: test %q", name, test)
 		}
+	}
+}
+
+// TestCellInForce: Apply keeps the cell the file names, keeps it when it fails, and clears it with the file.
+func TestCellInForce(t *testing.T) {
+	reset(t)
+	dir := t.TempDir()
+	path := filepath.Join(dir, "c.toml")
+	if err := os.WriteFile(path, []byte("cell = \"small\"\nsmsg_bytes = 100\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := CellInForce(); got != "" {
+		t.Errorf("before any file: %q, want none", got)
+	}
+	if err := Apply(path, []string{"smsg_slots=2"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := CellInForce(); got != "small" {
+		t.Errorf("with the file: %q, want small", got)
+	}
+	if err := Apply(filepath.Join(dir, "missing.toml"), nil); err == nil {
+		t.Fatal("no error for a missing file")
+	}
+	if got := CellInForce(); got != "small" {
+		t.Errorf("after a failed Apply: %q, want the file's before, small", got)
+	}
+	if err := Apply("", []string{"smsg_bytes=5"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := CellInForce(); got != "" {
+		t.Errorf("with no file: %q, want none", got)
 	}
 }
 

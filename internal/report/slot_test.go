@@ -8,11 +8,13 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/cskiraly/wavetank-simulator/internal/golden"
 )
 
-// TestSlotLines feeds the slot lines the cases of the harness's TestReportGoldenSlot cases that take each branch: an
-// untiered and a tiered header (a tier with no publisher left out), quantiles with the tail undelivered, the
-// collection cutoffs, own sends with an empty side, the per-message line with and without the one-forward count,
+// TestSlotLines feeds the slot lines the cases of TestReportGoldenSlot (report_golden_test.go) that take each
+// branch: an untiered and a tiered header (a tier with no publisher left out), quantiles with the tail undelivered,
+// the collection cutoffs, own sends with an empty side, the per-message line with and without the one-forward count,
 // the rejections in their reasons' order, and the CPU line with and without validations.
 func TestSlotLines(t *testing.T) {
 	var b strings.Builder
@@ -52,12 +54,12 @@ func TestSlotLines(t *testing.T) {
 	fmt.Fprintln(&b, SlotCPULine(SlotCPU{Verify: 32 * ms, Workers: 4}))
 	fmt.Fprintln(&b, SlotCPULine(SlotCPU{Verify: 32 * ms, Workers: 4, Validations: true, Calls: 9_900, Slot: 12 * time.Second,
 		BusyP50: 0.0661, BusyMax: 0.123456, WaitP50: 0, WaitP99: 96 * ms, WaitMax: 128*ms + 1}))
-	checkGolden(t, "slot", b.String())
+	golden.Check(t, "", "slot", b.String())
 }
 
-// TestKindLines feeds the kind lines the cases of the harness's TestReportGoldenKind: a kind's header, tier and vote
-// lines, the vote cover with and without its tail, the stagger line with the subset rule applied and not (and a
-// position with nothing sent), own sends with one side and with both, and the bytes by kind.
+// TestKindLines feeds the kind lines the cases of TestReportGoldenKind (report_golden_test.go): a kind's header, tier
+// and vote lines, the vote cover with and without its tail, the stagger line with the subset rule applied and not
+// (and a position with nothing sent), own sends with one side and with both, and the bytes by kind.
 func TestKindLines(t *testing.T) {
 	var b strings.Builder
 	ms := time.Millisecond
@@ -89,5 +91,5 @@ func TestKindLines(t *testing.T) {
 		{Kind: "aggregates", Received: MedP99{}, Queued: MedP99{P50: 1, P99: 2}, WithDeliveries: 0, RatioP50: 0,
 			Below: 3}}))
 	fmt.Fprintln(&b, KindBytesLine("vps", nil))
-	checkGolden(t, "kind", b.String())
+	golden.Check(t, "", "kind", b.String())
 }

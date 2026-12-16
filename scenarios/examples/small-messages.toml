@@ -6,7 +6,8 @@
 #
 # `wavetank knobs smsg` lists the small-messages knobs.
 
-# The cell: TestSmallMessages, which runs slots of small messages on one network.
+# The cell: the small-messages cell, which runs slots of small messages on one network (its own test is
+# TestSmallMessages).
 cell = "small"
 
 # The arm: whole is stock gossipsub, each message sent whole.

@@ -1,0 +1,26 @@
+=== RUN   TestCell
+    driver.go:243: latency model geo: one-way mean 48ms, p10 8ms, p50 45ms, p90 96ms over 300 sampled pairs
+    netlayer.go:122:         announce rate: 2956 (peer, heartbeat) pairs, 3015 control RPCs (1604 carrying IHAVE); control RPCs per peer per heartbeat p50 1 p90 1 p99 2 max 3, over 10: 0.0%; IHAVE-bearing p50 1 p90 1 p99 1 max 2, over 10: 0.0%
+    meshvariant.go:462:       setup timeline (virtual, all before the measured publish): peering 6m15.721448096s  mesh settle 2.5s  pre-publish 0s
+    meshvariant.go:464:   50Mbps L=25ms  n=100 whole       99/99  virtual    4.482s (D-copy floor    955ms)  p50 3.431s p90 4.063s p99 4.482s rate@3s 30/99  dups    284  IDONTWANT tx    786  dup-per-idw  0.36  publisherTx 30581326B  rx/node  2856743B  ctrl rx/node   2444B  wall 55.034s  [degree 70, mesh min 6, median 9, max 11 over 100 nodes]
+    meshvariant.go:473:         publisher control: IHAVE sent 45, IWANT recv 33 carrying 33 ids, IDONTWANT recv 2
+    meshvariant.go:493:         first-hop: 23 nodes received 23 frames from the publisher; per node min 1 med 1 max 1
+    meshvariant.go:512:         upload [publisher 1] median KB: all 17164 = push 5968 + answers 11190 + IHAVE 3.3 + IWANT 0.0 + IDONTWANT/HAVE 0.2 + GRAFT/PRUNE 0.3 + other 2.6; answer frames per write 1.0 (max 1), push max 1; push/answer split derived, bound B 0 frames, at most 0.0 KB at one node
+    meshvariant.go:512:         upload [honest 99] median KB: all 2241 = push 2238 + answers 0 + IHAVE 1.8 + IWANT 0.2 + IDONTWANT/HAVE 0.2 + GRAFT/PRUNE 0.0 + other 0.1; answer frames per write 1.0 (max 1), push max 1; push/answer split derived, bound B 0 frames, at most 0.0 KB at one node
+    meshvariant.go:515:         push share: honest relays pushed 294 frames, 0 to attackers (0.0%); publisher 8, 0 to attackers (0.0%); attackers 0 of 99 receivers (0.0%); from honest relays per node median: attacker 0 honest 3; push/answer split derived
+    meshvariant.go:520:         publisher rx: frames 0 bytes 0
+    driver.go:495:         link rx/node 6946512B (each downlink's intake less its drops, publish to completion: UDP payloads, every protocol)
+    driver.go:496:         socket rx/node 6912618B (what the downlinks handed the sockets from the publish to completion; link rx counts bytes as a downlink queue takes them in, less its drops)
+    driver.go:499:         wire: msgs=1 need=1 unit=0 total=745886 id=20
+    driver.go:508:         bytes@3000ms [honest 99]: completed 30/99 rx/node 278765B ctrl rx/node 875B dups 7 post-completion rx/node 174040B
+    driver.go:508:         dups@3000ms [honest 99]: events 7 (counter 7) copies/frame 1.07 over K=1; behind first <50ms 14% 50-100 14% 100-200 0% 200-500 57% >=500 14%, p50 243ms p90 440ms; want-set at arrival >3/4 0% 1/2-3/4 0% 1/4-1/2 0% 1/8-1/4 0% <=1/8 0% complete 100%
+    driver.go:508:         cancel@3000ms [honest 99]: dups 7 joined 0%: failed - blind - signal - pull -; have-signal delay p50 0ms p90 0ms; pop-to-arrival p50 0ms p90 0ms; signal-class pop behind first p50 0ms p90 0ms
+    driver.go:508:         codel@3000ms [honest 99]: dropped 7036 of 924662 packets (0.761%), 71.1 drops/node
+    driver.go:508:         requests@3000ms [honest 99]: ids asked 92 answered 0 overtaken 24 open 68 (age p50 1956ms) abandoned 0 dropped-asks 0 pushes 6; asks/id 4.41 answered-dups 0; service p50 0ms p90 0ms p99 0ms; top answerer p50 0.00 answerers p50 0
+    driver.go:508:         outbound@3000ms [honest 99]: peak queued/peer p50 0KB p90 728KB; writer blocked/node p50 0ms p90 0ms, busiest peer p50 0ms; cancelled at dispatch 0, HAVEs attached 0, reordered 0, projected 0
+    driver.go:508:         xcheck@3000ms [honest 99]: push=37 answer=0 split=derived cancel=0 ask=0 iwant_ids=406 have_ihave=0 ihave_ids=468 have_idontwant=0 idontwant_ids=231 dup=7 rx=37 | inv_budget=0 inv_budget_frames=0 inv_window=0 inv_overlap=0 inv_late=0 inv_fault=0 | push_max=9 peak=0 w=0 late_same=0 ask_window_ms=0 revoked_all=0 asks_held_dropped_all=0 stale_asks_dropped_all=0 | asks_in=367 asks_in_mesh=0
+    driver.go:508:         outbound@3000ms [publisher]: peak queued/peer 728KB; writer blocked 8469ms, busiest peer 1621ms
+    driver.go:508:         xcheck@3000ms [publisher]: push=8 answer=0 split=derived cancel=0 ask=0 iwant_ids=0 have_ihave=0 ihave_ids=35 have_idontwant=0 idontwant_ids=8 dup=0 rx=0 | inv_budget=0 inv_budget_frames=0 inv_window=0 inv_overlap=0 inv_late=0 inv_fault=0 | push_max=0 peak=0 w=0 late_same=0 ask_window_ms=0 revoked_all=0 asks_held_dropped_all=0 stale_asks_dropped_all=0 | asks_in=33 asks_in_mesh=0 ihave_n=35 ihave_first_ms=565 ihave_p50_ms=1265 ihave_last_ms=1965 push_n=8 push_first_ms=184 push_p50_ms=1296 push_last_ms=1621 answer_n=0 answer_first_ms=-1 answer_p50_ms=-1 answer_last_ms=-1 asks_first=23 asks_retry=10
+    driver.go:508:         source-pulls@3000ms: asks to the publisher 33, ids it answered 0 (first ask 0, after another announcer 0), overtaken or unanswered 33; askers 0, in its mesh 0
+--- PASS: TestCell (55.05s)
+PASS

@@ -56,8 +56,8 @@ const (
 // MeshParams returns the gossipsub parameters every cell runs on: Prysm's production values,
 // with the mesh degree D overridden by SEGMENT_MESH_D.
 //
-// D matters most where a node holds many meshes at once. The segment study's variant C (a topic
-// per segment) at 64 topics wants
+// D matters most where a node holds many meshes at once. The segment study's topic-per-segment
+// variant at 64 topics wants
 // 64*D mesh memberships -- 512 at the production D=8 -- multiplexed over a connectivity degree of
 // only ~70, so every connection carries ~7 mesh roles and each eager push is amplified
 // accordingly. Halving D halves that pressure, which is why low D is worth testing precisely at
@@ -85,8 +85,8 @@ const (
 // "unset".
 //
 // lint:nopanic -- the panic below guards an invariant on caller input (only d=1 can violate it after
-// the clamps). Returning an error instead would ripple into package-level initialisers in the
-// harnesses, and silently clamping would change an experiment's meaning without telling anyone.
+// the clamps). Returning an error instead would ripple through every caller of the mesh settings,
+// and silently clamping would change an experiment's meaning without telling anyone.
 func MeshParams(d, idontWantThreshold int) pubsub.GossipSubParams {
 	gsp := clp2pinterface.GossipSubParams()
 	if idontWantThreshold >= 0 {

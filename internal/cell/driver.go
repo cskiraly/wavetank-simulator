@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/cskiraly/wavetank-simulator/internal/arm/gossipsub"
+	"github.com/cskiraly/wavetank-simulator/internal/diag"
 	"github.com/cskiraly/wavetank-simulator/internal/network"
 	"github.com/cskiraly/wavetank-simulator/internal/report"
 	"github.com/cskiraly/wavetank-simulator/internal/scenario"
@@ -35,37 +36,13 @@ import (
 	"github.com/marcopolo/simnet"
 )
 
-// DiffusionParams is the resolved configuration for one cell, and the harness's parts the driver calls, each at its
-// place in the run: TestQ6RealisticMesh hands them in (harnessParams), and a caller that never runs the driver leaves
-// them nil.
+// DiffusionParams is the resolved configuration for one cell.
 type DiffusionParams struct {
 	N        int
 	Rate     int
 	Latency  time.Duration
 	Deadline time.Duration
 	Seed     uint64
-
-	// The instruments' registry, and a network's readings from it (the horizon's and the upload window's).
-	Instruments    *trace.Registry
-	HorizonReadsOf func(nw *network.Network) HorizonReads
-	// The late-repair log's writes and pops since the last take (SEGMENT_REPAIR_LATE).
-	TakeRepairWrites func() []RepairWrite
-	TakeRepairPops   func() []RepairPop
-	// The network, built from its links, its graph, the latency and each node's options, with its stop; the links
-	// and the graph it is built from. NewSimNetwork and MeshLinks print lines of the cell's log.
-	NewSimNetwork func(t TB, links []simlibp2p.NodeLinkSettingsAndCount, edges []network.Edge, latency simlibp2p.LatencyFunc, perNodeOpts func(i int) []pubsub.Option) (*network.Network, func())
-	MeshLinks     func(t TB, n, defaultRate int) []simlibp2p.NodeLinkSettingsAndCount
-	MeshGraph     func(t TB, n int) []network.Edge
-	// The transport: the initial congestion window, set before the bubble, and the link-level warm-up, which returns
-	// the line to print, or false when it is off.
-	ApplyInitialCWND func(t TB)
-	TransportWarmUp  func(t TB, ctx context.Context, nw *network.Network) (string, bool)
-	// The cross-check's dump (SEGMENT_XC_DUMP), whether the dump is the whole cell, and a variant's push degree.
-	XcDumpOpen   func(t TB) XcDumper
-	XcDumpOnly   func(t TB) bool
-	PushDegreeOf func(v Variant) func(int) int
-	// The heap profile after message msg (SEGMENT_HEAP_PROFILE).
-	HeapProfile func(t TB, msg int)
 }
 
 // CompletionClasser is an optional variant hook: a variant whose faulty nodes are reported apart
@@ -145,7 +122,7 @@ type HorizonRepairer interface {
 	WrittenRepair(i int) map[peer.ID][2]int64
 }
 
-// XcDumper is the cross-check's dump as the driver writes it (the harness's xcDump): the resolved network and the
+// XcDumper is the cross-check's dump as the driver writes it (xcDump): the resolved network and the
 // assignment before the bubble, the network as built once the mesh has settled, each message's records at its
 // publish, and the file's close. A nil dump writes nothing.
 type XcDumper interface {
@@ -174,7 +151,7 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 	t.Helper()
 	wall := time.Now()
 	// Before the bubble: the window is read when each connection builds its sender.
-	p.ApplyInitialCWND(t)
+	ApplyInitialCWND(t)
 	stats := DiffusionStats{N: p.N, Deadline: p.Deadline}
 	warmOnly := false
 	plan := MessagePlanFromEnv(t, p.N, p.Deadline)
@@ -225,12 +202,12 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 	// Built once, before the bubble: the network and the cross-check's dump read the same links
 	// and graph, with the variant's links added (EdgeShaper). The dump's resolved records come
 	// first, and with SEGMENT_XC_DUMP_ONLY they are the whole cell: nothing is built or run.
-	links, base := p.MeshLinks(t, p.N, p.Rate), p.MeshGraph(t, p.N)
+	links, base := MeshLinksLogged(t, p.N, p.Rate), MeshGraph(t, p.N)
 	edges := ShapedGraph(t, p.N, v, base)
-	xc := p.XcDumpOpen(t)
+	var xc XcDumper = XcDumpOpen(t)
 	defer xc.Close(t)
 	xc.Resolved(t, p, base, edges, v)
-	if p.XcDumpOnly(t) {
+	if XcDumpOnly(t) {
 		t.Logf("      xcheck dump only: the resolved network (%d nodes, %d base links, %d added) and the assignment, no run", p.N, len(base), len(edges)-len(base))
 		return
 	}
@@ -263,14 +240,15 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 				tracers[i].TrackAnnounce()
 			}
 		}
-		nw, stop := p.NewSimNetwork(t, links, edges, simnet.StaticLatency(p.Latency), func(i int) []pubsub.Option {
-			opts := []pubsub.Option{pubsub.WithRawTracer(tracers[i]), p.Instruments.ObserveRequests()}
-			opts = append(opts, StructuredIDOpts()...)
-			opts = append(opts, gossipsub.PaceOpts(t, i, p.Seed)...)
-			opts = append(opts, v.PubsubOpts(t, i)...)
-			// After the variant's options, whose WithGossipSubParams would reset it.
-			return append(opts, gossipsub.PhaseLastOpts(i, p.Seed)...)
-		})
+		nw, stop := NewNetwork(t, NetworkSpec{Links: links, Edges: edges, Latency: simnet.StaticLatency(p.Latency),
+			PerNodeOpts: func(i int) []pubsub.Option {
+				opts := []pubsub.Option{pubsub.WithRawTracer(tracers[i]), Instruments.ObserveRequests()}
+				opts = append(opts, StructuredIDOpts()...)
+				opts = append(opts, gossipsub.PaceOpts(t, i, p.Seed)...)
+				opts = append(opts, v.PubsubOpts(t, i)...)
+				// After the variant's options, whose WithGossipSubParams would reset it.
+				return append(opts, gossipsub.PhaseLastOpts(i, p.Seed)...)
+			}})
 		var wg sync.WaitGroup
 		defer stop()
 		defer wg.Wait()
@@ -283,14 +261,14 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 		defer r.Cancel()
 		stats.MeshSummary = r.Settle(t, tracers)
 		tMeshed := time.Now()
-		xc.Net(t, p, links, edges, p.PushDegreeOf(v))
+		xc.Net(t, p, links, edges, PushDegreeOf(v))
 
 		ctx, cancel := context.WithTimeout(context.Background(), network.NetworkOpTimeout)
 		defer cancel()
 
 		// Link-level transport warm-up, before any variant hook: it must not interleave with
 		// background load, and it is the only warm-up that leaves protocol state untouched.
-		if line, ok := p.TransportWarmUp(t, ctx, nw); ok {
+		if line, ok := TransportWarmUp(t, ctx, nw); ok {
 			// SEGMENT_WARMUP_ONLY stops here, before anything is published. With QLOGDIR set,
 			// each connection's final qlog state is then exactly its state at publish time,
 			// which is the only clean way to read back the congestion window and smoothed RTT
@@ -333,7 +311,7 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 				stats = DiffusionStats{N: p.N, Deadline: p.Deadline}
 				// The mesh as it stands at this publish: it has had a gap of heartbeats to churn.
 				stats.MeshSummary = network.SummariseMesh(MeshSizes(tracers))
-				base = TakeHorizonBase(p.HorizonReadsOf(nw))
+				base = TakeHorizonBase(HorizonReadsOf(nw))
 				var cancelM context.CancelFunc
 				ctx, cancelM = context.WithTimeout(context.Background(), network.NetworkOpTimeout)
 				defer cancelM()
@@ -341,9 +319,9 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 			stats.Pub, stats.Msg, stats.Msgs = plan.Pubs[m-1], m, len(plan.Pubs)
 
 			// The announce-rate histogram describes the measured diffusion, not the settle heartbeats.
-			p.Instruments.Rate().Reset()
+			Instruments.Rate().Reset()
 			done := make(chan CompletionEvent, p.N)
-			UploadNewWindow(p.HorizonReadsOf(nw).Ins) // the settle heartbeats and the previous gap are not this message's
+			UploadNewWindow(HorizonReadsOf(nw).Ins) // the settle heartbeats and the previous gap are not this message's
 			linkBase, socketBase := network.DownlinkBytes(nw), network.SocketBytes(nw)
 			start := time.Now()
 			prevStart = start
@@ -354,7 +332,7 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 			stats.CompAt = make([]time.Duration, p.N)
 			stats.RxAtComp = make([]int, p.N)
 			stats.Horizon = NewHorizon(t, p.N, p.Deadline, stats.Pub, base)
-			stats.Horizon.Degree, stats.Horizon.AskWindow = p.PushDegreeOf(v), XcAskWindow()
+			stats.Horizon.Degree, stats.Horizon.AskWindow = PushDegreeOf(v), XcAskWindow()
 			if hr, ok := v.(HorizonRepairer); ok {
 				stats.Horizon.RepairExtra = hr.WrittenRepair
 			}
@@ -367,10 +345,10 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 						for i, hst := range nw.Hosts {
 							ids[i] = hst.ID()
 						}
-						stats.RepairLate = ResolveRepairWrites(p.TakeRepairWrites(), ids, start)
-						stats.RepairPops = p.TakeRepairPops()
+						stats.RepairLate = ResolveRepairWrites(TakeRepairWrites(), ids, start)
+						stats.RepairPops = TakeRepairPops()
 					}
-					stats.Horizon.Take(p.HorizonReadsOf(nw), tracers)
+					stats.Horizon.Take(HorizonReadsOf(nw), tracers)
 					if hx, ok := v.(HorizonExtra); ok {
 						hx.TakeHorizon(time.Since(start))
 					}
@@ -385,8 +363,8 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 			defer wcancel()
 			r.Watch(wctx, &wg, start, signal)
 			xc.PublishRecords(t, m, stats.Pub, nw, tracers, v)
-			p.TakeRepairWrites() // the last block's writes after its horizon belong to no block
-			p.TakeRepairPops()   // nor its pops
+			TakeRepairWrites() // the last block's writes after its horizon belong to no block
+			TakeRepairPops()   // nor its pops
 			if err := r.Publish(ctx, t); err != nil {
 				t.Fatal(err)
 			}
@@ -481,7 +459,7 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 					cold = ", cold"
 				}
 				t.Logf("=== message %d/%d, publisher node %d%s", m, len(plan.Pubs), stats.Pub, cold)
-				ReportCell(t, v, stats, p.HeapProfile)
+				ReportCell(t, v, stats)
 				sums = append(sums, Summarise(stats))
 			}
 			if timedOut {
@@ -497,7 +475,7 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 	if len(plan.Pubs) > 1 {
 		t.Logf("%s; wall %v", MessagesLine(plan, sums), stats.Wall.Round(time.Millisecond))
 	} else {
-		ReportCell(t, v, stats, p.HeapProfile)
+		ReportCell(t, v, stats)
 	}
 	// Fail after reporting, outside the bubble: a t.Errorf inside bubble.Test (synctest.Test)
 	// propagates as FailNow when the bubble exits, which would skip the censored report entirely.
@@ -510,9 +488,9 @@ func RunDiffusion(t TB, bubble Bubble, p DiffusionParams, v Variant) {
 }
 
 // ReportCell emits one message's report: the variant's lines, then the driver's own, the heap profile first.
-func ReportCell(t TB, v Variant, stats DiffusionStats, heapProfile func(t TB, msg int)) {
+func ReportCell(t TB, v Variant, stats DiffusionStats) {
 	v.Report(t, stats)
-	heapProfile(t, stats.Msg)
+	diag.HeapProfile(t, stats.Msg)
 	if stats.LinkRx > 0 && stats.N > 0 {
 		t.Logf("        %s", report.LinkRxLine(stats.LinkRx/stats.N))
 		t.Logf("        %s", report.SocketRxLine(stats.SocketRx/stats.N))

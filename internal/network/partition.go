@@ -18,7 +18,6 @@ import (
 	"net"
 	"sync"
 	"sync/atomic"
-	"testing"
 	"time"
 
 	"github.com/cskiraly/wavetank-simulator/internal/require"
@@ -240,7 +239,7 @@ func (pn *Partitioned) Stats() simnet.ExchangeStats { return pn.x.Stats() }
 // edge whose lower end is the partition's, all at once rather than one after another. It returns
 // once every partition has built and dialled, at DialsBy. Call it in part's bubble at its start;
 // defer the returned stop in the bubble.
-func (pn *Partitioned) Build(t *testing.T, part int, cfg NetworkConfig) (*Network, func()) {
+func (pn *Partitioned) Build(t TB, part int, cfg NetworkConfig) (*Network, func()) {
 	t.Helper()
 	start := time.Now()
 	links := make([]simnet.NodeBiDiLinkSettings, 0, pn.n)

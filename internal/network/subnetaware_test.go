@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// stridedSubnets is the custody shape the row harness uses: node i holds a contiguous block of
+// stridedSubnets is a custody shape in which node i holds a contiguous block of
 // `perNode` columns, wrapping, so a column's holders are an arithmetic progression. That structure
 // is what defeats a global random graph, so it is what the test has to use.
 func stridedSubnets(n, perNode, columns int) [][]int {

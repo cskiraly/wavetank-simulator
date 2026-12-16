@@ -1,0 +1,29 @@
+# m3sg (scenarios/check/m3sg.toml): what its seed fixes, and its outcomes, one item a line
+# (docs/scenarios.md, "Known answers"). TestKnownAnswers compares a run's items with these;
+# -update-known writes them.
+link tiers = link tiers (down/up): pools 10 (nodes 0-9) 10000/10000 Mbps, vps 60 (nodes 10-69) 500/500 Mbps, upper 10 (nodes 70-79) 200/100 Mbps, mid 10 (nodes 80-89) 100/50 Mbps, home 10 (nodes 90-99) 50/25 Mbps
+latency model = latency model geo: one-way mean 48ms, p10 8ms, p50 45ms, p90 96ms over 300 sampled pairs
+partitions setup = partitions (SMSG_PARTS): 8, node i in partition i mod 8, window 6ms (smallest one-way latency between partitions 6.409375ms); identities from the seed, every edge dialled at once and done by 10s
+background kind block = background kind block: 1 topics, 1 messages a topic a slot of 274432 B, released 0s after the slot's start, cutoff 3s after it, publishers proposer:pools; members "all": (node, topic) memberships 100 (pools 10, vps 60, upper 10, mid 10, home 10), a topic's members 100-100; in every topic 100, in none 0; topics a node is in, by tier: pools 1-1, vps 1-1, upper 1-1, mid 1-1, home 1-1
+background kind payload = background kind payload: 1 topics, 1 messages a topic a slot of 1048576 B, released 1s after the slot's start, cutoff 6s after it, publishers proposer:pools; members "all": (node, topic) memberships 100 (pools 10, vps 60, upper 10, mid 10, home 10), a topic's members 100-100; in every topic 100, in none 0; topics a node is in, by tier: pools 1-1, vps 1-1, upper 1-1, mid 1-1, home 1-1
+background kind columns = background kind columns: 128 topics, 1 messages a topic a slot of 43008 B, released 1s after the slot's start, cutoff 6s after it, publishers proposer:pools; members "pools:all,vps:16,upper:8,mid:8,home:8": (node, topic) memberships 2480 (pools 1280, vps 960, upper 80, mid 80, home 80), a topic's members 13-26; in every topic 10, in none 0; topics a node is in, by tier: pools 128-128, vps 16-16, upper 8-8, mid 8-8, home 8-8
+background kind aggregates = background kind aggregates: 1 topics, 64 messages a topic a slot of 266240 B, released 7.2s after the slot's start, cutoff 12s after it, publishers tier:pools; members "all": (node, topic) memberships 100 (pools 10, vps 60, upper 10, mid 10, home 10), a topic's members 100-100; in every topic 100, in none 0; topics a node is in, by tier: pools 1-1, vps 1-1, upper 1-1, mid 1-1, home 1-1
+background kind ptc = background kind ptc: 1 topics, 512 messages a topic a slot of 2454 B, released 9s after the slot's start, cutoff 12s after it, publishers uniform; members "all": (node, topic) memberships 100 (pools 10, vps 60, upper 10, mid 10, home 10), a topic's members 100-100; in every topic 100, in none 0; topics a node is in, by tier: pools 1-1, vps 1-1, upper 1-1, mid 1-1, home 1-1
+slot 1 header = === slot 1: 32 messages, 2694 B wire mean, from 24 publishers (messages by publisher tier: pools 1, vps 22, upper 2, mid 2, home 5)
+slot 1 votes' pairs = 702
+slot 1 kind block = 1 messages from 1 publishers (by tier: pools 1), whose publisher is a member of its topic 1; 99 pairs
+slot 1 kind payload = 1 messages from 1 publishers (by tier: pools 1), whose publisher is a member of its topic 1; 99 pairs
+slot 1 kind columns = 128 messages from 1 publishers (by tier: pools 128), whose publisher is a member of its topic 128; 2352 pairs
+slot 1 kind ptc = 512 messages from 99 publishers (by tier: pools 46, vps 321, upper 35, mid 48, home 62), whose publisher is a member of its topic 512; 50688 pairs
+slot 1 votes by the cutoff = 702/702
+slot 1 kind block by the cutoff = 99/99
+slot 1 kind payload by the cutoff = 99/99
+slot 1 kind columns by the cutoff = 2352/2352
+slot 1 kind ptc by the cutoff = 50688/50688
+slot 1 the aggregates' votes by the cutoff = 25600/25600
+slot 1 vote custody = ALL 18 nodes (pools 10, vps 8); DERIVED with count 1 8 nodes (upper 4, mid 4); DERIVED with count 0 74 nodes (vps 52, upper 6, mid 6, home 10); no peer keeps one of 0 nodes, two peers keep different ones of 0; duty 44 of 44 memberships; equal at 100 of 100 nodes
+the kinds line's votes = type 18 on seacast/18, 1+0, 32 groups
+at the last slot, since setup = violations 0, delivered on the kinds' gossipsub topics 0, OfferUnadmitted 0
+publishes admitted to no peer = none
+the partitions' end: dropped, due within a window, delivered late = 0 0 0
+status = PASS

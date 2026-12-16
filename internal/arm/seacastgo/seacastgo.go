@@ -30,9 +30,10 @@ import (
 
 // The payload on seacast-go's path: each node runs seacast-go's node through its gossipsub binding, attached to the
 // node's router with the router hooks, and the binding claims the payload's topic. The phase matcher excludes the
-// topic, so the phase path never runs it, and the fork's own SEACAST is not installed. The type sits at the fork's
-// v2 setting (payload_seacast_test.go's seacastPayloadType), and the node at the same settings where seacast-go has
-// them, at the gossipsub path's of payload-repair's production node where it has no counterpart in the fork.
+// topic, so the phase path never runs it, and the fork's own SEACAST is not installed (the fork: the research branch
+// Wavetank grew in, README.md's Status). The type sits at the fork's v2 setting (seacastGoType below lists its
+// values), and the node at the same settings where seacast-go has them, at the gossipsub path's of payload-repair's
+// production node where it has no counterpart in the fork.
 
 // seacastGoKnob is SEGMENT_SEACASTGO_PAYLOAD, read once: 1 puts the payload on seacast-go's path; unset, the payload
 // runs as before. Any other value is an error.
@@ -964,9 +965,9 @@ func (r seacastGoRegistry) Type(id seacast.TypeID) (seacast.ObjectType, bool) {
 	return r.t, true
 }
 
-// seacastGoType is the payload at the fork's v2 setting (payload_seacast_test.go's seacastPayloadType): N and K the
-// arm's (128 and 64), level 1 accepting, its gate always open, its slot the message's number, and its decode an
-// oracle that rebuilds the missing chunks from the published ones, at K and not later.
+// seacastGoType is the payload at the fork's v2 setting: N and K the arm's (128 and 64), level 1 accepting, its gate
+// always open, its slot the message's number, and its decode an oracle that rebuilds the missing chunks from the
+// published ones, at K and not later.
 type seacastGoType struct{ p *Path }
 
 var (

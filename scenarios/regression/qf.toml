@@ -1,0 +1,52 @@
+# qf at seed 1024: m4gsb with QUIC's initial congestion window set to 32 packets (SEGMENT_INITIAL_CWND_PACKETS).
+#
+# One of the regression set's cells, each of which takes a path the check's cells never take (../README.md).
+# Made from the environment its check's runner handed the cell binary (wavetank convert). The runner also
+# set GOMAXPROCS=2 and passed -test.timeout=4m.
+# It needs the quicfork build tag and a quic-go fork at v0.64.1 or later that adds
+# SetDefaultInitialCongestionWindow (docs/knobs.md); on the default build the cell fails.
+# It sets 5 more names that no code reads, left out here:
+#   SEGMENT_DECODE_CLEARS_PROMISES SEGMENT_HOSE_FRAME_SLOTS SEGMENT_HOSE_STATIC SEGMENT_IHAVE_PARK_K
+#   SEGMENT_IHAVE_PARK_SCOPE
+
+cell = "payload"
+segment_arms = "phase"
+segment_a_phase_r = 2
+segment_a_phase_r_fast = 6
+segment_a_phase_src_conns = 1
+segment_builder_up_mbps = 1000
+segment_compress_first = 1
+segment_deadline_ms = 8000
+segment_degree = 70
+segment_det_rand = 1
+segment_down_mbps = 100
+segment_fail_queue_size = 8192
+segment_fixed_count = 64
+segment_gossip_pace = 16
+segment_have_bitmap = "both"
+segment_have_complete = 1
+segment_have_dispatch = "cancel"
+segment_have_rarest = 1
+segment_hose = "on"
+segment_ihave_park = 1
+segment_ihave_park_promise_ms = 400
+segment_ihave_park_ttl_ms = 30000
+segment_initial_cwnd_packets = 32
+segment_iwant_discipline_ms = 200
+segment_latency_model = "geo"
+segment_mesh_sizes = 100
+segment_messages = 1
+segment_no_sign = 1
+segment_offer_table = 1
+segment_parity = 64
+segment_payload_bytes = 1048576
+segment_phase_sel = "fewest"
+segment_phase_sel_guard_ms = 200
+segment_phase_sel_tolerant = "lowerhalf"
+segment_seacastgo_payload = 1
+segment_seed = 1024
+segment_slow_tests = 1
+segment_stop_pull = 1
+segment_strict = 1
+segment_structured_ids = 1
+segment_up_mbps = 50

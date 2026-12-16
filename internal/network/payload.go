@@ -11,7 +11,7 @@ import (
 //
 // Deterministic in seed so a failure can be replayed, but incompressible so the link carries
 // what the test thinks it carries. Every timing experiment must use this rather than
-// deterministicPayload.
+// cell.DeterministicPayload.
 func HighEntropyPayload(n int, seed uint64) []byte {
 	r := rand.New(rand.NewPCG(seed, seed^0xda3e39cb94b95bdb))
 	out := make([]byte, n)

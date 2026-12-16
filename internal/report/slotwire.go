@@ -5,7 +5,7 @@ package report
 
 import "fmt"
 
-// MedP99 is a per-node figure's median and p99 over a set of nodes (the harness's smallMedianP99).
+// MedP99 is a per-node figure's median and p99 over a set of nodes (the small-messages study's smallMedianP99).
 type MedP99 struct{ P50, P99 int64 }
 
 // WireSums is a tier's wire counters summed over its nodes: the downlinks' intake, the sockets' bytes and packets,

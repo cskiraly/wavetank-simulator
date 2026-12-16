@@ -4,52 +4,15 @@
 package report
 
 import (
-	"flag"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/cskiraly/wavetank-simulator/internal/golden"
 )
 
-var updateGoldens = flag.Bool("update-goldens", false, "write testdata/*.golden from the formatters")
-
-// checkGolden compares got with testdata/<name>.golden, or writes it under -update-goldens.
-func checkGolden(t *testing.T, name, got string) {
-	t.Helper()
-	p := filepath.Join("testdata", name+".golden")
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(p, []byte(got), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-	want, err := os.ReadFile(p)
-	if err != nil {
-		t.Fatalf("%s: %v (run with -update-goldens to write it)", p, err)
-	}
-	if string(want) != got {
-		wl, gl := strings.Split(string(want), "\n"), strings.Split(got, "\n")
-		for i := 0; i < max(len(wl), len(gl)); i++ {
-			var w, g string
-			if i < len(wl) {
-				w = wl[i]
-			}
-			if i < len(gl) {
-				g = gl[i]
-			}
-			if w != g {
-				t.Fatalf("%s: line %d differs:\nwant %q\ngot  %q", p, i+1, w, g)
-			}
-		}
-	}
-}
-
-// TestAnnounceLine feeds AnnounceLine the values of the harness's announce cases (internal/harness,
-// TestReportGoldenAnnounce), so its golden is that test's, byte for byte.
+// TestAnnounceLine feeds AnnounceLine the values of TestReportGoldenAnnounce's cases (report_golden_test.go), so
+// its golden is that test's, byte for byte.
 func TestAnnounceLine(t *testing.T) {
 	cases := []struct {
 		name string
@@ -68,5 +31,5 @@ func TestAnnounceLine(t *testing.T) {
 	for _, c := range cases {
 		fmt.Fprintf(&b, "%s: %s\n", c.name, AnnounceLine(c.a))
 	}
-	checkGolden(t, "announce", b.String())
+	golden.Check(t, "", "announce", b.String())
 }

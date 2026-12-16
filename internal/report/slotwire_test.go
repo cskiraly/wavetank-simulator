@@ -7,10 +7,12 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/cskiraly/wavetank-simulator/internal/golden"
 )
 
-// TestSlotWireLines feeds the wire lines the values of the harness's cases (internal/harness,
-// TestReportGoldenWire), so its golden is that test's, byte for byte.
+// TestSlotWireLines feeds the wire lines the values of TestReportGoldenWire's cases (report_golden_test.go), so its
+// golden is that test's, byte for byte.
 func TestSlotWireLines(t *testing.T) {
 	var b strings.Builder
 	fmt.Fprintln(&b, WireTierLine(WireTier{Name: "pools", Nodes: 12,
@@ -30,5 +32,5 @@ func TestSlotWireLines(t *testing.T) {
 	fmt.Fprintln(&b, WireNoCountersLine(100, 100, 99, 0, 100))
 	fmt.Fprintln(&b, WireNoTracerLine(100, 99, 100, 100))
 	fmt.Fprintln(&b, WireNoReadLine(0, 100, 100))
-	checkGolden(t, "slotwire", b.String())
+	golden.Check(t, "", "slotwire", b.String())
 }

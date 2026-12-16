@@ -58,6 +58,17 @@ func AsymmetricLinks(n, upBitsPerSecond, downBitsPerSecond int) []simlibp2p.Node
 	}}
 }
 
+// NodeUplinks is each node's uplink in bits per second, in node order.
+func NodeUplinks(links []simlibp2p.NodeLinkSettingsAndCount) []int {
+	var up []int
+	for _, l := range links {
+		for range l.Count {
+			up = append(up, l.LinkSettings.Uplink.BitsPerSecond)
+		}
+	}
+	return up
+}
+
 // RealClockBurstWindow is the token-bucket burst, in line time, for links driven by the real
 // clock. On the real clock every timer wake-up overshoots its deadline by a few hundred
 // microseconds, and with a one-MTU burst that overshoot is lost capacity: a "50 Mbps" link
@@ -68,7 +79,7 @@ func AsymmetricLinks(n, upBitsPerSecond, downBitsPerSecond int) []simlibp2p.Node
 // Virtual-clock (synctest) links must NOT get this window: their wake-ups fire at exact virtual
 // instants, so one-MTU pacing already delivers the full rate -- and a window's worth of tokens
 // would be released in zero virtual time, a burst no physical link produces. Measured on the
-// segment study's variant B (partial messages), the 5 ms window under synctest inflated reissued requests by 46%
+// segment study's partial-messages variant, the 5 ms window under synctest inflated reissued requests by 46%
 // and last-node completion by 25% -- instrument artifact, not
 // protocol behaviour.
 const RealClockBurstWindow = 5 * time.Millisecond

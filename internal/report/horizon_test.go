@@ -6,10 +6,12 @@ package report
 import (
 	"strings"
 	"testing"
+
+	"github.com/cskiraly/wavetank-simulator/internal/golden"
 )
 
-// TestHorizonLines pins HorizonLines on the cases the harness's six-node snapshot (internal/harness,
-// TestReportGoldenHorizon, whose golden was written before the move) does not reach: a population of one node, no
+// TestHorizonLines pins HorizonLines on the cases the six-node snapshot of TestReportGoldenHorizon
+// (report_golden_test.go, whose golden was written before the move) does not reach: a population of one node, no
 // arrivals read and no duplicate joined (each share "-"), every optional line present, and the cross-check's lines.
 func TestHorizonLines(t *testing.T) {
 	h := Horizon{AtMs: 1200,
@@ -38,5 +40,5 @@ func TestHorizonLines(t *testing.T) {
 		PubXCheck:   "push 40 answer 0",
 		SourcePulls: HorizonSourcePulls{Asks: 5, Answered: 4, First: 3, Later: 1, Overtaken: 1, Askers: 4, MeshAskers: 2},
 	}
-	checkGolden(t, "horizon", strings.Join(HorizonLines(h), "\n")+"\n")
+	golden.Check(t, "", "horizon", strings.Join(HorizonLines(h), "\n")+"\n")
 }

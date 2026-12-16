@@ -1,0 +1,149 @@
+# memSamples
+/gc/heap/live:bytes
+/memory/classes/heap/objects:bytes
+/gc/heap/goal:bytes
+/memory/classes/heap/unused:bytes
+/memory/classes/heap/free:bytes
+/memory/classes/heap/released:bytes
+/memory/classes/heap/stacks:bytes
+/memory/classes/metadata/other:bytes
+/memory/classes/total:bytes
+/sched/goroutines:goroutines
+/gc/cycles/total:gc-cycles
+/gc/heap/allocs:bytes
+/memory/classes/metadata/mspan/inuse:bytes
+# procStatusKiB
+an absent field: 0; VmRSS positive true
+# payloadPoints
+defaults: n 30, 50000000 b/s, 25ms
+SEGMENT_SLOW_TESTS=1: n 30, 20000000 b/s, 25ms; n 500, 20000000 b/s, 25ms; n 30, 50000000 b/s, 25ms; n 500, 50000000 b/s, 25ms; n 30, 500000000 b/s, 25ms; n 500, 500000000 b/s, 25ms
+SEGMENT_LATENCY_SWEEP=1: n 30, 50000000 b/s, 5ms; n 30, 50000000 b/s, 25ms
+SEGMENT_MESH_SIZES= 40 , 50: n 40, 50000000 b/s, 25ms; n 50, 50000000 b/s, 25ms
+SEGMENT_MESH_MBPS=20, 100: n 30, 20000000 b/s, 25ms; n 30, 100000000 b/s, 25ms
+SEGMENT_SLOW_TESTS=1 SEGMENT_MESH_SIZES=100: n 100, 20000000 b/s, 25ms; n 100, 50000000 b/s, 25ms; n 100, 500000000 b/s, 25ms
+SEGMENT_SLOW_TESTS=1 SEGMENT_MESH_MBPS=7: n 30, 7000000 b/s, 25ms; n 500, 7000000 b/s, 25ms
+SEGMENT_UP_MBPS=10: n 30, 10000000 b/s, 25ms
+SEGMENT_DOWN_MBPS=10: n 30, 50000000 b/s, 25ms
+SEGMENT_UP_MBPS=fast: n 30, 50000000 b/s, 25ms
+SEGMENT_UP_MBPS=10 SEGMENT_MESH_MBPS=20,30: n 30, 10000000 b/s, 25ms
+SEGMENT_DOWN_MBPS=10 SEGMENT_MESH_MBPS=20,30: n 30, 50000000 b/s, 25ms
+SEGMENT_SLOW_TESTS=1 SEGMENT_LATENCY_SWEEP=1 SEGMENT_UP_MBPS=25 SEGMENT_MESH_SIZES=60,70: n 60, 25000000 b/s, 5ms; n 70, 25000000 b/s, 5ms; n 60, 25000000 b/s, 25ms; n 70, 25000000 b/s, 25ms
+SEGMENT_LATENCY_SWEEP=1 SEGMENT_MESH_SIZES=10,20 SEGMENT_MESH_MBPS=5,6: n 10, 5000000 b/s, 5ms; n 20, 5000000 b/s, 5ms; n 10, 6000000 b/s, 5ms; n 20, 6000000 b/s, 5ms; n 10, 5000000 b/s, 25ms; n 20, 5000000 b/s, 25ms; n 10, 6000000 b/s, 25ms; n 20, 6000000 b/s, 25ms
+SEGMENT_UP_MBPS=0 SEGMENT_DOWN_MBPS=-3: n 30, 50000000 b/s, 25ms
+# the pieces' lines and refusals (a child test binary)
+1 memknobs, defaults: passed
+  switches: interning false, early false, chunked writes false; streamed checks 0/0, chunked 0/0
+  early line now: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+  after the cell: interning false, early false, chunked writes false
+2 memknobs, SEGMENT_INTERN=1: passed
+  sim-memory: payload interning true (early false), streamed RPC reads false, checked against the stock parse false, chunked RPC writes false
+  switches: interning true, early false, chunked writes false; streamed checks 0/0, chunked 0/0
+  early line now: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+        sim-memory interning at slot 1's end: hits 0 (0 MiB), canonical copies made 0 (0 MiB), live 0 (0 MiB), collisions 0; verified 0 live copies, 0 changed
+  after the cell: interning false, early false, chunked writes false
+3 memknobs, SEGMENT_STREAMED_READ=1: passed
+  sim-memory: payload interning false (early false), streamed RPC reads true, checked against the stock parse false, chunked RPC writes false
+  switches: interning false, early false, chunked writes false; streamed checks 0/0, chunked 0/0
+  early line now: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+  after the cell: interning false, early false, chunked writes false
+4 memknobs, SEGMENT_STREAMED_READ=check: failed
+  sim-memory: payload interning false (early false), streamed RPC reads true, checked against the stock parse true, chunked RPC writes false
+  switches: interning false, early false, chunked writes false; streamed checks 0/0, chunked 0/0
+  early line now: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+        sim-memory streamed reads at slot 1's end: 0 RPCs checked against the stock parse, 0 differ
+  sim-memory: streamed reads checked 0 RPCs, 0 differ from the stock parse
+  after the cell: interning false, early false, chunked writes false
+5 memknobs, SEGMENT_CHUNKED_WRITE=1: passed
+  sim-memory: payload interning false (early false), streamed RPC reads false, checked against the stock parse false, chunked RPC writes true
+  switches: interning false, early false, chunked writes true; streamed checks 0/0, chunked 0/0
+  early line now: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+        sim-memory chunked writes at slot 1's end: 0 RPCs over 512 KiB written in pieces, 0 written whole
+  after the cell: interning false, early false, chunked writes false
+6 memknobs, SEGMENT_INTERN=1 SEGMENT_STREAMED_READ=1 SEGMENT_INTERN_EARLY=1: passed
+  sim-memory: payload interning true (early true), streamed RPC reads true, checked against the stock parse false, chunked RPC writes false
+  switches: interning true, early true, chunked writes false; streamed checks 0/0, chunked 0/0
+  early line now: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+        sim-memory early interning at slot 1's end: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+        sim-memory interning at slot 1's end: hits 0 (0 MiB), canonical copies made 0 (0 MiB), live 0 (0 MiB), collisions 0; verified 0 live copies, 0 changed
+        sim-memory early interning at the cell's end: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+  after the cell: interning false, early false, chunked writes false
+7 memknobs, SEGMENT_INTERN=1 SEGMENT_STREAMED_READ=check SEGMENT_INTERN_EARLY=1 SEGMENT_CHUNKED_WRITE=1: failed
+  sim-memory: payload interning true (early true), streamed RPC reads true, checked against the stock parse true, chunked RPC writes true
+  switches: interning true, early true, chunked writes true; streamed checks 0/0, chunked 0/0
+  early line now: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+        sim-memory chunked writes at slot 1's end: 0 RPCs over 512 KiB written in pieces, 0 written whole
+        sim-memory streamed reads at slot 1's end: 0 RPCs checked against the stock parse, 0 differ
+  sim-memory: streamed reads checked 0 RPCs, 0 differ from the stock parse
+        sim-memory early interning at slot 1's end: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+        sim-memory interning at slot 1's end: hits 0 (0 MiB), canonical copies made 0 (0 MiB), live 0 (0 MiB), collisions 0; verified 0 live copies, 0 changed
+        sim-memory early interning at the cell's end: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+  after the cell: interning false, early false, chunked writes false
+8 memknobs, SEGMENT_INTERN=2: failed
+  bad SEGMENT_INTERN "2" (want 1 or unset)
+  after the cell: interning false, early false, chunked writes false
+9 memknobs, SEGMENT_STREAMED_READ=yes: failed
+  bad SEGMENT_STREAMED_READ "yes" (want 1, check or unset)
+  after the cell: interning false, early false, chunked writes false
+10 memknobs, SEGMENT_CHUNKED_WRITE=on: failed
+  bad SEGMENT_CHUNKED_WRITE "on" (want 1 or unset)
+  after the cell: interning false, early false, chunked writes false
+11 memknobs, SEGMENT_INTERN_EARLY=true: failed
+  bad SEGMENT_INTERN_EARLY "true" (want 1 or unset)
+  after the cell: interning false, early false, chunked writes false
+12 memknobs, SEGMENT_INTERN_EARLY=1: failed
+  SEGMENT_INTERN_EARLY=1 needs SEGMENT_INTERN=1 and SEGMENT_STREAMED_READ (1 or check)
+  after the cell: interning false, early false, chunked writes false
+13 memknobs, SEGMENT_INTERN_EARLY=1 SEGMENT_INTERN=1: failed
+  SEGMENT_INTERN_EARLY=1 needs SEGMENT_INTERN=1 and SEGMENT_STREAMED_READ (1 or check)
+  after the cell: interning false, early false, chunked writes false
+14 memknobs, SEGMENT_INTERN_EARLY=1 SEGMENT_STREAMED_READ=check: failed
+  SEGMENT_INTERN_EARLY=1 needs SEGMENT_INTERN=1 and SEGMENT_STREAMED_READ (1 or check)
+  after the cell: interning false, early false, chunked writes false
+15 memknobs, SEGMENT_INTERN_EARLY=bad SEGMENT_CHUNKED_WRITE=bad SEGMENT_INTERN=bad SEGMENT_STREAMED_READ=bad: failed
+  bad SEGMENT_INTERN_EARLY "bad" (want 1 or unset)
+  after the cell: interning false, early false, chunked writes false
+16 memprof, defaults: passed
+17 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=abc: failed
+  bad SEGMENT_MEMPROF_MS "abc" (want whole milliseconds, at least 10)
+18 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=9: failed
+  bad SEGMENT_MEMPROF_MS "9" (want whole milliseconds, at least 10)
+19 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=-20: failed
+  bad SEGMENT_MEMPROF_MS "-20" (want whole milliseconds, at least 10)
+20 memprof, SEGMENT_MEMPROF=DIR/file/m SEGMENT_MEMPROF_MS=10: failed
+  SEGMENT_MEMPROF: mkdir DIR/file: not a directory
+21 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=10: passed
+  SEGMENT_MEMPROF: samples and heap profiles in DIR/m (high live heap N MiB)
+  file header: wall_s phase rss_mib hwm_mib /gc/heap/live:bytes /memory/classes/heap/objects:bytes /gc/heap/goal:bytes /memory/classes/heap/unused:bytes /memory/classes/heap/free:bytes /memory/classes/heap/released:bytes /memory/classes/heap/stacks:bytes /memory/classes/metadata/other:bytes /memory/classes/total:bytes /sched/goroutines:goroutines /gc/cycles/total:gc-cycles /gc/heap/allocs:bytes /memory/classes/metadata/mspan/inuse:bytes
+  file at least one sample, each with the header's 17 columns: true; the last one's phase end, rss and hwm positive true
+  file heap-01-*.pprof: 1
+  file goroutine-01-*.pprof: 1
+  file heap-max.pprof: 1
+22 memprof, SEGMENT_MEMPROF=DIR/m: passed
+  SEGMENT_MEMPROF: samples and heap profiles in DIR/m (high live heap N MiB)
+  file header: wall_s phase rss_mib hwm_mib /gc/heap/live:bytes /memory/classes/heap/objects:bytes /gc/heap/goal:bytes /memory/classes/heap/unused:bytes /memory/classes/heap/free:bytes /memory/classes/heap/released:bytes /memory/classes/heap/stacks:bytes /memory/classes/metadata/other:bytes /memory/classes/total:bytes /sched/goroutines:goroutines /gc/cycles/total:gc-cycles /gc/heap/allocs:bytes /memory/classes/metadata/mspan/inuse:bytes
+  file at least one sample, each with the header's 17 columns: true; the last one's phase end, rss and hwm positive true
+  file heap-01-*.pprof: 1
+  file goroutine-01-*.pprof: 1
+  file heap-max.pprof: 1
+23 payload, defaults: failed
+  bad SEGMENT_MEMPROF_MS "1" (want whole milliseconds, at least 10)
+24 payload, SEGMENT_MESH_SIZES=30,x: failed
+  bad SEGMENT_MESH_SIZES "30,x": strconv.Atoi: parsing "x": invalid syntax
+25 payload, SEGMENT_MESH_SIZES= 40 , 50: failed
+  bad SEGMENT_MEMPROF_MS "1" (want whole milliseconds, at least 10)
+26 payload, SEGMENT_MESH_SIZES=40,,50: failed
+  bad SEGMENT_MESH_SIZES "40,,50": strconv.Atoi: parsing "": invalid syntax
+27 payload, SEGMENT_SLOW_TESTS=1 SEGMENT_MESH_SIZES=a: failed
+  bad SEGMENT_MESH_SIZES "a": strconv.Atoi: parsing "a": invalid syntax
+28 payload, SEGMENT_MESH_MBPS=fast: failed
+  bad SEGMENT_MESH_MBPS "fast": strconv.Atoi: parsing "fast": invalid syntax
+29 payload, SEGMENT_MESH_MBPS=20, 100: failed
+  bad SEGMENT_MEMPROF_MS "1" (want whole milliseconds, at least 10)
+30 payload, SEGMENT_MESH_SIZES=x SEGMENT_MESH_MBPS=y: failed
+  bad SEGMENT_MESH_SIZES "x": strconv.Atoi: parsing "x": invalid syntax
+31 payload, SEGMENT_MESH_SIZES=x SEGMENT_ARMS=bogus: failed
+  bad SEGMENT_MESH_SIZES "x": strconv.Atoi: parsing "x": invalid syntax
+32 payload, SEGMENT_ARMS=bogus: failed
+  bad SEGMENT_ARMS entry "bogus"
+33 payload, SEGMENT_UP_MBPS=fast SEGMENT_LATENCY_SWEEP=1: failed
+  bad SEGMENT_MEMPROF_MS "1" (want whole milliseconds, at least 10)

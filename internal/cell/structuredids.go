@@ -14,7 +14,7 @@ import (
 // ForceStructuredIDs lets a test that cannot work without structured ids turn them on for itself.
 // The two-publisher driver is the case: its gate reads a structural claim out of the message id, so
 // running it with content-hash ids would measure a gate that silently passes everything. Set before
-// arms are built and the network is constructed; the harness's tests that set it are sequential
+// arms are built and the network is constructed; the tests that set it are sequential
 // (synctest forbids parallel), and a process runs one cell, so a package-level switch is safe.
 var ForceStructuredIDs bool
 

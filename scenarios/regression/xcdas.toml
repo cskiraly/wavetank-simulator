@@ -1,0 +1,28 @@
+# xcdas at seed 1024: the data-availability sampling cell's network written for the specification's toy simulator
+# and nothing run (SEGMENT_XC_DUMP_ONLY): 100 nodes, 10 % of them row reconstructors, one row subnet a node, and a
+# repair floor of one custodian link a column.
+#
+# One of the regression set's cells, each of which takes a path the check's cells never take (../README.md).
+# Made from the environment its check's runner handed the cell binary (wavetank convert). The runner also
+# set GOMAXPROCS=2 and passed -test.timeout=4m.
+# It writes its files under names relative to the directory the cell runs in: xcdump.json.
+# It ends before the network is built, once the dump is written.
+
+cell = "payload"
+segment_arms = "whole"
+segment_das = "columns"
+segment_das_reconstructors = 10
+segment_das_repair_floor = 1
+segment_das_row_subnets = 32
+segment_deadline_ms = 3000
+segment_degree = 70
+segment_det_rand = 1
+segment_down_mbps = 100
+segment_latency_model = "geo"
+segment_mesh_sizes = 100
+segment_payload_bytes = 1048576
+segment_seed = 1024
+segment_slow_tests = 1
+segment_up_mbps = 50
+segment_xc_dump = "xcdump.json"
+segment_xc_dump_only = 1

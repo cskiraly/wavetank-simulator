@@ -32,16 +32,16 @@ type DiffusionStats struct {
 	MeshSummary                  string
 	PubControl                   trace.ControlCounts
 	Deadline                     time.Duration
-	// The partial-message traffic of the segment study's variant B (partial messages). Union
-	// fields, summed for every variant and harmlessly zero for variants A (segments on one shared
-	// topic) and C (a topic per segment), which never move partial-message RPCs.
+	// The partial-message traffic of the segment study's partial-messages variant. Union
+	// fields, summed for every variant and harmlessly zero for its shared-topic and
+	// topic-per-segment variants, which never move partial-message RPCs.
 	PartialRx, PartialTx       int // partial-message PAYLOAD bytes received / sent, all nodes
 	PartialRPCs, PartialTxRPCs int // partial-message RPCs received / sent, all nodes
 	// Bitmap signalling, counted apart from the payload above. This is the partial path's
 	// analogue of CtrlRx: it is what makes a bitmap variant's signalling cost comparable with an
 	// IHAVE/IWANT variant's, where the control bytes have always been reported separately and
 	// excluded from the copies figure. Summed into the payload it put the two families on
-	// different bases and hid variant B's signalling inside its copies.
+	// different bases and hid the partial-messages variant's signalling inside its copies.
 	PartialMetaRx, PartialMetaTx int
 	// The raw event log and the publish instant, for reports that need per-message shapes
 	// (e.g. per-segment diffusion spread) rather than the aggregates above. Read under each
@@ -132,7 +132,7 @@ func Summarise(s DiffusionStats) MessageSummary {
 		}
 		return -1
 	}
-	// Payload bytes on either path: variant B (partial messages) carries them in partial messages,
-	// variants A and C never do.
+	// Payload bytes on either path: the partial-messages variant carries them in partial messages,
+	// the shared-topic and topic-per-segment variants never do.
 	return MessageSummary{P50: q(0.5), P90: q(0.9), P99: q(0.99), RxPerNode: (s.RxBytes + s.PartialRx) / s.N}
 }

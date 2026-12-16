@@ -157,9 +157,8 @@ func NewHorizon(t TB, n int, at time.Duration, pub int, base *HorizonBase) *Hori
 	return h
 }
 
-// PayloadRx is a node's payload bytes received on either path: the segment study's variant B
-// (partial messages) carries them in partial messages, variants A (segments on one shared topic)
-// and C (a topic per segment) never do.
+// PayloadRx is a node's payload bytes received on either path: the segment study's partial-messages
+// variant carries them in partial messages, its shared-topic and topic-per-segment variants never do.
 func PayloadRx(tr *trace.RecordingTracer) int {
 	_, _, rx, _ := tr.Counts()
 	prx, _, _, _ := tr.PartialCounts()
@@ -242,7 +241,7 @@ func (h *Horizon) Take(r HorizonReads, tracers []*trace.RecordingTracer) {
 // Populations names the node sets the horizon reports separately: honest (every non-publisher
 // node not injected as an adversary), attacker (withholders and spoofers), and among the honest
 // the link classes when the cell has them — slow (thin links), dc (datacenter) and other. The
-// sets follow the injectors' and the harness's meshLinks' own selection (MeshLinkCounts,
+// sets follow the injectors' and MeshLinks' own selection (MeshLinkCounts,
 // SigmaNodeClasses), so a node is in exactly the class it was built with.
 func Populations(t TB, n, pub int) ([]string, map[string][]int) {
 	attacker := map[int]bool{}
@@ -256,7 +255,7 @@ func Populations(t TB, n, pub int) ([]string, map[string][]int) {
 	pops := map[string][]int{}
 	add := func(name string, i int) { pops[name] = append(pops[name], i) }
 	// Under the heterogeneity sweep there are no index blocks -- every node is its own class --
-	// so the classes are read off the same draw the harness's meshLinks used. Both call the generator rather
+	// so the classes are read off the same draw MeshLinks used. Both call the generator rather
 	// than one of them re-deriving the boundaries: a per-class table that does not describe the
 	// cell is the same failure as the wire basis, and it looks like a result.
 	sigma := SigmaSweepOn(t, n)

@@ -1,0 +1,13 @@
+latency model geo: one-way mean 48ms, p10 8ms, p50 45ms, p90 96ms over 300 sampled pairs
+announce rate: 2862 (peer, heartbeat) pairs, 2902 control RPCs (1530 carrying IHAVE); control RPCs per peer per heartbeat p50 1 p90 1 p99 2 max 3, over 10: 0.0%; IHAVE-bearing p50 1 p90 1 p99 1 max 2, over 10: 0.0%
+50Mbps L=25ms  n=100 whole       99/99  virtual    5.011s (D-copy floor    955ms)  p50 4.059s p90 4.475s p99 5.011s rate@3s 17/99  dups    274  IDONTWANT tx    777  dup-per-idw  0.35  publisherTx 33564870B  rx/node  2782154B  ctrl rx/node   2375B  wall 53.845s  [degree 70, mesh min 6, median 9, max 11 over 100 nodes]
+publisher control: IHAVE sent 45, IWANT recv 35 carrying 35 ids, IDONTWANT recv 0
+upload [publisher 1] median KB: all 25368 = push 7460 + answers 17904 + IHAVE 3.1 + IWANT 0.0 + IDONTWANT/HAVE 0.2 + GRAFT/PRUNE 0.0 + other 0.3; answer frames per write 1.0 (max 1), push max 1; push/answer split derived, bound B 0 frames, at most 0.0 KB at one node
+upload [honest 99] median KB: all 2240 = push 2238 + answers 0 + IHAVE 1.2 + IWANT 0.1 + IDONTWANT/HAVE 0.2 + GRAFT/PRUNE 0.0 + other 0.1; answer frames per write 1.0 (max 1), push max 1; push/answer split derived, bound B 0 frames, at most 0.0 KB at one node
+link rx/node 6640938B (each downlink's intake less its drops, publish to completion: UDP payloads, every protocol)
+wire: msgs=1 need=1 unit=0 total=745886 id=20
+bytes@3000ms [honest 99]: completed 17/99 rx/node 135615B ctrl rx/node 628B dups 1 post-completion rx/node 43875B
+dups@3000ms [honest 99]: events 1 (counter 1) copies/frame 1.01 over K=1; behind first <50ms 0% 50-100 0% 100-200 100% 200-500 0% >=500 0%, p50 165ms p90 165ms; want-set at arrival >3/4 0% 1/2-3/4 0% 1/4-1/2 0% 1/8-1/4 0% <=1/8 0% complete 100%
+cancel@3000ms [honest 99]: dups 1 joined 0%: failed - blind - signal - pull -; have-signal delay p50 0ms p90 0ms; pop-to-arrival p50 0ms p90 0ms; signal-class pop behind first p50 0ms p90 0ms
+requests@3000ms [honest 99]: ids asked 87 answered 0 overtaken 10 open 77 (age p50 899ms) abandoned 0 dropped-asks 0 pushes 7; asks/id 2.46 answered-dups 0; service p50 0ms p90 0ms p99 0ms; top answerer p50 0.00 answerers p50 0
+PASS

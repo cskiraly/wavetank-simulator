@@ -1,0 +1,599 @@
+# rsCodeFromEnv
+"": version 2, name gf8
+"gf8": version 2, name gf8
+"leo16": version 3, name leo16
+"leo8": version 4, name leo8
+# groupShape
+4 0: 4+0
+8 2: 8+2
+1 0: 1+0
+# the arm builders
+payload: 40000 B, digest 799e46b5a82d21a4; deterministic payload 5000 B, digest 3c6f3bfa0df6a1e0
+whole: "whole": 1 messages, need 0 (completes at 1), total 28636, max 28636, known 1 (0 off their index), digest 3e13ed243d6e819b
+structured ids ""
+  segmented 8192: "segmented/K=5": 5 messages, need 0 (completes at 5), total 29531, max 6170, known 5 (0 off their index), digest fa61b9bb1a3b0b65
+  coded 8192+3: "rs/K=5/N=8": 8 messages, need 5 (completes at 5), total 54544, max 8350, known 8 (0 off their index), digest 2de6192396f209e3
+structured ids "1"
+  segmented 8192: "segmented/K=5": 5 messages, need 0 (completes at 5), total 29883, max 6248, known 5 (0 off their index), digest 6836effab07bc99a
+  coded 8192+3: "rs/K=5/N=8": 8 messages, need 5 (completes at 5), total 55185, max 8428, known 8 (0 off their index), digest 881aff0f2effea12
+prefix false
+  segmented 10000: "segmented/K=4": 4 messages, need 0 (completes at 4), total 29257, max 7483, known 4 (0 off their index), digest 4fb8bc22952b1859
+  coded 10000+4 gf8: "rs/K=4/N=8": 8 messages, need 4 (completes at 4), total 70022, max 10155, known 8 (0 off their index), digest 21a2296c44353417
+  coded 10000+4 leo8: "rs-leo8/K=4/N=8": 8 messages, need 4 (completes at 4), total 70026, max 10157, known 8 (0 off their index), digest 568fc198b979bb41
+  coded 10000+4 leo16: "rs-leo16/K=4/N=8": 8 messages, need 4 (completes at 4), total 70218, max 10209, known 8 (0 off their index), digest 3344946b4c882f16
+  shaped 5+0: "segmented/K=5": 5 messages, need 0 (completes at 5), total 29522, max 6127, known 5 (0 off their index), digest e405461c487cdd49
+  shaped 5+2: "rs/K=5/N=7": 7 messages, need 5 (completes at 5), total 45878, max 8142, known 7 (0 off their index), digest 2d9200fcaa194508
+  shaped 1+0: "segmented/K=1": 1 messages, need 0 (completes at 1), total 28687, max 28687, known 1 (0 off their index), digest 937640fe6749b1f8
+prefix true
+  segmented 10000: "segmented/K=4": 4 messages, need 0 (completes at 4), total 29583, max 7557, known 4 (0 off their index), digest e470cb35464c4247
+  coded 10000+4 gf8: "rs/K=4/N=8": 8 messages, need 4 (completes at 4), total 70609, max 10233, known 8 (0 off their index), digest aba01c2ffbbf9025
+  coded 10000+4 leo8: "rs-leo8/K=4/N=8": 8 messages, need 4 (completes at 4), total 70613, max 10235, known 8 (0 off their index), digest 8754817418d9e321
+  coded 10000+4 leo16: "rs-leo16/K=4/N=8": 8 messages, need 4 (completes at 4), total 70820, max 10287, known 8 (0 off their index), digest c682c2bd7ac3ecc1
+  shaped 5+0: "segmented/K=5": 5 messages, need 0 (completes at 5), total 29978, max 6206, known 5 (0 off their index), digest 42c4067fe3741ab9
+  shaped 5+2: "rs/K=5/N=7": 7 messages, need 5 (completes at 5), total 46434, max 8220, known 7 (0 off their index), digest 121edef291326dff
+  shaped 1+0: "segmented/K=1": 1 messages, need 0 (completes at 1), total 28727, max 28727, known 1 (0 off their index), digest 795018c35fcfe1cb
+# q6CellFromEnv
+## defaults
+arms ["whole"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 0, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 2: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 455, max 455, known 1 (0 off their index), digest b8c0041bfa104e1b
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_ARMS=phase
+arms ["phase"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 32768, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756280, max 24406, known 32 (0 off their index), digest 10b995ed61dcb037
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756280, max 24406, known 32 (0 off their index), digest 10b995ed61dcb037
+message 2: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 757697, max 24613, known 32 (0 off their index), digest 07089f0fe61c07b0
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 455, max 455, known 1 (0 off their index), digest b8c0041bfa104e1b
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_ARMS=whole, phase
+arms ["whole" "phase"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 32768, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756280, max 24406, known 32 (0 off their index), digest 10b995ed61dcb037
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756280, max 24406, known 32 (0 off their index), digest 10b995ed61dcb037
+message 2: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 757697, max 24613, known 32 (0 off their index), digest 07089f0fe61c07b0
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 455, max 455, known 1 (0 off their index), digest b8c0041bfa104e1b
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_A_PHASE_R=0
+arms ["whole"], phase r 0, fast r 0 at 0 Mbps, payload 1048576 B, unit 0, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 2: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 455, max 455, known 1 (0 off their index), digest b8c0041bfa104e1b
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_STOP_PULL=1 SEGMENT_STRUCTURED_IDS=1
+arms ["whole"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 0, stop-pull true, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 2: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 533, max 533, known 1 (0 off their index), digest 8d681a5dbc05e0de
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_A_PHASE_R_FAST=4
+arms ["whole"], phase r 2, fast r 4 at 500 Mbps, payload 1048576 B, unit 0, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 2: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 455, max 455, known 1 (0 off their index), digest b8c0041bfa104e1b
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_A_PHASE_R_FAST=4 SEGMENT_A_PHASE_R_FAST_MBPS=100
+arms ["whole"], phase r 2, fast r 4 at 100 Mbps, payload 1048576 B, unit 0, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 2: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 455, max 455, known 1 (0 off their index), digest b8c0041bfa104e1b
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_PAYLOAD_BYTES=200000
+arms ["whole"], phase r 2, fast r 0 at 0 Mbps, payload 200000 B, unit 0, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 143076, max 143076, known 1 (0 off their index), digest c70bfcab86ec2f4a
+segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 143076, max 143076, known 1 (0 off their index), digest c70bfcab86ec2f4a
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 2: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 143814, max 143814, known 1 (0 off their index), digest c9b2035c487f3952
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 455, max 455, known 1 (0 off their index), digest b8c0041bfa104e1b
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_ARMS=phase SEGMENT_COMPRESS_FIRST=1
+arms ["phase"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 32768, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "segmented/K=23": 23 messages, need 0 (completes at 23), total 751471, max 32997, known 23 (0 off their index), digest ad20817982d4feb0
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "segmented/K=23": 23 messages, need 0 (completes at 23), total 751471, max 32997, known 23 (0 off their index), digest ad20817982d4feb0
+message 2: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "segmented/K=23": 23 messages, need 0 (completes at 23), total 752770, max 32999, known 23 (0 off their index), digest 96c11b85dbc9755a
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 455, max 455, known 1 (0 off their index), digest b8c0041bfa104e1b
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_WARMUP=1
+arms ["whole"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 32768, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756280, max 24406, known 32 (0 off their index), digest 10b995ed61dcb037
+warm whole: "whole": 1 messages, need 0 (completes at 1), total 743871, max 743871, known 1 (0 off their index), digest 64e5fa637121973f
+warm segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 753866, max 24666, known 32 (0 off their index), digest d175972611f7f25a
+message 1: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756280, max 24406, known 32 (0 off their index), digest 10b995ed61dcb037
+message 2: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 757697, max 24613, known 32 (0 off their index), digest 07089f0fe61c07b0
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 455, max 455, known 1 (0 off their index), digest b8c0041bfa104e1b
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_ARMS=phase SEGMENT_FIXED_COUNT=8
+arms ["phase"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 131072, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "segmented/K=8": 8 messages, need 0 (completes at 8), total 747506, max 94449, known 8 (0 off their index), digest 0cba0cb8bd89aa14
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 131072
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "segmented/K=8": 8 messages, need 0 (completes at 8), total 747506, max 94449, known 8 (0 off their index), digest 0cba0cb8bd89aa14
+message 2: unit 131072
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "segmented/K=8": 8 messages, need 0 (completes at 8), total 748552, max 95034, known 8 (0 off their index), digest bf2fceee1c106731
+segment 3001 B: unit 376, "segmented/K=8": 8 messages, need 0 (completes at 8), total 3670, max 469, known 8 (0 off their index), digest 58cc997e634e9eb5
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_FIXED_COUNT=8
+arms ["whole"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 0, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 2: unit 0
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 455, max 455, known 1 (0 off their index), digest b8c0041bfa104e1b
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_ARMS=phase SEGMENT_PARITY=4
+arms ["phase"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 32768, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "rs/K=32/N=36": 36 messages, need 32 (completes at 32), total 888869, max 33027, known 36 (0 off their index), digest 8bdc9c3325e29de4
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "rs/K=32/N=36": 36 messages, need 32 (completes at 32), total 888869, max 33027, known 36 (0 off their index), digest 8bdc9c3325e29de4
+message 2: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "rs/K=32/N=36": 36 messages, need 32 (completes at 32), total 890340, max 33027, known 36 (0 off their index), digest 967dabb8be9a9341
+segment 3001 B: unit 32768, "rs/K=1/N=5": 5 messages, need 1 (completes at 1), total 8367, max 1955, known 5 (0 off their index), digest 9e33f9ee7a04863a
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_ARMS=phase SEGMENT_FIXED_COUNT=8 SEGMENT_PARITY=16 SEGMENT_RS_CODE=leo8
+arms ["phase"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 131072, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "rs-leo8/K=8/N=24": 24 messages, need 8 (completes at 8), total 2849278, max 131304, known 24 (0 off their index), digest e64062e45b8e02cd
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 131072
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "rs-leo8/K=8/N=24": 24 messages, need 8 (completes at 8), total 2849278, max 131304, known 24 (0 off their index), digest e64062e45b8e02cd
+message 2: unit 131072
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "rs-leo8/K=8/N=24": 24 messages, need 8 (completes at 8), total 2850083, max 131304, known 24 (0 off their index), digest 7d6a9ec011822145
+joint 1: ka 8, "rs-leo8/K=16/N=48": 48 messages, need 16 (completes at 16), total 5700383, max 131336, known 48 (0 off their index), digest 2bea24a8dc5e5aa4
+joint 2: ka 8, "rs-leo8/K=16/N=48": 48 messages, need 16 (completes at 16), total 5696925, max 131336, known 48 (0 off their index), digest 40cda1b47215c845
+segment 3001 B: unit 376, "rs-leo8/K=8/N=24": 24 messages, need 8 (completes at 8), total 14158, max 602, known 24 (0 off their index), digest e0d97b709672c807
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs-leo8/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest b0afa021cc9a0a42
+## SEGMENT_ARMS=phase SEGMENT_SIZE_BYTES=100000
+arms ["phase"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 100000, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "segmented/K=11": 11 messages, need 0 (completes at 11), total 749274, max 72463, known 11 (0 off their index), digest afe33c8bbfd44459
+warm whole: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+warm segs: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+message 1: unit 100000
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "segmented/K=11": 11 messages, need 0 (completes at 11), total 749274, max 72463, known 11 (0 off their index), digest afe33c8bbfd44459
+message 2: unit 100000
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "segmented/K=11": 11 messages, need 0 (completes at 11), total 750041, max 72792, known 11 (0 off their index), digest 752715912c559c0f
+segment 3001 B: unit 100000, "segmented/K=1": 1 messages, need 0 (completes at 1), total 453, max 453, known 1 (0 off their index), digest e02cd71453c8e16f
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+## SEGMENT_WARMUP=1 SEGMENT_STRUCTURED_IDS=1
+arms ["whole"], phase r 2, fast r 0 at 0 Mbps, payload 1048576 B, unit 32768, stop-pull false, pair nil, das nil true
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 758813, max 24456, known 32 (0 off their index), digest 17728093cf6ff942
+warm whole: "whole": 1 messages, need 0 (completes at 1), total 743871, max 743871, known 1 (0 off their index), digest 64e5fa637121973f
+warm segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756270, max 24765, known 32 (0 off their index), digest ea550749f0aa95ee
+message 1: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+  segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 758813, max 24456, known 32 (0 off their index), digest 17728093cf6ff942
+message 2: unit 32768
+  whole: "whole": 1 messages, need 0 (completes at 1), total 747370, max 747370, known 1 (0 off their index), digest 9e7c960168daacf3
+  segs: "segmented/K=32": 32 messages, need 0 (completes at 32), total 760083, max 24690, known 32 (0 off their index), digest 9264178dcbbbc676
+segment 3001 B: unit 32768, "segmented/K=1": 1 messages, need 0 (completes at 1), total 533, max 533, known 1 (0 off their index), digest 8d681a5dbc05e0de
+segment one: "segmented/K=1": 1 messages, need 0 (completes at 1), total 531, max 531, known 1 (0 off their index), digest 0a5564b324f352a1
+segment shaped 3+3: "rs/K=3/N=6": 6 messages, need 3 (completes at 3), total 2913, max 500, known 6 (0 off their index), digest 62ab92c49940cb15
+# the variant
+## defaults, arm whole, fast node 0 false
+name whole, unit 0, wire form wire: msgs=1 need=1 unit=0 total=745886 id=20 (wire: msgs=1 need=1 unit=0 total=745886 id=20)
+arm: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 2, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+group need 1, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: nil
+gate 1: k 1
+## SEGMENT_ARMS=phase, arm phase, fast node 0 false
+name phase, unit 32768, wire form wire: msgs=32 need=32 unit=32768 total=756280 id=20 (wire: msgs=32 need=32 unit=32768 total=756280 id=20)
+arm: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756280, max 24406, known 32 (0 off their index), digest 10b995ed61dcb037
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 2, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2]
+group need 32, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: nil
+gate 1: k 32
+## SEGMENT_ARMS=phase SEGMENT_A_PHASE_R=3 SEGMENT_A_PHASE_R_FAST=5 SEGMENT_DATACENTER_PCT=25 SEGMENT_BUILDER_UP_MBPS=1000, arm phase, fast node 0 false
+name phase, unit 32768, wire form wire: msgs=32 need=32 unit=32768 total=756280 id=20 (wire: msgs=32 need=32 unit=32768 total=756280 id=20)
+arm: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756280, max 24406, known 32 (0 off their index), digest 10b995ed61dcb037
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 3, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [1000000000 1000000000 1000000000 1000000000 1000000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast 11111000000000000000 at r 5
+push degrees [3 5 5 5 5 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3]
+group need 32, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: nil
+gate 1: k 32
+## SEGMENT_ARMS=phase SEGMENT_A_PHASE_R=3 SEGMENT_A_PHASE_R_FAST=5 SEGMENT_DATACENTER_PCT=25 SEGMENT_BUILDER_UP_MBPS=1000, arm phase, fast node 0 true
+name phase, unit 32768, wire form wire: msgs=32 need=32 unit=32768 total=756280 id=20 (wire: msgs=32 need=32 unit=32768 total=756280 id=20)
+arm: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756280, max 24406, known 32 (0 off their index), digest 10b995ed61dcb037
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 3, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [1000000000 1000000000 1000000000 1000000000 1000000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast 11111000000000000000 at r 5
+push degrees [5 5 5 5 5 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3]
+group need 32, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: nil
+gate 1: k 32
+## SEGMENT_ARMS=phase SEGMENT_A_REGIME_RULE=1 SEGMENT_PAYLOAD_BYTES=200000 SEGMENT_DATACENTER_PCT=20 SEGMENT_SLOW_PCT=30, arm phase, fast node 0 false
+name phase, unit 32768, wire form wire: msgs=7 need=7 unit=32768 total=145076 id=20 (wire: msgs=7 need=7 unit=32768 total=145076 id=20)
+arm: "segmented/K=7": 7 messages, need 0 (completes at 7), total 145076, max 24144, known 7 (0 off their index), digest 18b18ef71361c01e
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 143076, max 143076, known 1 (0 off their index), digest c70bfcab86ec2f4a
+phase r 2, whole phase r -1, regime active true rtt 50ms bytes 200000, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 1000000000 1000000000 1000000000 10000000 10000000 10000000 10000000 10000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [4 4 4 4 2 2 2 2 2 4 4 4 4 4 4 4 4 4 4 4]
+group need 7, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: nil
+gate 1: k 7
+## SEGMENT_ARMS=phase SEGMENT_FIXED_COUNT=8 SEGMENT_PARITY=2, arm phase, fast node 0 false
+name phase, unit 131072, wire form wire: msgs=10 need=8 unit=131072 total=1010511 id=20 (wire: msgs=10 need=8 unit=131072 total=1010511 id=20)
+arm: "rs/K=8/N=10": 10 messages, need 8 (completes at 8), total 1010511, max 131272, known 10 (0 off their index), digest b9b39f8fdda98132
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 2, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2]
+group need 8, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: nil
+gate 1: k 8
+## SEGMENT_WARMUP=1, arm whole, fast node 0 false
+name whole, unit 0, wire form wire: msgs=1 need=1 unit=0 total=745886 id=20 (wire: msgs=1 need=1 unit=0 total=745886 id=20)
+arm: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+warm: "whole": 1 messages, need 0 (completes at 1), total 743871, max 743871, known 1 (0 off their index), digest 64e5fa637121973f
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 2, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+group need 1, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: nil
+gate 1: k 1
+## SEGMENT_ARMS=phase SEGMENT_WARMUP=1, arm phase, fast node 0 false
+name phase, unit 32768, wire form wire: msgs=32 need=32 unit=32768 total=756280 id=20 (wire: msgs=32 need=32 unit=32768 total=756280 id=20)
+arm: "segmented/K=32": 32 messages, need 0 (completes at 32), total 756280, max 24406, known 32 (0 off their index), digest 10b995ed61dcb037
+warm: "segmented/K=32": 32 messages, need 0 (completes at 32), total 753866, max 24666, known 32 (0 off their index), digest d175972611f7f25a
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 2, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2]
+group need 32, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: nil
+gate 1: k 32
+## SEGMENT_PAIR=one, arm whole, fast node 0 false
+name whole, unit 0, wire form wire: msgs=2 need=1 unit=0 total=1493021 id=20 (wire: msgs=2 need=1 unit=0 total=1493021 id=20)
+arm: "whole+pair": 2 messages, need 2 (completes at 2), total 1493021, max 747135, known 2 (0 off their index), digest 64830a45a64d37bc
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 2, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+group need 1, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: mode one, prio false, grants false, pull only false, source only false, window first false, release 0, uep 0, ka 0, k 0, split 1, need 1, root b nil, at 0/0, at sys nil true
+gate 1: k 1
+## SEGMENT_ARMS=phase SEGMENT_PAIR=one SEGMENT_FIXED_COUNT=4 SEGMENT_PARITY=2, arm phase, fast node 0 false
+name phase, unit 262144, wire form wire: msgs=12 need=4 unit=262144 total=2541099 id=20 (wire: msgs=12 need=4 unit=262144 total=2541099 id=20)
+arm: "rs/K=4/N=6+pair": 12 messages, need 8 (completes at 8), total 2541099, max 261656, known 12 (0 off their index), digest 470a9df36ac1ed9f
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 2, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2]
+group need 4, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: mode one, prio false, grants false, pull only false, source only false, window first false, release 0, uep 0, ka 0, k 0, split 6, need 4, root b nil, at 0/0, at sys nil true
+gate 1: k 4
+## SEGMENT_ARMS=phase SEGMENT_STRUCTURED_IDS=1 SEGMENT_PAIR=topics SEGMENT_FIXED_COUNT=4, arm phase, fast node 0 false
+name phase, unit 262144, wire form wire: msgs=8 need=4 unit=262144 total=1495735 id=101 (wire: msgs=8 need=4 unit=262144 total=1495735 id=101)
+arm: "segmented/K=4+pair": 8 messages, need 8 (completes at 8), total 1495735, max 188519, known 8 (0 off their index), digest 9de96a542d76d8d8
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 2, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2]
+group need 4, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: mode topics, prio false, grants false, pull only false, source only false, window first false, release 0, uep 0, ka 0, k 0, split 4, need 4, root b ccb13ea13847f9f337b465135c0ff15e1aa4d6aa354355953eb268cd3a16ee9e, at 0/0, at sys nil true
+gate 1: k 4
+## SEGMENT_ARMS=phase SEGMENT_PAIR=joint SEGMENT_FIXED_COUNT=4 SEGMENT_PARITY=2 SEGMENT_PAIR_UEP=2 SEGMENT_PAIR_ORDER=window, arm phase, fast node 0 false
+name phase, unit 262144, wire form wire: msgs=12 need=8 unit=262144 total=2544528 id=20 (wire: msgs=12 need=8 unit=262144 total=2544528 id=20)
+arm: "rs/K=8/N=12": 12 messages, need 8 (completes at 8), total 2544528, max 262348, known 12 (0 off their index), digest 87038ef4126c58d1
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 2, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2]
+group need 8, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: mode joint, prio false, grants false, pull only false, source only false, window first true, release 0, uep 2, ka 4, k 8, split 4, need 8, root b nil, at 0/0, at sys nil false
+gate 1: k 8
+## SEGMENT_ARMS=phase SEGMENT_PAIR=joint SEGMENT_FIXED_COUNT=4 SEGMENT_PARITY=2 SEGMENT_COMPRESS_FIRST=1, arm phase, fast node 0 false
+name phase, unit 186566, wire form wire: msgs=12 need=8 unit=186566 total=2243800 id=20 (wire: msgs=12 need=8 unit=186566 total=2243800 id=20)
+arm: "rs/K=8/N=12": 12 messages, need 8 (completes at 8), total 2243800, max 186988, known 12 (0 off their index), digest c28ac1d2ce4a9b1e
+warm: "": 0 messages, need 0 (completes at 0), total 0, max 0, known 0 (0 off their index), digest e3b0c44298fc1c14
+whole: "whole": 1 messages, need 0 (completes at 1), total 745886, max 745886, known 1 (0 off their index), digest f1cc3f1af2ce24ca
+phase r 2, whole phase r -1, regime active false rtt 0s bytes 0, rate 50000000, one-way 25ms, stop-pull false
+uplinks [50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000 50000000]
+fast  at r 0
+push degrees [2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2]
+group need 8, horizonless false, completion faulty map[], incomplete node 3 "no class", horizon lines [], written repair map[], xc das nil true, xc mesh [], shaped edges 2
+pair: mode joint, prio false, grants false, pull only false, source only false, window first false, release 0, uep 0, ka 4, k 8, split 4, need 8, root b nil, at 0/0, at sys nil false
+gate 1: k 8
+# the stop-pull gate
+new: k 8 h 0, held 0, done false, in flight 0, past [], declined 0, capped 0
+h 0, m1 delivered: its ask stays: k 8 h 0, held 1, done false, in flight 2, past [], declined 0, capped 0
+h 2, m2 delivered: its ask goes: k 8 h 2, held 2, done false, in flight 1, past [], declined 0, capped 0
+done, next message after group-a: k 8 h 2, held 0, done false, in flight 0, past ["group-a"], declined 0, capped 0
+not done, next message after group-b: k 8 h 2, held 0, done false, in flight 0, past ["group-a"], declined 0, capped 0
+done, next message with no group: k 8 h 2, held 0, done false, in flight 0, past ["group-a"], declined 0, capped 0
+group-c complete: k 8 h 2, held 0, done false, in flight 0, past ["group-a" "group-c"], declined 0, capped 0
+gate 3 again is the same true, gate 4 another true
+# perSegmentSpread and firstHopLine
+arm "segmented/K=4": 4 messages, need 0 (completes at 4), total 1692, max 426, known 4 (0 off their index), digest 2d307f1450095f94
+last [15 25 30 70] ms, received by [2 2 1 2]
+first-hop: 2 nodes received 6 frames from the publisher; per node min 2 med 4 max 4
+first-hop: 2 nodes received 2 frames from the relay; per node min 1 med 1 max 1
+first-hop: 0 nodes received frames from the source
+# pairFromEnv
+defaults: nil
+SEGMENT_PAIR=one: mode one, prio false, grants false, pull only false, source only false, window first false, release 0, uep 0, ka 0, k 0, split 0, need 0, root b nil, at 0/0, at sys nil true
+SEGMENT_PAIR=topics: mode topics, prio false, grants false, pull only false, source only false, window first false, release 0, uep 0, ka 0, k 0, split 0, need 0, root b nil, at 0/0, at sys nil true
+SEGMENT_PAIR=joint: mode joint, prio false, grants false, pull only false, source only false, window first false, release 0, uep 0, ka 0, k 0, split 0, need 0, root b nil, at 0/0, at sys nil true
+SEGMENT_PAIR=joint SEGMENT_PAIR_UEP=3: mode joint, prio false, grants false, pull only false, source only false, window first false, release 0, uep 3, ka 0, k 0, split 0, need 0, root b nil, at 0/0, at sys nil true
+SEGMENT_PAIR=joint SEGMENT_PAIR_ORDER=window: mode joint, prio false, grants false, pull only false, source only false, window first true, release 0, uep 0, ka 0, k 0, split 0, need 0, root b nil, at 0/0, at sys nil true
+topic b /eth2/cc2c5cdb/execution_payload_segment/ssz_snappy/b
+# pairArm
+segmented: "segmented/K=3+pair": 6 messages, need 6 (completes at 6), total 3441, max 869, known 6 (0 off their index), digest 582932be4f4fcac7
+coded: "rs/K=3/N=4+pair": 10 messages, need 7 (completes at 7), total 6061, max 862, known 10 (0 off their index), digest 6b373a59a088f428
+whole: "whole+pair": 2 messages, need 2 (completes at 2), total 2241, max 1867, known 2 (0 off their index), digest 335ae712f82fa59c
+# inWindowA and jointDone (each digit is sys*4 + a*2 + whole, over pa then pj)
+ka 4 k 8 uep 2: window 111100001100
+  sa 0 sb 0: 000000003 000000033 000000333
+  sa 0 sb 1: 000000033 000000333 000003333
+  sa 0 sb 2: 000000333 000003333 000033333
+  sa 0 sb 3: 000003333 000033333 000333333
+  sa 0 sb 4: 000033333 000333333 003333333
+  sa 1 sb 0: 000000033 000000333 000003333
+  sa 1 sb 1: 000000333 000003333 000033333
+  sa 1 sb 2: 000003333 000033333 000333333
+  sa 1 sb 3: 000033333 000333333 003333333
+  sa 1 sb 4: 000333333 003333333 033333333
+  sa 2 sb 0: 000000333 000003333 222233333
+  sa 2 sb 1: 000003333 000033333 222333333
+  sa 2 sb 2: 000033333 000333333 223333333
+  sa 2 sb 3: 000333333 003333333 233333333
+  sa 2 sb 4: 003333333 033333333 333333333
+  sa 3 sb 0: 000003333 222233333 222233333
+  sa 3 sb 1: 000033333 222333333 222333333
+  sa 3 sb 2: 000333333 223333333 223333333
+  sa 3 sb 3: 003333333 233333333 233333333
+  sa 3 sb 4: 033333333 333333333 333333333
+  sa 4 sb 0: 666677777 666677777 666677777
+  sa 4 sb 1: 666777777 666777777 666777777
+  sa 4 sb 2: 667777777 667777777 667777777
+  sa 4 sb 3: 677777777 677777777 677777777
+  sa 4 sb 4: 777777777 777777777 777777777
+ka 3 k 6 uep 1: window 111000100
+  sa 0 sb 0: 0000003 0000033
+  sa 0 sb 1: 0000033 0000333
+  sa 0 sb 2: 0000333 0003333
+  sa 0 sb 3: 0003333 0033333
+  sa 1 sb 0: 0000033 0000333
+  sa 1 sb 1: 0000333 0003333
+  sa 1 sb 2: 0003333 0033333
+  sa 1 sb 3: 0033333 0333333
+  sa 2 sb 0: 0000333 2223333
+  sa 2 sb 1: 0003333 2233333
+  sa 2 sb 2: 0033333 2333333
+  sa 2 sb 3: 0333333 3333333
+  sa 3 sb 0: 6667777 6667777
+  sa 3 sb 1: 6677777 6677777
+  sa 3 sb 2: 6777777 6777777
+  sa 3 sb 3: 7777777 7777777
+# the pair's line
+pair one: a p50 30 p90 40 p99 40 ms; b p50 45 p90 cens p99 cens ms
+pair one prio: a p50 30 p90 40 p99 40 ms; b p50 45 p90 cens p99 cens ms
+pair one prio+grants-pull-source window-first+release3: a p50 40 p90 50 p99 50 ms; b p50 45 p90 cens p99 cens ms
+pair joint: a p50 22 p90 22 p99 22 ms; b p50 24 p90 24 p99 24 ms; a by its systematic frames p50 9 p90 9 p99 9 ms (uep 2)
+# the warm-up
+warmupBytes "": 0
+warmupBytes "0": 0
+warmupBytes "327680": 327680
+{links:0 bytes:0 elapsed:0 firstHalf:0 secondHalf:0}: first half 0 b/s, second half 0 b/s
+{links:4 bytes:327680 elapsed:3000000000 firstHalf:2000000000 secondHalf:1000000000}: first half 2.62144e+06 b/s, second half 5.24288e+06 b/s
+{links:3 bytes:100001 elapsed:0 firstHalf:700000000 secondHalf:0}: first half 1.7142857142857143e+06 b/s, second half 0 b/s
+# meshSpread
+[]: 0 0 0, input kept true
+[5]: 5 5 5, input kept true
+[3 1 2 8 5]: 1 3 8, input kept true
+[4 4 9 1]: 1 4 9, input kept true
+[6 2 7 1]: 1 6 7, input kept true
+# failPublishOmit and srcPerPeerOmit
+defaults: fail-publish [] (""); per-peer 10 keep 4 [2 4 5 6 7 9], keep 10 []
+SEGMENT_FAIL_PUBLISH_WITHHOLD=3: fail-publish [3 7 9] ("failure exposure: publisher omitted 3 of 10 shards"); per-peer 10 keep 4 [2 4 5 6 7 9], keep 10 []
+SEGMENT_FAIL_PUBLISH_WITHHOLD=3 SEGMENT_SEED=9: fail-publish [4 5 6] ("failure exposure: publisher omitted 3 of 10 shards"); per-peer 10 keep 4 [0 1 4 5 6 7], keep 10 []
+# oldForkKnobs
+58 knobs, SEGMENT_WHOLE_PHASE_R to SEGMENT_OVERLAP, digest cf9e84d4b421f9ac
+# the refusals and log lines (a child test binary)
+cell, defaults: accepted
+cell, SEGMENT_ARMS=segmented: refused
+  SEGMENT_ARMS=segmented is not in Wavetank: the segment arms stay in the simulator's Prysm checkout
+cell, SEGMENT_ARMS=whole,bogus: refused
+  bad SEGMENT_ARMS entry "bogus"
+refuse, SEGMENT_WHOLE_PHASE_R=2: refused
+  SEGMENT_WHOLE_PHASE_R is not in Wavetank: it sets a mechanism of the old pubsub fork, which stays in the simulator's Prysm checkout
+refuse, SEGMENT_OVERLAP=1: refused
+  SEGMENT_OVERLAP is not in Wavetank: it sets a mechanism of the old pubsub fork, which stays in the simulator's Prysm checkout
+cell, SEGMENT_HOSE=1: refused
+  SEGMENT_HOSE is not in Wavetank: it sets a mechanism of the old pubsub fork, which stays in the simulator's Prysm checkout
+cell, SEGMENT_ARMS=phase SEGMENT_HOSE=1: accepted
+cell, SEGMENT_A_PHASE_R=-1: refused
+  bad SEGMENT_A_PHASE_R "-1"
+cell, SEGMENT_STOP_PULL=1: refused
+  SEGMENT_STOP_PULL requires SEGMENT_STRUCTURED_IDS
+cell, SEGMENT_A_PHASE_R_FAST=0: refused
+  bad SEGMENT_A_PHASE_R_FAST "0" (want r >= 1)
+cell, SEGMENT_A_PHASE_R_FAST=3 SEGMENT_A_PHASE_R_FAST_MBPS=fast: refused
+  bad SEGMENT_A_PHASE_R_FAST_MBPS "fast"
+cell, SEGMENT_PAYLOAD_BYTES=0: refused
+  bad SEGMENT_PAYLOAD_BYTES "0": <nil>
+cell, SEGMENT_ARMS=phase SEGMENT_FIXED_COUNT=0: refused
+  bad SEGMENT_FIXED_COUNT "0"
+cell, SEGMENT_ARMS=phase SEGMENT_PARITY=0: refused
+  bad SEGMENT_PARITY "0"
+cell, SEGMENT_ARMS=phase SEGMENT_SIZE_BYTES=0: refused
+  bad SEGMENT_SIZE_BYTES "0"
+cell, SEGMENT_RS_CODE=leo16: refused
+  SEGMENT_RS_CODE=leo16 needs a coded group (a segmented arm and SEGMENT_PARITY)
+cell, SEGMENT_ARMS=phase SEGMENT_PARITY=2 SEGMENT_RS_CODE=leo8: refused
+  coded groups: Reed-Solomon code leo8 (descriptor version 4, at most 256 chunks a group)
+  unexpected error: invalid coded group shape: 32 data and 2 parity segments, the Leopard codes take 32 to 96 parity (at most 128 over GF(2^8))
+cell, SEGMENT_ARMS=phase SEGMENT_PARITY=32 SEGMENT_RS_CODE=leo8: accepted
+  coded groups: Reed-Solomon code leo8 (descriptor version 4, at most 256 chunks a group)
+rscode, SEGMENT_RS_CODE=leo9: refused
+  bad SEGMENT_RS_CODE "leo9" (want gf8, leo8 or leo16)
+pair, SEGMENT_PAIR=two: refused
+  bad SEGMENT_PAIR "two" (want one, topics or joint)
+pair, SEGMENT_PAIR_PRIO=1: refused
+  SEGMENT_PAIR_PRIO is not in Wavetank: the old pubsub fork's frame classes aren't
+pair, SEGMENT_PAIR=one SEGMENT_WARMUP=1: refused
+  SEGMENT_PAIR does not run with SEGMENT_WARMUP
+pair, SEGMENT_PAIR=one SEGMENT_PAIR_UEP=1: refused
+  bad SEGMENT_PAIR_UEP "1" (want >= 1, with SEGMENT_PAIR=joint)
+pair, SEGMENT_PAIR=joint SEGMENT_PAIR_UEP=0: refused
+  bad SEGMENT_PAIR_UEP "0" (want >= 1, with SEGMENT_PAIR=joint)
+pair, SEGMENT_PAIR=one SEGMENT_PAIR_ORDER=window: refused
+  SEGMENT_PAIR_ORDER=window needs SEGMENT_PAIR=joint
+pair, SEGMENT_PAIR=joint SEGMENT_PAIR_ORDER=first: refused
+  bad SEGMENT_PAIR_ORDER "first" (want window)
+variant/phase, SEGMENT_ARMS=phase SEGMENT_PAIR=joint: refused
+  SEGMENT_PAIR=joint needs SEGMENT_FIXED_COUNT and SEGMENT_PARITY
+variant/phase, SEGMENT_ARMS=phase SEGMENT_PAIR=joint SEGMENT_FIXED_COUNT=4 SEGMENT_PARITY=1 SEGMENT_PAIR_UEP=3: refused
+  SEGMENT_PAIR_UEP 3 exceeds the group's 2 parity frames
+variant/phase, SEGMENT_ARMS=phase SEGMENT_PAIR=joint SEGMENT_FIXED_COUNT=4 SEGMENT_PARITY=1 SEGMENT_PAIR_UEP=2: accepted
+variant/phase, SEGMENT_ARMS=phase SEGMENT_A_PHASE_R_FAST=5 SEGMENT_DATACENTER_PCT=25: accepted
+  uplink-class push degree: 4 relays at >= 500 Mbps push at r = 5, the rest at r = 2
+variant/whole, SEGMENT_PAIR=one: accepted
+shaped, defaults: refused
+  a 10 B payload cut 16+0: 10 frames completing at 10
+warmup, SEGMENT_WARMUP_BYTES=-1: refused
+  bad SEGMENT_WARMUP_BYTES "-1"
+failpublish, SEGMENT_FAIL_PUBLISH_WITHHOLD=3: accepted
+  failure exposure: publisher omitted 3 of 10 shards
+failpublish, SEGMENT_FAIL_PUBLISH_WITHHOLD=10: refused
+  bad SEGMENT_FAIL_PUBLISH_WITHHOLD "10" (1..9)
+srcperpeer, defaults: accepted
+  source per-peer cap: 4 of 10 frames injected

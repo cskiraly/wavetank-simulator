@@ -1,6 +1,6 @@
-# m2gs at seed 1024: one slot of 16 small messages of 2548 bytes on 100 nodes in five uplink tiers, over the slot's
-# background (a block, a payload, 128 column topics, aggregates and PTC votes), every message whole on stock
-# gossipsub, with the memory savers on.
+# m2gs at seed 1024: one slot of 16 small messages of 2548 bytes in each of two vote subnets on 100 nodes in five
+# uplink tiers, over the slot's background (a block, a payload, 128 column topics, aggregates and PTC votes), every
+# message whole on stock gossipsub, with the memory savers on.
 #
 # One of the cells each structural change of the tree was checked with against v0.1.0 (README.md, "Status").
 # Made from the environment the check's runner hands the cell binary (wavetank convert). The runner also

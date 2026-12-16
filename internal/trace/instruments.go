@@ -29,7 +29,7 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// ObserveRequests turns the request ledger on (the harness's requestObservation).
+// ObserveRequests turns the request ledger on.
 func (in *Instruments) ObserveRequests() {
 	in.mu.Lock()
 	defer in.mu.Unlock()
@@ -585,8 +585,8 @@ type uploadCounter struct {
 	s UploadStat
 	// pushTo is the pushed frames written to each peer, so the harness can tell who drew the pushes.
 	pushTo map[peer.ID]int64
-	// pushPerFrame is how many writes pushed each frame (by message id), unasked: the push budget the harness checks
-	// against the spec's (xcheck_test.go).
+	// pushPerFrame is how many writes pushed each frame (by message id), unasked: the push budget the cross-check
+	// holds against the spec's (internal/cell's xcheck.go).
 	pushPerFrame map[string]int32
 	// When the writes left, for a node's timeline of its sends: the writes that carried IHAVE ids, pushed frames and
 	// answers, each list capped at uploadTimesCap.

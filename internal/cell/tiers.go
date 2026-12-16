@@ -103,7 +103,7 @@ func ParseTiers(spec string, n int) ([]LinkTier, error) {
 	return out, nil
 }
 
-// TierLinks is the tiers as the blocks of the harness's meshLinks, in order.
+// TierLinks is the tiers as the blocks of MeshLinks, in order.
 func TierLinks(tiers []LinkTier) []simlibp2p.NodeLinkSettingsAndCount {
 	out := make([]simlibp2p.NodeLinkSettingsAndCount, 0, len(tiers))
 	for _, tr := range tiers {

@@ -40,7 +40,8 @@ func NetworkConfig(t TB, nc network.NetworkConfig) network.NetworkConfig {
 // SubstrateOpts translates the environment (SEGMENT_NO_SIGN, SEGMENT_DET_RAND) into the network-wide pubsub
 // options and the per-node ones. Each list puts the environment's options after the caller's, so that an environment
 // setting wins a conflict with a caller's: the network-wide list is base, then SEGMENT_NO_SIGN's; node i's is
-// nodeOpts(i) (the harness gives the instruments there), then perNodeBase(i), then SEGMENT_DET_RAND's seeded shuffle.
+// nodeOpts(i) (InstrumentedSubstrateOpts gives the instruments there), then perNodeBase(i), then SEGMENT_DET_RAND's
+// seeded shuffle.
 func SubstrateOpts(t TB, base []pubsub.Option, nodeOpts, perNodeBase func(int) []pubsub.Option) ([]pubsub.Option, func(int) []pubsub.Option) {
 	t.Helper()
 	opts := append([]pubsub.Option{}, base...)

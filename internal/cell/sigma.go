@@ -23,7 +23,7 @@ import (
 // distribution, so the spread is two or three point masses placed by index.
 //
 // SEGMENT_UPLINK_SIGMA is the spread of a log-normal uplink about the validator rate, in
-// natural-log units. Unset or zero it returns nil and the harness's meshLinks behaves exactly as before, so
+// natural-log units. Unset or zero it returns nil and MeshLinks behaves exactly as before, so
 // the sigma=0 control is the existing home scenario and not a re-implementation of it. The
 // downlink scales with the uplink, so a node's asymmetry ratio is what the class knobs gave it
 // and the sweep stays one-dimensional.
@@ -121,7 +121,7 @@ func SigmaUplinks(t TB, n, base int) []int {
 	}
 
 	out := make([]int, n)
-	out[0] = base // the harness's meshLinks gives node 0 its own class; it is not drawn with the population.
+	out[0] = base // MeshLinks gives node 0 its own class; it is not drawn with the population.
 	for i, x := range up {
 		out[i+1] = int(x)
 	}
@@ -134,7 +134,7 @@ const sigmaUplinkStream = 0x5347_4d41
 
 // SigmaClasses splits a drawn population into the classes the horizon's report gives: slow
 // below half the mean, dc above twice it, other between. Index blocks do not exist here -- every node
-// is its own class -- so Populations and the harness's meshLinks must both read the classes off the same draw,
+// is its own class -- so Populations and MeshLinks must both read the classes off the same draw,
 // which is why this takes the draw rather than re-deriving it.
 func SigmaClasses(up []int) (slow, dc []int) {
 	if len(up) < 2 {
@@ -161,7 +161,7 @@ func SigmaClasses(up []int) (slow, dc []int) {
 // The draw is scale-invariant: every uplink is the target mean times a factor of (z, sigma,
 // clamp) alone, and the classes are defined relative to the realised mean, so any positive base
 // gives the same answer. That is what lets the horizon's report (Populations) read the classes back without
-// being handed the link rate the driver passed to meshLinks -- the two would otherwise have to
+// being handed the link rate the driver passed to MeshLinks -- the two would otherwise have to
 // be kept in step by hand, and a per-class table that does not describe the cell looks exactly
 // like a result.
 func SigmaNodeClasses(t TB, n int) (slow, dc []int) {

@@ -1,0 +1,15 @@
+# m1 (scenarios/check/m1.toml): what its seed fixes, and its outcomes, one item a line
+# (docs/scenarios.md, "Known answers"). TestKnownAnswers compares a run's items with these;
+# -update-known writes them.
+latency model = geo: one-way mean 48ms, p10 8ms, p50 45ms, p90 96ms over 300 sampled pairs
+wire = msgs=1 need=1 unit=0 total=745886
+completion = n=100 whole 99/99
+lines: announce = 1
+lines: announce none = 0
+lines: publisher control = 1
+lines: upload publisher = 1
+lines: upload honest = 1
+lines: link rx = 1
+lines: horizon bytes = 1
+lines: horizon requests = 1
+status = PASS

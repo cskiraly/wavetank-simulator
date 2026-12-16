@@ -8,10 +8,12 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/cskiraly/wavetank-simulator/internal/golden"
 )
 
-// TestWireFormLine feeds WireFormLine the values of the harness's wire-form cases (internal/harness,
-// TestReportGoldenWireForm), so its golden is that test's, byte for byte.
+// TestWireFormLine feeds WireFormLine the values of TestReportGoldenWireForm's cases (report_golden_test.go), so
+// its golden is that test's, byte for byte.
 func TestWireFormLine(t *testing.T) {
 	cases := []struct {
 		name string
@@ -26,11 +28,11 @@ func TestWireFormLine(t *testing.T) {
 	for _, c := range cases {
 		fmt.Fprintf(&b, "%s: %s\n", c.name, WireFormLine(c.w))
 	}
-	checkGolden(t, "wireform", b.String())
+	golden.Check(t, "", "wireform", b.String())
 }
 
-// TestMessagesLine feeds MessagesLine the plans and summaries of the harness's multi-message cases
-// (internal/harness, TestReportGoldenMessages), so its golden is that test's, byte for byte.
+// TestMessagesLine feeds MessagesLine the plans and summaries of TestReportGoldenMessages's cases
+// (report_golden_test.go), so its golden is that test's, byte for byte.
 func TestMessagesLine(t *testing.T) {
 	sum := func(p50, p90, p99 int64, rx int) MessageSummary {
 		return MessageSummary{P50: time.Duration(p50), P90: time.Duration(p90), P99: time.Duration(p99), RxPerNode: rx}
@@ -51,5 +53,5 @@ func TestMessagesLine(t *testing.T) {
 	for _, c := range cases {
 		fmt.Fprintf(&b, "%s: %s\n", c.name, MessagesLine(c.p, c.sums))
 	}
-	checkGolden(t, "messages", b.String())
+	golden.Check(t, "", "messages", b.String())
 }

@@ -1,0 +1,19 @@
+# m4gsb (scenarios/check/m4gsb.toml): what its seed fixes, and its outcomes, one item a line
+# (docs/scenarios.md, "Known answers"). TestKnownAnswers compares a run's items with these;
+# -update-known writes them.
+latency model = geo: one-way mean 48ms, p10 8ms, p50 45ms, p90 96ms over 300 sampled pairs
+wire = msgs=128 need=64 unit=11661 total=1540045
+binding = gossipsub (the router's hooks)
+payload wire = chunks=128 need=64 data total=1538895 frames total=1540045
+completion = n=100 phase 99/99 by the deadline 99/99
+lines: announce = 1
+lines: announce none = 0
+lines: publisher control = 1
+lines: upload publisher = 1
+lines: upload honest = 1
+lines: link rx = 1
+lines: horizon bytes = 1
+lines: horizon requests = 1
+lines: horizon dups = 1
+lines: cancel = 1
+status = PASS

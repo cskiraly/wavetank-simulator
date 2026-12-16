@@ -85,7 +85,7 @@ func (rr RegimeRule) Degree(i int) int {
 	return 2
 }
 
-// MeshLinkCounts is the link-class arithmetic of the harness's meshLinks on its own: how many
+// MeshLinkCounts is the link-class arithmetic of MeshLinks on its own: how many
 // non-publisher nodes are datacenter-hosted and how many are on thin links. Placement is by index,
 // the datacenter block first from node 1, the slow block after it; the horizon's report
 // (Populations) reads the classes back through the same function.

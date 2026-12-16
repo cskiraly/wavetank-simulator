@@ -1,0 +1,34 @@
+# das1 at seed 1024: two 1 MiB blocks as 128 column sidecars on stock gossipsub (SEGMENT_DAS=columns) through 100
+# nodes, published by a 1 Gbps builder, with the first 10 % of the other nodes supernodes on datacenter links; half
+# the other nodes hold every blob and a tenth all but the block's last, verification is batched and adaptive, and
+# the cell writes its per-block DAS trace and its network for the specification's toy simulator (SEGMENT_XC_DUMP).
+#
+# One of the regression set's cells, each of which takes a path the check's cells never take (../README.md).
+# Made from the environment its check's runner handed the cell binary (wavetank convert). The runner also
+# set GOMAXPROCS=2 and passed -test.timeout=4m.
+# It writes its files under names relative to the directory the cell runs in: das-trace, xcdump.json.
+
+cell = "payload"
+segment_arms = "whole"
+segment_builder_up_mbps = 1000
+segment_das = "columns"
+segment_das_preseed = "50,10"
+segment_das_supernodes = 10
+segment_das_trace = "das-trace"
+segment_das_verify_adapt = 1
+segment_das_verify_batch = 64
+segment_das_verify_us = "2300,200"
+segment_das_verify_wait_us = 5000
+segment_datacenter_pct = 10
+segment_deadline_ms = 3000
+segment_degree = 70
+segment_det_rand = 1
+segment_down_mbps = 100
+segment_latency_model = "geo"
+segment_mesh_sizes = 100
+segment_messages = 2
+segment_payload_bytes = 1048576
+segment_seed = 1024
+segment_slow_tests = 1
+segment_up_mbps = 50
+segment_xc_dump = "xcdump.json"

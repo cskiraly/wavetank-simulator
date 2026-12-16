@@ -8,9 +8,11 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/cskiraly/wavetank-simulator/internal/golden"
 )
 
-// TestCompletionStats feeds CompletionStats the harness's cases (internal/harness, TestReportGoldenCompletion), so its
+// TestCompletionStats feeds CompletionStats the cases of TestReportGoldenCompletion (report_golden_test.go), so its
 // golden is that test's, byte for byte.
 func TestCompletionStats(t *testing.T) {
 	ms := time.Millisecond
@@ -51,5 +53,5 @@ func TestCompletionStats(t *testing.T) {
 			}
 		}
 	}
-	checkGolden(t, "completion", b.String())
+	golden.Check(t, "", "completion", b.String())
 }

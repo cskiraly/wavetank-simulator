@@ -1,0 +1,19 @@
+seacast-go's source stripes (the binding's Stripe, SEGMENT_A_PHASE_SRC_CONNS): true
+seacast-go's binding: gossipsub (the router's hooks)
+latency model geo: one-way mean 48ms, p10 8ms, p50 45ms, p90 96ms over 300 sampled pairs
+announce rate: 5586 (peer, heartbeat) pairs, 117310 control RPCs (0 carrying IHAVE); control RPCs per peer per heartbeat p50 1 p90 132 p99 156 max 254, over 10: 14.6%; IHAVE-bearing p50 0 p90 0 p99 0 max 0, over 10: 0.0%
+seacast-go pull rules: one ask per peer false, ask cap false (h 0), source offers at publish false, push rebuilt false, window reference "" Mbps, cancel claimed false, source r 0, ask window 200ms, promise 400ms, source pool links false; one-ask held 0, freed 0; ask cap held 0, refilled 0; retries 9912, promises broken 0, last resorts 0
+payload wire on seacast-go's path: chunks=128 need=64 data total=1538895 (12022.6 a chunk), the v2 path's frames total=1540045 (12031.6 a frame); written since the publish 12054 chunks, 144919683 data bytes (12022.5 a chunk), of them rebuilt 0 chunks, 0 bytes
+seacast-go copies since the publish: written 12054 chunks, of them to a node written that chunk before 2149 (25836328 data bytes)
+seacast-go source writes since the publish (node 0): pushes 256 (to a node written it before 3), answers 207 (6), repair 0 (0), other 0 (0); the last push 250ms, answer 498ms, repair - after the publish
+50Mbps L=25ms  n=100 phase       99/99  virtual     453ms (D-copy floor    955ms)  p50 294ms p90 383ms p99 453ms rate@8s 99/99  dups      0  IDONTWANT tx  57093  dup-per-idw  0.00  publisherTx  5542485B  rx/node  1252749B  ctrl rx/node  75699B  wall 53.919s  [degree 70, mesh min 6, median 8, max 12 over 100 nodes]
+publisher control: IHAVE sent 849, IWANT recv 327 carrying 327 ids, IDONTWANT recv 715
+upload [publisher 1] median KB: all 5744 = push 5594 + answers 0 + IHAVE 91.9 + IWANT 0.0 + IDONTWANT/HAVE 51.8 + GRAFT/PRUNE 0.0 + other 6.5; answer frames per write 0.0 (max 0), push max 1; push/answer split derived, bound B 0 frames, at most 0.0 KB at one node
+upload [honest 99] median KB: all 1624 = push 1522 + answers 0 + IHAVE 49.1 + IWANT 4.3 + IDONTWANT/HAVE 32.2 + GRAFT/PRUNE 0.0 + other 3.7; answer frames per write 0.0 (max 0), push max 1; push/answer split derived, bound B 0 frames, at most 0.0 KB at one node
+link rx/node 1452109B (each downlink's intake less its drops, publish to completion: UDP payloads, every protocol)
+wire: msgs=128 need=64 unit=11661 total=1540045 id=101
+bytes@8000ms [honest 99]: completed 99/99 rx/node 1463714B ctrl rx/node 89131B dups 0 post-completion rx/node 604896B
+dups@8000ms [honest 99]: events 0 (counter 0) copies/frame 1.00 over K=128; behind first <50ms - 50-100 - 100-200 - 200-500 - >=500 -, p50 0ms p90 0ms; want-set at arrival >3/4 - 1/2-3/4 - 1/4-1/2 - 1/8-1/4 - <=1/8 - complete -
+cancel@8000ms [honest 99]: dups 0 joined -: failed - blind - signal - pull -; have-signal delay p50 0ms p90 0ms; pop-to-arrival p50 0ms p90 0ms; signal-class pop behind first p50 0ms p90 0ms
+requests@8000ms [honest 99]: ids asked 0 answered 0 overtaken 0 open 0 (age p50 0ms) abandoned 0 dropped-asks 0 pushes 0; asks/id 0.00 answered-dups 0; service p50 0ms p90 0ms p99 0ms; top answerer p50 0.00 answerers p50 0
+PASS

@@ -1,0 +1,52 @@
+# woof at seed 1024: one slot's aggregates on seacast-go configured as WOOF (SMSG_SG_WOOF) on 24 nodes in three
+# tiers (down/up in Mbps: 17 at 1000/1000, 4 at 100/50, 3 at 50/15), with 8 small messages in each of 16 vote
+# subnets on stock gossipsub, and the aggregates' arrivals written one line an arrival.
+#
+# One of the regression set's cells, each of which takes a path the check's cells never take (../README.md).
+# Made from the environment its check's runner handed the cell binary (wavetank convert). The runner also
+# set GODEBUG=disablethp=1 GOMAXPROCS=4 GOMEMLIMIT=6144MiB and passed -test.timeout=8m.
+# It writes its files under names relative to the directory the cell runs in: order.tsv.
+
+cell = "small"
+segment_arms = "whole"
+segment_chunked_write = 1
+segment_compress_first = 1
+segment_deadline_ms = 3000
+segment_degree = 13
+segment_det_rand = 1
+segment_fail_queue_size = 1000
+segment_intern = 1
+segment_intern_early = 1
+segment_latency_model = "geo"
+segment_mesh_sizes = 24
+segment_no_sign = 1
+segment_payload_bytes = 2548
+segment_seed = 1024
+segment_slow_tests = 1
+segment_streamed_read = 1
+segment_tiers = "super:17:1000/1000,large:4:100/50,small:3:50/15"
+segment_tier_delay = "large:15:5,small:40:10"
+smsg_aggregators = "tier:super"
+smsg_bg = "aggregates topics=1 count=64 bytes=266240 at=7200 cutoff=12000 pubs=tier:super members=all stagger=4:4800:600 skip=covered ignore=subset"
+smsg_bytes = 2548
+smsg_count = 8
+smsg_deadline_ms = 5000
+smsg_members = "super:all,large:p125,small:p125"
+smsg_order = "aggregates"
+smsg_order_dump = "order.tsv"
+smsg_parts = 4
+smsg_publishers = "tier:super"
+smsg_release_ms = 3000
+smsg_seg_shapes = "aggregates:64+0"
+smsg_sg_gossip_pace = 16
+smsg_sg_kinds = "aggregates"
+smsg_sg_woof = 1
+smsg_sg_woof_push_phase_ms = 250
+smsg_sg_woof_request_delay_ms = 100
+smsg_slots = 1
+smsg_slot_ms = 12000
+smsg_spread_ms = 0
+smsg_subnets = 16
+smsg_validate_queue = 1000
+smsg_verify_us = 32
+smsg_verify_workers = 4

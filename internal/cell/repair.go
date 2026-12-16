@@ -5,6 +5,7 @@ package cell
 
 import (
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/cskiraly/wavetank-simulator/internal/report"
@@ -125,4 +126,58 @@ func RepairPopLine(pops []RepairPop) string {
 	}
 	return report.RepairPopLine(report.RepairPops{Total: total, Kept: fates[RepairPopKept],
 		Cancelled: fates[RepairPopCancelled], Projected: fates[RepairPopProjected], SentOnce: fates[RepairPopSentOnce]})
+}
+
+// With SEGMENT_REPAIR_LATE set, each rebuilt chunk a node writes (§4.6's push_rebuilt) is logged with
+// its receiver and the time of the write, through seacast-go's Written observer (MarkRepair). (In the
+// simulator's Prysm checkout the old pubsub fork's v2 path wrote to it too, through WithRepairWritten;
+// old SEACAST isn't in Wavetank.) At the horizon the block's log is taken, and RepairLate.Line
+// sets each write against its receiver's completion. Measurement only.
+
+var repairWrites struct {
+	mu sync.Mutex
+	w  []RepairWrite
+}
+
+// NoteRepairWrite logs n rebuilt chunks written to peer to at at. Any goroutine.
+func NoteRepairWrite(to peer.ID, n int, at time.Time) {
+	repairWrites.mu.Lock()
+	defer repairWrites.mu.Unlock()
+	for range n {
+		repairWrites.w = append(repairWrites.w, RepairWrite{To: to, At: at})
+	}
+}
+
+// TakeRepairWrites returns the log and empties it.
+func TakeRepairWrites() []RepairWrite {
+	repairWrites.mu.Lock()
+	defer repairWrites.mu.Unlock()
+	w := repairWrites.w
+	repairWrites.w = nil
+	return w
+}
+
+// With SEGMENT_REPAIR_LATE set, each pop of a rebuilt chunk from a peer queue is logged too, with what the
+// pop did with it and how long it waited in the queue, through seacast-go's writer's Popped (filter_entry's).
+// (The old pubsub fork's v2 path wrote to it too, through WithRepairPopped.)
+
+var repairPops struct {
+	mu sync.Mutex
+	p  []RepairPop
+}
+
+// NoteRepairPop logs n rebuilt chunks popped with fate after waiting. Any goroutine.
+func NoteRepairPop(fate, n int, waited time.Duration) {
+	repairPops.mu.Lock()
+	defer repairPops.mu.Unlock()
+	repairPops.p = append(repairPops.p, RepairPop{Fate: fate, N: n, Waited: waited})
+}
+
+// TakeRepairPops returns the pop log and empties it.
+func TakeRepairPops() []RepairPop {
+	repairPops.mu.Lock()
+	defer repairPops.mu.Unlock()
+	p := repairPops.p
+	repairPops.p = nil
+	return p
 }

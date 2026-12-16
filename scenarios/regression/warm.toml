@@ -1,0 +1,28 @@
+# warm at seed 1024: m1 with the warm-up (SEGMENT_WARMUP): an unrelated payload of the same shape first, so that
+# every QUIC connection has left slow start, then the measured one; the cell writes its diffusion curves and each
+# node's settled mesh.
+#
+# One of the regression set's cells, each of which takes a path the check's cells never take (../README.md).
+# Made from the environment its check's runner handed the cell binary (wavetank convert). The runner also
+# set GOMAXPROCS=2 and passed -test.timeout=4m.
+# It writes its files under names relative to the directory the cell runs in: diffusion.json, meshdump.txt.
+# The check also set SEGMENT_HEAP_PROFILE=heap, which a scenario file can't set: set it
+# in the environment to do the same.
+
+cell = "payload"
+segment_arms = "whole"
+segment_deadline_ms = 3000
+segment_degree = 70
+segment_det_rand = 1
+segment_diffusion = 1
+segment_diffusion_out = "diffusion.json"
+segment_down_mbps = 100
+segment_latency_model = "geo"
+segment_mesh_dump = "meshdump.txt"
+segment_mesh_sizes = 100
+segment_messages = 1
+segment_payload_bytes = 1048576
+segment_seed = 1024
+segment_slow_tests = 1
+segment_up_mbps = 50
+segment_warmup = 1

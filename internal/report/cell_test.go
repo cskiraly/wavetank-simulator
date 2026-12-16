@@ -8,11 +8,13 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/cskiraly/wavetank-simulator/internal/golden"
 )
 
-// TestCellLines feeds the cell's own lines the values of the harness's cases (internal/harness,
-// TestReportGoldenCell), so its golden is that test's, byte for byte. The harness names an incomplete node by its
-// index, as goldenIncomplete does here.
+// TestCellLines feeds the cell's own lines the values of TestReportGoldenCell's cases (report_golden_test.go), so
+// its golden is that test's, byte for byte. That test names an incomplete node by its index, as goldenIncomplete
+// does here.
 func TestCellLines(t *testing.T) {
 	var b strings.Builder
 	ms := time.Millisecond
@@ -49,10 +51,11 @@ func TestCellLines(t *testing.T) {
 	} {
 		fmt.Fprintln(&b, CompletionLine(c))
 	}
-	checkGolden(t, "cell", b.String())
+	golden.Check(t, "", "cell", b.String())
 }
 
-// goldenIncomplete is the harness's goldenClasser.incompleteNode: a class and what the node lacks, by its index.
+// goldenIncomplete is report_golden_test.go's goldenClasser.incompleteNode: a class and what the node lacks, by its
+// index.
 func goldenIncomplete(i int) string {
 	return fmt.Sprintf("class %c, lacks %d", 'a'+rune(i%3), i%5)
 }

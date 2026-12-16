@@ -10,7 +10,7 @@
 // A scenario file is flat TOML: one key = value per line, with comments. It is read in strict mode: a key the
 // registry does not declare, a knob only the environment can set (EnvOnly), a table, an array, a boolean or a date
 // is an error. One key is not a knob: cell (CellKey) names the cell the file is for, one of Cells' keys. The test
-// binary checks it and sets nothing with it; the wavetank program reads it to choose the test that runs the cell.
+// binary checks it and sets no knob with it: it keeps it for its test TestCell, which runs that cell (CellInForce).
 //
 // While the overrides are empty, Getenv, LookupEnv and Environ return what os.Getenv, os.LookupEnv and os.Environ
 // return.
@@ -73,8 +73,9 @@ func Lookup(env string) (Knob, bool) {
 }
 
 var (
-	mu        sync.RWMutex
-	overrides = map[string]string{} // by environment name
+	mu          sync.RWMutex
+	overrides   = map[string]string{} // by environment name
+	cellInForce string                // the cell the file in force names, "" when none
 )
 
 // LookupEnv returns a knob's value and whether it is set: the override if the file or -set gives one, else the
@@ -160,7 +161,8 @@ func knobOfKey(key string) (Knob, error) {
 // CellKey is the one key of a scenario file that is not a knob: it names the cell the file is for.
 const CellKey = "cell"
 
-// Cells maps each value CellKey takes to the test in the cell binary that runs that cell.
+// Cells maps each value CellKey takes to the cell binary's own test of that cell, which runs it under the
+// environment's knobs; the binary's TestCell runs any of them by a scenario file's CellKey.
 var Cells = map[string]string{
 	"payload": "TestQ6RealisticMesh", // payloads diffused through one network, by the arm the knobs choose
 	"small":   "TestSmallMessages",   // slots of small messages (aggregates, votes, columns) on one network
@@ -287,13 +289,16 @@ func ParseSet(s string) (string, string, error) {
 // Apply makes the overrides the file's values (none when file is empty) with each -set override after them, in
 // place of any overrides before.
 func Apply(file string, sets []string) error {
-	next := map[string]string{}
+	next, nextCell := map[string]string{}, ""
 	if file != "" {
 		vs, err := ParseFile(file)
 		if err != nil {
 			return err
 		}
 		next = vs
+		if nextCell, err = FileCell(file); err != nil {
+			return err
+		}
 	}
 	for _, s := range sets {
 		env, v, err := ParseSet(s)
@@ -303,9 +308,17 @@ func Apply(file string, sets []string) error {
 		next[env] = v
 	}
 	mu.Lock()
-	overrides = next
+	overrides, cellInForce = next, nextCell
 	mu.Unlock()
 	return nil
+}
+
+// CellInForce returns the cell the scenario file in force names with CellKey, or "" when none does (no file, or a
+// file that names no cell).
+func CellInForce() string {
+	mu.RLock()
+	defer mu.RUnlock()
+	return cellInForce
 }
 
 // Overrides returns the overrides in force, as KEY=value lines sorted by name.

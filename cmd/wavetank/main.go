@@ -7,13 +7,16 @@
 //	wavetank check [-set key=value]... FILE
 //	wavetank convert [-cell NAME] [-env] [FILE]
 //	wavetank run [-bin PATH] [-n] [-set key=value]... FILE [-- TEST FLAGS]
+//	wavetank compare NEW REF [REF2]
 //
 // A scenario file is flat TOML, one knob a line, as internal/scenario reads it, and its key cell names the cell it is
 // for. knobs lists the knobs a file can set, or with -md writes docs/knobs.md. check parses a file and its overrides
 // and prints the knobs they set as environment lines. convert turns environment lines (KEY=value, one a line) into a
 // scenario file, or with -env a scenario file into environment lines. run runs the file's cell: it builds the cell
-// binary (go test -c ./internal/harness, from the module root above the working directory) unless -bin names one,
-// and runs it with the file, the overrides and -test.v.
+// binary (go test -c ./internal/cells, from the module root above the working directory) unless -bin names one,
+// and runs the binary's test TestCell, which runs the cell the file names, with the file, the overrides and -test.v.
+// compare compares a run's printed lines with one reference run's, exactly, or with two references', by what they
+// share (compare.go).
 //
 // The environment still sets the knobs a file and its overrides leave alone, as it does when the cell binary runs by
 // hand: check prints them, and run names them on its standard error.
@@ -33,11 +36,12 @@ import (
 )
 
 const usage = `usage:
-  wavetank knobs [-md] [WORD]...                    list the knobs, or write docs/knobs.md
+  wavetank knobs [-md] [WORD]...                     list the knobs, or write docs/knobs.md
   wavetank check [-set key=value]... FILE            parse a scenario file and print the knobs it sets
   wavetank convert [-cell NAME] [-env] [FILE]        turn environment lines into a scenario file, or back
   wavetank run [-bin PATH] [-n] [-set key=value]... FILE [-- TEST FLAGS]
                                                      run the file's cell
+  wavetank compare NEW REF [REF2]                    compare a run's printed lines with one or two references'
 `
 
 func main() { os.Exit(wavetank(os.Args[1:], os.Stdin, os.Stdout, os.Stderr)) }
@@ -46,7 +50,7 @@ func main() { os.Exit(wavetank(os.Args[1:], os.Stdin, os.Stdout, os.Stderr)) }
 type command func(args []string, stdin io.Reader, stdout, stderr io.Writer) int
 
 func wavetank(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
-	cmds := map[string]command{"knobs": knobs, "check": check, "convert": convert, "run": runCell}
+	cmds := map[string]command{"knobs": knobs, "check": check, "convert": convert, "run": runCell, "compare": compare}
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usage)
 		return 2
