@@ -5,7 +5,7 @@ simnet and simlibp2p and run in virtual time under Go's `testing/synctest`.
 
 ## Status
 
-**v0.3.0.** Wavetank moved out of the research branch where it grew in v0.1.0, and v0.2.0 was its first public
+**v0.3.1.** Wavetank moved out of the research branch where it grew in v0.1.0, and v0.2.0 was its first public
 version. Since v0.1.0:
 
 - **v0.1.0 was checked against the research branch.** Six stages of cells ran on a server with both builds:
@@ -41,6 +41,13 @@ version. Since v0.1.0:
   `/prysm/harness/transport-warmup/1.0.0`). Only Wavetank's nodes speak it, on the streams that
   `SEGMENT_WARMUP_BYTES` opens before the measured publish, so a cell without that knob sends and prints the same as
   before.
+- **v0.3.1 requires seacast-go v0.8.1 and its Waggle binding v0.6.0** (v0.3.0 required v0.8.0 and v0.5.0).
+  seacast-go v0.8.1 changes only what a node asks for and retries in a group whose gate is closed, and both of
+  Wavetank's object types keep their gates open. The binding's changes act only when a node selects the EIP-8529 wire,
+  which no Wavetank cell does. The check's seven one-slot cells ran on a server, twice on v0.3.0's modules and once on
+  v0.3.1's: every value a seed fixes matched its answer, and `wavetank compare` passed six of them. In the seventh,
+  stock gossipsub, it flagged only lines that vary between runs of one build: the order in which skipped aggregates
+  print, and a tier's maximum that some runs print as censored.
 
 ## Quick start
 
@@ -88,7 +95,7 @@ them) and `TestSmallMessages` for the small one. The payload cell is also the da
 `SEGMENT_DAS` is set. The Shadow reference nodes are tests of their own binary, built with
 `go test -c -o shadow.test ./internal/shadow`; they run by name, and take their knobs from the same three places.
 
-The WOOF arm (`SMSG_SG_WOOF`) runs on seacast-go v0.8.0's names for its settings (`AskOrder: AskRarest`,
+The WOOF arm (`SMSG_SG_WOOF`) runs on seacast-go v0.8.1's names for its settings (`AskOrder: AskRarest`,
 `PushTieBreak: TieHash`); so far only its unit test, `TestSmallSGWoofConfig`, checks it on this version.
 
 ## Layout
@@ -130,7 +137,7 @@ Two choices depart from a plain Go layout:
   which a node writes on the streams it opens and reads those its peers open (as proposed in the review of
   libp2p/specs#732), which Wavetank's Waggle cells use.
 
-Wavetank uses seacast-go v0.8.0 and its gossipsub (v0.4.0) and Waggle (v0.5.0) bindings.
+Wavetank uses seacast-go v0.8.1 and its gossipsub (v0.4.0) and Waggle (v0.6.0) bindings.
 
 ## License
 

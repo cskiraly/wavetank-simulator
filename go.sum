@@ -18,12 +18,12 @@ github.com/cskiraly/go-libp2p-pubsub v0.17.1-0.20261206201331-8bde0b623e7c h1:tH
 github.com/cskiraly/go-libp2p-pubsub v0.17.1-0.20261206201331-8bde0b623e7c/go.mod h1:BfhG/m4TM39nKlcW6myqsoUjsJhOPpSLBCo4OtHLweI=
 github.com/cskiraly/go-waggle v0.0.0-20261129225821-ae42343e1c53 h1:eZzf/BIIeeZKO8SoqSJKmRQHIVQEQJvUvqZJDIdNijY=
 github.com/cskiraly/go-waggle v0.0.0-20261129225821-ae42343e1c53/go.mod h1:BG+FmqnBl+UPlN0WQ08wCN0NR2f5Kmb0kdbLKBOjbnY=
-github.com/cskiraly/seacast-go v0.8.0 h1:B36vD2xUIIWlMUNc3OOv8Nvo0uqUdjo/bF3NrbAOSZ4=
-github.com/cskiraly/seacast-go v0.8.0/go.mod h1:pyxSCjtvihL1MAA9ewZjEno7LKEe5G0ubc30IrGv+mo=
+github.com/cskiraly/seacast-go v0.8.1 h1:0ZMM2U92MCnNrlDOPaKahn9UKE5dlZKK5TLFSKG81rc=
+github.com/cskiraly/seacast-go v0.8.1/go.mod h1:pyxSCjtvihL1MAA9ewZjEno7LKEe5G0ubc30IrGv+mo=
 github.com/cskiraly/seacast-go/bindings/gossipsub v0.4.0 h1:UJjPz41ujQ4QuFT/lbL4PIpr7y82dpFBdstDoRRZQfc=
 github.com/cskiraly/seacast-go/bindings/gossipsub v0.4.0/go.mod h1:PJxgAvhKgYS4zIJoNH4gq0KKcxLvS6wZAX+ze+v8UJ0=
-github.com/cskiraly/seacast-go/bindings/waggle v0.5.0 h1:M//R1bGjVPfgcx+hI8dRnVGFhpVSG2OX9E6O3F4bGKU=
-github.com/cskiraly/seacast-go/bindings/waggle v0.5.0/go.mod h1:EP8qdml5H2nFbuG8R6TU+3fCTVKPmdiqwQRyeP0O+WE=
+github.com/cskiraly/seacast-go/bindings/waggle v0.6.0 h1:1PW4mJ1eM5rAmtVgM216HIEXP8dkvjWoh0uCTFhwNVQ=
+github.com/cskiraly/seacast-go/bindings/waggle v0.6.0/go.mod h1:0F3GKPWbgkSMdhVBs3r5aWTh7TDx4msB+uAsFWm6F8Y=
 github.com/cskiraly/simnet v0.0.8-0.20261201205000-458d24aa2d70 h1:NB9foAgIkUR3IC84c218mLP8EiErlMRSFpZpgGsvAUs=
 github.com/cskiraly/simnet v0.0.8-0.20261201205000-458d24aa2d70/go.mod h1:tfQF1u2DmaB6WHODMtQaLtClEf3a296CKQLq5gAsIS0=
 github.com/davidlazar/go-crypto v0.0.0-20200604182044-b73af7476f6c h1:pFUpOrbxDR6AkioZ1ySsx5yxlDQZ8stG2b88gTPxgJU=
