@@ -1,0 +1,43 @@
+# gossipsub at seed 1024: four slots of the post-quantum slot on 1000 nodes in five uplink tiers, every kind on stock
+# gossipsub: the votes (1953 a subnet in 2 subnets), the block, the payload, the 128 columns, the aggregates (16 a
+# slot once the covered ones are skipped, more when backup aggregators fire) and the ptc.
+#
+# The Gossipsub column of the post "Efficient networking for a post-quantum slot" (ethresear.ch topic 26514) and of
+# the full-slot report. The knobs are the research cells' own, as their logs' headers give them, without the 50 ms
+# timeline they also recorded (smsg_timeline_ms), which only observes. The heartbeat limits are gossipsub's stock
+# ones (10 IHAVE and 1,000 IDONTWANT messages). Change segment_seed to 2048 or 3072 for the other two seeds. The tiers
+# from 100/50 Mbps down saturate, so two runs of one seed can differ by up to about 20 points there. One run takes
+# about 80 GiB of memory: run it on a server.
+
+cell = "small"
+segment_arms = "whole"
+segment_chunked_write = 1
+segment_deadline_ms = 3000
+segment_degree = 100
+segment_det_rand = 1
+segment_fail_queue_size = 1000
+segment_intern = 1
+segment_intern_early = 1
+segment_latency_model = "geo"
+segment_mesh_sizes = 1000
+segment_no_sign = 1
+segment_payload_bytes = 2548
+segment_seed = 1024
+segment_slow_tests = 1
+segment_streamed_read = 1
+segment_tiers = "pools:100:10000/10000,vps:600:500/500,upper:100:200/100,mid:100:100/50,home:100:50/25"
+smsg_aggregators = "tier:pools"
+smsg_bg = "block topics=1 count=1 bytes=274432 at=0 cutoff=3000 pubs=proposer:pools members=all;payload topics=1 count=1 bytes=1048576 at=1000 cutoff=6000 pubs=proposer:pools members=all;columns topics=128 count=1 bytes=43008 at=1000 cutoff=6000 pubs=proposer:pools members=pools:all,vps:16,upper:8,mid:8,home:8;aggregates topics=1 count=64 bytes=266240 at=7200 cutoff=12000 pubs=tier:pools members=all stagger=4:4800:600 skip=covered ignore=subset;ptc topics=1 count=512 bytes=2454 at=9000 cutoff=12000 pubs=uniform members=all"
+smsg_bytes = 2548
+smsg_count = 1953
+smsg_deadline_ms = 5000
+smsg_members = "pools:all,vps:both75,upper:each6,mid:each6"
+smsg_parts = 8
+smsg_release_ms = 3000
+smsg_slots = 4
+smsg_slot_ms = 12000
+smsg_spread_ms = 0
+smsg_subnets = 2
+smsg_validate_queue = 1000
+smsg_verify_us = 32
+smsg_verify_workers = 4

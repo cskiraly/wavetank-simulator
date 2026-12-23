@@ -23,7 +23,7 @@ import (
 // alone, and the kinds' frames prefixed whatever the ids.
 
 // TestSmallSGArmCheck checks which arms SMSG_SG_KINDS runs beside: the phase arm with structured ids, as before, and
-// the whole arm without them, as stock gossipsub, with the WOOF arm alone.
+// the whole arm without them, as stock gossipsub, with the WOOF arm or the SEACAST row (SMSG_SG_R).
 func TestSmallSGArmCheck(t *testing.T) {
 	for _, c := range []struct {
 		name string
@@ -37,7 +37,8 @@ func TestSmallSGArmCheck(t *testing.T) {
 		{"phase without ids", "phase", nil, true, "beside the phase arm needs SEGMENT_STRUCTURED_IDS"},
 		{"whole, WOOF", "whole", nil, true, ""},
 		{"whole with ids", "whole", map[string]string{"SEGMENT_STRUCTURED_IDS": "1"}, true, "unset SEGMENT_STRUCTURED_IDS"},
-		{"whole without WOOF", "whole", nil, false, "the WOOF arm alone (SMSG_SG_WOOF=1)"},
+		{"whole without WOOF", "whole", nil, false, "the WOOF arm (SMSG_SG_WOOF=1) or the SEACAST row (SMSG_SG_R)"},
+		{"whole, the SEACAST row", "whole", map[string]string{"SMSG_SG_R": "2"}, false, ""},
 		{"whole with phase forwarding", "whole", map[string]string{"SEGMENT_WHOLE_PHASE_R": "2"}, true, "not with SEGMENT_WHOLE_PHASE_R"},
 		{"whole with tier 0+", "whole", map[string]string{"SMSG_T0_KINDS": "payload"}, true, "not with SMSG_T0_KINDS"},
 		{"another arm", "segmented", map[string]string{"SEGMENT_STRUCTURED_IDS": "1"}, true, "not segmented"},

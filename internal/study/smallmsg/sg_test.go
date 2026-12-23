@@ -136,7 +136,7 @@ func TestSmallSGPayloadLike(t *testing.T) {
 
 // testSmallSGPayloadLike is TestSmallSGPayloadLike for one payload-like type.
 func testSmallSGPayloadLike(t *testing.T, ty seacast.TypeID) {
-	a := smallSGPayloadLike{ty}
+	a := smallSGPayloadLike{t: ty}
 	g := seacast.NewGroupID(ty, [32]byte{0xb1, 7}, 0)
 	c := seacast.Chunk{Group: g, Index: 3, Context: bytes.Repeat([]byte{1}, wire.PayloadContextLen),
 		Header: bytes.Repeat([]byte{2}, wire.DescriptorLen), Proof: bytes.Repeat([]byte{3}, 64), Data: bytes.Repeat([]byte{4}, 100)}

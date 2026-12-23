@@ -64,10 +64,12 @@ func (g *smallSGAggRec) primary() bool { return !g.held && !g.settled }
 func (g *smallSGAggRec) passed() bool { return g.settled && !g.held }
 
 // smallSGAggRule is one node's records of its aggregate groups and Silver's rule over them. committeeOf gives a
-// message's committee key (its slot's and committee's first message).
+// message's committee key (its slot's and committee's first message). noHold (SMSG_SG_AGG_RULE=off) keeps the records
+// and the claim but holds no group: each is counted as ranked and settled, and forwarded as any other type's.
 type smallSGAggRule struct {
 	committeeOf func(k int) int
 	stats       *smallSGAggStats
+	noHold      bool
 	mu          sync.Mutex
 	groups      map[seacast.GroupID]*smallSGAggRec
 }
@@ -131,7 +133,9 @@ func (r *smallSGAggRule) open(g seacast.GroupID, k int, set []uint64) {
 	}
 	rec := &smallSGAggRec{k: k, committee: r.committeeOf(k), set: set, votes: setCount(set)}
 	r.groups[g] = rec
-	r.rank(rec)
+	if !r.noHold {
+		r.rank(rec)
+	}
 	r.stats.ranked.Add(1)
 	if rec.held {
 		r.stats.heldAtRank.Add(1)
@@ -152,6 +156,10 @@ func (r *smallSGAggRule) settle(g seacast.GroupID) {
 	defer r.mu.Unlock()
 	rec, ok := r.groups[g]
 	if !ok || rec.settled {
+		return
+	}
+	if r.noHold {
+		rec.settled = true
 		return
 	}
 	r.settleRule(rec)
@@ -202,7 +210,7 @@ var (
 )
 
 func newSmallSGAggregate(rule *smallSGAggRule, groupOf map[seacast.GroupID]int, aggSet func(int) *[]uint64) *smallSGAggregate {
-	return &smallSGAggregate{smallSGPayloadLike: smallSGPayloadLike{smallSGTypeAggregate}, rule: rule, groupOf: groupOf,
+	return &smallSGAggregate{smallSGPayloadLike: smallSGPayloadLike{t: smallSGTypeAggregate}, rule: rule, groupOf: groupOf,
 		aggSet: aggSet, told: map[peer.ID]map[seacast.GroupID]bool{}, linked: map[peer.ID]int{}}
 }
 

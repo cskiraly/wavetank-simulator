@@ -5,49 +5,28 @@ simnet and simlibp2p and run in virtual time under Go's `testing/synctest`.
 
 ## Status
 
-**v0.3.1.** Wavetank moved out of the research branch where it grew in v0.1.0, and v0.2.0 was its first public
-version. Since v0.1.0:
+Wavetank v0.4.0 is a working research tool. Its knobs, printed lines and packages can still change between versions;
+[CHANGELOG.md](CHANGELOG.md) says what each version changed.
 
-- **v0.1.0 was checked against the research branch.** Six stages of cells ran on a server with both builds:
-  stock gossipsub and seacast-go (on its gossipsub and its Waggle binding) carrying a payload, and slots of small
-  messages over one slot at 100 nodes, and in the sixth stage over four slots at 100 nodes and one at 1000. The cells
-  gave the research branch's results, with a few counts that vary from run to run inside their spread.
-- **v0.2.0 restructures the code and adds a front end.** The parts every cell shares (the diffusion driver, the
-  network's settings, the per-message result, the observation horizon, the printed lines' formats, the arms'
-  settings, the tracers) moved out of the test package into packages of their own under `internal/`, in seventeen
-  steps. The `wavetank` program and scenario files (below) are new. The restructuring is meant to change no cell's
-  output, and the checks below found no change.
-- **How v0.2.0 was checked.** After each step (the first three together), the first five stages, the one-slot cells
-  at 100 nodes, ran on a server against v0.1.0. Every value a seed fixes stayed the same. A few values that vary from
-  run to run (announce counts and upload of the stock gossipsub cell, some delivery fractions) fell outside the band
-  drawn from v0.1.0's runs at times; ten repeats each of v0.1.0 and of two steps' builds showed no shift in them.
-- **After v0.2.0, the restructuring ended.** Six more steps moved the diagnostics (`internal/diag`), the
-  data-availability sampling cell, the payload cell's assembly and the pair cell (`internal/cell`), the
-  small-messages study (`internal/study/smallmsg`), and the cells' entries (`internal/cells`, where `TestCell` runs
-  any cell) out of the test package, and its tests to the packages they test; the test package is gone. After each
-  step the first five stages ran against v0.1.0 as before. A few values that vary from run to run fell outside their
-  bands at times, as before. Every value a seed fixes stayed the same, but for two outcomes that vary between runs at
-  one seed: the payload cell prints its duplicate and cancel lines at the deadline only when a node has completed by
-  then, and in one of v0.1.0's runs the small-messages cell's payload reached its last node 25 ms past its cutoff.
-- **The sixth stage ran once the restructuring ended**, on one server, against v0.1.0: four slots at 100 nodes at
-  three seeds, and one slot at 1000 nodes. Every value a seed fixes was the same. In the four-slot cell, which
-  publishes a node admitted to no peer, and in which slots, varies between runs of either build at one seed.
-- **The check's cells are scenario files with known answers.** [scenarios/](scenarios/) holds them, with fourteen more
-  cells that take paths the check's never take, and [docs/scenarios.md](docs/scenarios.md) says what each runs, what
-  to read in its output, and what one run took. `TestKnownAnswers` runs the seven one-slot cells and compares what
-  their seeds fix with their answers in `internal/cells/testdata/known`. For the other cells, `wavetank compare`
-  compares a run with two runs of an earlier build.
-- **The link-level warm-up's protocol is now `/wavetank/transport-warmup/1.0.0`** (it was
-  `/prysm/harness/transport-warmup/1.0.0`). Only Wavetank's nodes speak it, on the streams that
-  `SEGMENT_WARMUP_BYTES` opens before the measured publish, so a cell without that knob sends and prints the same as
-  before.
-- **v0.3.1 requires seacast-go v0.8.1 and its Waggle binding v0.6.0** (v0.3.0 required v0.8.0 and v0.5.0).
-  seacast-go v0.8.1 changes only what a node asks for and retries in a group whose gate is closed, and both of
-  Wavetank's object types keep their gates open. The binding's changes act only when a node selects the EIP-8529 wire,
-  which no Wavetank cell does. The check's seven one-slot cells ran on a server, twice on v0.3.0's modules and once on
-  v0.3.1's: every value a seed fixes matched its answer, and `wavetank compare` passed six of them. In the seventh,
-  stock gossipsub, it flagged only lines that vary between runs of one build: the order in which skipped aggregates
-  print, and a tier's maximum that some runs print as censored.
+**What it simulates**
+
+- **Protocols:** stock gossipsub; SEACAST, on [seacast-go](https://github.com/cskiraly/seacast-go); and EIP-8529, on
+  seacast-go or on sukunrt's go-waggle package.
+- **Traffic:** an execution payload crossing one network, data-availability sampling of columns, and whole slots of
+  payload, block, columns, votes and aggregates together.
+- **A published comparison:** `scenarios/pq-slot/` reruns the post "Efficient networking for a post-quantum slot"
+  (ethresear.ch topic 26514) at 1,000 nodes, and `wavetank shares -table` prints its table.
+
+**How far to trust it**
+
+- **Known answers.** Seven small cells have known answers, and `TestKnownAnswers` checks what their seeds fix.
+- **Repeat runs differ a little.** Two runs of one seed can differ in a few values, such as announce counts. Compare a
+  change with two runs of the earlier build: `wavetank compare` does it.
+- **The published comparison is reproduced in part.** The post's cells ran on the research code Wavetank grew from.
+  SEACAST, with one setting added, matches the cells whose columns carry no coded chunks, at all three seeds.
+  Gossipsub misses six readings and EIP-8529 seven. SEACAST with whole messages does not match yet, and the post's
+  Gossipsub-Plus column has no scenario file.
+  [docs/scenarios.md](docs/scenarios.md), "The post-quantum slot", gives the differences.
 
 ## Quick start
 
@@ -73,8 +52,9 @@ scenario file is flat TOML, one knob a line; its key `cell` names the cell. The 
   reference runs printed. Two runs at one seed differ in a few lines, so a verdict on a change needs two references
   ([docs/scenarios.md](docs/scenarios.md), "Comparing runs").
 
-[scenarios/](scenarios/) holds two examples, each knob explained, the nine cells the restructuring was checked with,
-and fourteen regression cells; [docs/scenarios.md](docs/scenarios.md) describes each.
+[scenarios/](scenarios/) holds two examples with each knob explained, nine check cells, fourteen regression cells and
+the four cells of the post-quantum slot comparison, which need a large server; [docs/scenarios.md](docs/scenarios.md)
+describes each.
 
 ## Running a cell by hand
 
@@ -95,8 +75,15 @@ them) and `TestSmallMessages` for the small one. The payload cell is also the da
 `SEGMENT_DAS` is set. The Shadow reference nodes are tests of their own binary, built with
 `go test -c -o shadow.test ./internal/shadow`; they run by name, and take their knobs from the same three places.
 
-The WOOF arm (`SMSG_SG_WOOF`) runs on seacast-go v0.8.1's names for its settings (`AskOrder: AskRarest`,
-`PushTieBreak: TieHash`); so far only its unit test, `TestSmallSGWoofConfig`, checks it on this version.
+The WOOF arm (`SMSG_SG_WOOF`) runs on seacast-go's settings for EIP-8529 (`AskOrder: AskRarest`, `PushTieBreak:
+TieHash` and others); the unit test `TestSmallSGWoofConfig` checks which.
+
+With `SMSG_WOOF_ENGINE=sukunrt` the WOOF arm's aggregates run on sukunrt's go-waggle woof package, an implementation
+of EIP-8529 that Wavetank carries in `internal/thirdparty/woof`, in place of seacast-go: each node runs one woof node
+on its own go-waggle, at EIP-8529's recommended values unless the WOOF arm's timing knobs set others
+(`SMSG_SG_WOOF_PUSH_PHASE_MS`, `SMSG_SG_WOOF_REQUEST_DELAY_MS`). `SMSG_WOOF_STOPFETCH=1` adds the EIP's option to stop
+fetching an aggregate that a held one covers. The package draws from a random source that the runtime seeds, so two
+runs of one seed differ in the aggregates' timings.
 
 ## Layout
 
@@ -116,6 +103,7 @@ with its tests beside it. [docs/architecture.md](docs/architecture.md) shows how
   background traffic.
 - `internal/arm/gossipsub`, `internal/arm/seacastgo`: the arms' settings: gossipsub's for every router, and the
   seacast-go arm on its gossipsub or Waggle binding.
+- `internal/thirdparty/woof`: sukunrt's go-waggle woof package (EIP-8529), carried unchanged under its MIT license.
 - `internal/workload`, `internal/segments`: how a payload becomes gossip messages: segmentation, Merkle commitments,
   Reed-Solomon coding, and the data-availability sampling cell's columns.
 - `internal/trace`, `internal/report`: what each router does, recorded, and the lines a cell prints.
@@ -135,9 +123,10 @@ Two choices depart from a plain Go layout:
   links under the upstream import paths: simnet with the changes THIRD_PARTY_NOTICES lists; go-libp2p-pubsub with the
   router hooks seacast-go's gossipsub binding drives; and go-waggle with one option, `WithOutboundSendStreams`, on
   which a node writes on the streams it opens and reads those its peers open (as proposed in the review of
-  libp2p/specs#732), which Wavetank's Waggle cells use.
+  libp2p/specs#732), which Wavetank's Waggle cells use, but for the woof nodes of `SMSG_WOOF_ENGINE`, which run in
+  go-waggle's default mode.
 
-Wavetank uses seacast-go v0.8.1 and its gossipsub (v0.4.0) and Waggle (v0.6.0) bindings.
+Wavetank uses seacast-go v0.9.0 and its gossipsub (v0.4.0) and Waggle (v0.7.0) bindings.
 
 ## License
 

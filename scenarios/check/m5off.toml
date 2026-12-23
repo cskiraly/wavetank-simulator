@@ -1,6 +1,6 @@
 # m5off at seed 1024: m2gs with the memory savers off.
 #
-# One of the cells each structural change of the tree was checked with against v0.1.0 (README.md, "Status").
+# One of the cells each structural change of the tree was checked with against v0.1.0 (CHANGELOG.md).
 # Made from the environment the check's runner hands the cell binary (wavetank convert). The runner also
 # sets GODEBUG=disablethp=1 GOMAXPROCS=4 GOMEMLIMIT=262144MiB and passes -test.timeout=30m.
 

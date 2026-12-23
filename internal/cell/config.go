@@ -116,6 +116,15 @@ func RefuseOldForkKnobs(t TB) {
 // forms.
 func ConfigFromEnv(t TB) Config {
 	t.Helper()
+	return ConfigFromEnvShaped(t, false)
+}
+
+// ConfigFromEnvShaped is ConfigFromEnv for a caller that builds coded groups of its own (shaped:
+// the small-message cell, whose SMSG_SEG_SHAPES gives a kind parity), which SEGMENT_RS_CODE codes
+// too (CodedArmPrefixed): its check then takes them as the coded group the knob needs, whatever
+// the arm's parity. The caller checks its shapes itself.
+func ConfigFromEnvShaped(t TB, shaped bool) Config {
+	t.Helper()
 	var c Config
 	// Which arms to run. "phase" is the shared-topic variant over the forked gossipsub's phase forwarding
 	// (WithPhaseForwarding): push max(0, r - IDONTWANT-holders) mesh peers, immediate IHAVE
@@ -220,10 +229,12 @@ func ConfigFromEnv(t TB) Config {
 	// SEGMENT_RS_CODE is checked whether or not this cell codes anything, and a cell that sets it
 	// and builds no coded group fails: its tag would name a code it did not run. The line is
 	// printed only with the knob set: without it the cell is, and logs, what it was before the
-	// knob existed.
+	// knob existed. The small-message cell's shapes (SMSG_SEG_SHAPES) code a kind's groups with it
+	// too (CodedArmPrefixed), whatever the arm: there (shaped) a shape with parity is a coded group
+	// as well. No other caller reads the shapes, so for them it isn't.
 	if code, name := RSCodeFromEnv(t); scenario.Getenv("SEGMENT_RS_CODE") != "" {
-		if parity == 0 {
-			t.Fatalf("SEGMENT_RS_CODE=%s needs a coded group (a segmented arm and SEGMENT_PARITY)", name)
+		if parity == 0 && !shaped {
+			t.Fatalf("SEGMENT_RS_CODE=%s needs a coded group (a segmented arm and SEGMENT_PARITY, or in the small-message cell a shape with parity in SMSG_SEG_SHAPES)", name)
 		}
 		t.Logf("coded groups: Reed-Solomon code %s (descriptor version %d, at most %d chunks a group)", name, code, workload.RSCodeMaxChunks(code))
 	}

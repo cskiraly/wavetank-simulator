@@ -557,7 +557,7 @@ cell, SEGMENT_ARMS=phase SEGMENT_PARITY=0: refused
 cell, SEGMENT_ARMS=phase SEGMENT_SIZE_BYTES=0: refused
   bad SEGMENT_SIZE_BYTES "0"
 cell, SEGMENT_RS_CODE=leo16: refused
-  SEGMENT_RS_CODE=leo16 needs a coded group (a segmented arm and SEGMENT_PARITY)
+  SEGMENT_RS_CODE=leo16 needs a coded group (a segmented arm and SEGMENT_PARITY, or in the small-message cell a shape with parity in SMSG_SEG_SHAPES)
 cell, SEGMENT_ARMS=phase SEGMENT_PARITY=2 SEGMENT_RS_CODE=leo8: refused
   coded groups: Reed-Solomon code leo8 (descriptor version 4, at most 256 chunks a group)
   unexpected error: invalid coded group shape: 32 data and 2 parity segments, the Leopard codes take 32 to 96 parity (at most 128 over GF(2^8))

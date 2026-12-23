@@ -51,7 +51,7 @@ var smallSGWoofShape = cell.GroupShape{K: smallSGWoofChunks}
 // SEGMENT_MAX_IHAVE_MESSAGES, are not refused: smallSGWoofConfig sets over what they give seacast-go's nodes.
 var smallSGWoofRefused = []string{"SMSG_SG_FANIN", "SMSG_SG_STRIPE_MBPS", "SEGMENT_SG_OFFER_GROUPS", "SEGMENT_SG_SOURCE_R",
 	"SEGMENT_SG_ONE_ASK", "SEGMENT_SG_ASK_CAP_H", "SEGMENT_SG_SRC_OFFERS_PUBLISH", "SEGMENT_SG_CANCEL_CLAIMED",
-	"SEGMENT_SG_SOURCE_POOL_LINKS", "SEGMENT_SG_REPAIR_PUSH", "SEGMENT_SG_NO_REPAIR_PUSH", "SEGMENT_SG_WINDOW_REF_MBPS",
+	"SEGMENT_SG_SOURCE_POOL_LINKS", "SEGMENT_SG_SOURCE_OWES_REFUSED", "SEGMENT_SG_REPAIR_PUSH", "SEGMENT_SG_NO_REPAIR_PUSH", "SEGMENT_SG_WINDOW_REF_MBPS",
 	"SEGMENT_SG_ROOM_RTT_MS"}
 
 // smallSGWoofTimeout and smallSGWoofPerByte are EIP-8529's REQUEST_TIMEOUT and REQUEST_TIMEOUT_PER_BYTE.
@@ -64,8 +64,10 @@ const (
 	smallSGWoofChunkCeiling = (1 << 20) / smallSGWoofChunks
 )
 
-// smallSGWoofFromEnv reads SMSG_SG_WOOF into cfg.sgWoof once SMSG_SG_KINDS (names) is read, and the timings into
-// cfg.sgWoofPush and cfg.sgWoofDelay, and refuses a WOOF cell that smallSGWoofCheck or smallSGWoofTimings refuses.
+// smallSGWoofFromEnv reads SMSG_SG_WOOF into cfg.sgWoof once SMSG_SG_KINDS (names) is read, the timings into
+// cfg.sgWoofPush and cfg.sgWoofDelay, SMSG_WOOF_ENGINE into cfg.sgSukun and SMSG_WOOF_STOPFETCH into cfg.sgSukunStop,
+// and refuses a WOOF cell that smallSGWoofCheck, smallSGWoofTimings, smallSGSukunCheck or smallSGSukunStopCheck
+// refuses.
 func smallSGWoofFromEnv(t cell.TB, cfg *smallConfig, names string) {
 	t.Helper()
 	on, err := smallSGWoofCheck(scenario.Getenv, cfg.sgKinds, names)
@@ -76,7 +78,15 @@ func smallSGWoofFromEnv(t cell.TB, cfg *smallConfig, names string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg.sgWoof, cfg.sgWoofPush, cfg.sgWoofDelay = on, times.push, times.delay
+	sukun, err := smallSGSukunCheck(scenario.Getenv, on)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop, err := smallSGSukunStopCheck(scenario.Getenv, sukun)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.sgWoof, cfg.sgWoofPush, cfg.sgWoofDelay, cfg.sgSukun, cfg.sgSukunStop = on, times.push, times.delay, sukun, stop
 }
 
 // smallSGWoofTimes is network 2's timings: EIP-8529's PUSH_PHASE (push) and REQUEST_DELAY (delay). Zero is network 3's.
@@ -365,8 +375,11 @@ func (sg *smallSG) messageOf(g seacast.GroupID) int {
 }
 
 // woofSetup is the WOOF arm's settings for the cell's setup lines; "" without SMSG_SG_WOOF. Without the timings it is
-// network 3's line, word for word (TestSmallSGWoofSetup).
+// network 3's line, word for word (TestSmallSGWoofSetup). Under SMSG_WOOF_ENGINE it is the engine's settings.
 func (sg *smallSG) woofSetup() string {
+	if sg.sk != nil {
+		return sg.sk.setupLine()
+	}
 	if sg.woof == nil {
 		return ""
 	}

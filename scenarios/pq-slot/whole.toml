@@ -1,0 +1,74 @@
+# whole at seed 1024: four slots of the post-quantum slot on 1000 nodes in five uplink tiers, every kind on
+# seacast-go's Waggle binding configured as SEACAST and sent whole: each message one uncoded chunk (shape 1+0), the
+# votes (1953 a subnet in 2 subnets), the block, the payload, the 128 columns (each one chunk of its 21 cells and a
+# 48 B proof placeholder for each), the aggregates (16 a slot once the covered ones are skipped) and the ptc. Every
+# node drops a slot's votes, aggregates and ptc at 12 s from the slot's start (smsg_expire).
+#
+# The whole-message SEACAST arm of the post "Efficient networking for a post-quantum slot" (ethresear.ch topic 26514)
+# ran on the old pubsub fork's phase arm with a 2 MiB unit, so that every message was one chunk. This file runs it on
+# seacast-go with the settings its logs' headers give: seacast.toml's (push degree 2, 6 at a node of 500 Mbps or
+# more, 2 at the source, every publisher striping its pushes over its topic peers, no hold on the aggregates), every
+# shape at 1+0 with no code, the heartbeat limits of 13,836 IHAVE and IDONTWANT messages and a bound of 18,448 offers
+# a peer. One chunk a group makes the fork's bound in offers seacast-go's in groups (segment_sg_offer_groups). The
+# fork's ExpireMessages also dropped what its router had queued for a peer; seacast-go's drop leaves the frames
+# already handed to Waggle to go out (SMSG_EXPIRE in docs/knobs.md).
+#
+# The payload, the block, the aggregates and a column are longer than seacast-go's payload chunk holds (32 KiB of
+# data), so they travel in the simulation's own encoding on the binding's attached path, and every binding reads
+# frames up to the longest (waggle.Config.MaxFrameLen, in seacast-go's Waggle binding since v0.7.0). Change
+# segment_seed to 2048 or 3072 for the other two seeds. The research's cells took 12-13 minutes and 120-125 GiB on the
+# fork at 96 partitions; a run of this file at full size has not been measured yet: run it on a box, not a laptop.
+
+cell = "small"
+segment_arms = "phase"
+segment_a_phase_r = 2
+segment_a_phase_r_fast = 6
+segment_a_phase_src_conns = 1
+segment_chunked_write = 1
+segment_compress_first = 1
+segment_deadline_ms = 3000
+segment_degree = 100
+segment_det_rand = 1
+segment_fail_queue_size = 1000
+segment_fixed_count = 1
+segment_gossip_pace = 16
+segment_ihave_park_promise_ms = 400
+segment_ihave_park_ttl_ms = 30000
+segment_intern = 1
+segment_intern_early = 1
+segment_iwant_discipline_ms = 200
+segment_latency_model = "geo"
+segment_max_idontwant_messages = 13836
+segment_max_ihave_messages = 13836
+segment_mesh_sizes = 1000
+segment_no_sign = 1
+segment_payload_bytes = 266240
+segment_seed = 1024
+segment_sg_source_r = 2
+segment_sg_offer_groups = 18448
+segment_slow_tests = 1
+segment_streamed_read = 1
+segment_strict = 1
+segment_structured_ids = 1
+segment_tiers = "pools:100:10000/10000,vps:600:500/500,upper:100:200/100,mid:100:100/50,home:100:50/25"
+smsg_aggregators = "tier:pools"
+smsg_bg = "block topics=1 count=1 bytes=274432 at=0 cutoff=3000 pubs=proposer:pools members=all;payload topics=1 count=1 bytes=1048576 at=1000 cutoff=6000 pubs=proposer:pools members=all;columns topics=128 count=1 bytes=43008 at=1000 cutoff=6000 pubs=proposer:pools members=pools:all,vps:16,upper:8,mid:8,home:8;aggregates topics=1 count=64 bytes=266240 at=7200 cutoff=12000 pubs=tier:pools members=all stagger=4:4800:600 skip=covered ignore=subset;ptc topics=1 count=512 bytes=2454 at=9000 cutoff=12000 pubs=uniform members=all"
+smsg_bytes = 2548
+smsg_count = 1953
+smsg_deadline_ms = 5000
+smsg_expire = "votes:12000,aggregates:12000,ptc:12000"
+smsg_members = "pools:all,vps:both75,upper:each6,mid:each6"
+smsg_parts = 8
+smsg_phase_all = 0
+smsg_release_ms = 3000
+smsg_seg_shapes = "aggregates:1+0,payload:1+0,block:1+0,columns:1+0,ptc:1+0"
+smsg_sg_agg_rule = "off"
+smsg_sg_kinds = "payload,block,columns,ptc,aggregates,votes"
+smsg_sg_stripe_mbps = 0
+smsg_slots = 4
+smsg_slot_ms = 12000
+smsg_spread_ms = 0
+smsg_subnets = 2
+smsg_validate_queue = 1000
+smsg_verify_us = 32
+smsg_verify_workers = 4

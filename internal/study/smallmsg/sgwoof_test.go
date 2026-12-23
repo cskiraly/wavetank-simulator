@@ -84,7 +84,7 @@ func TestSmallSGWoofCheck(t *testing.T) {
 	}
 	// The knobs named here, not read from smallSGWoofRefused, so that a knob dropped from it fails.
 	for _, k := range []string{"SEGMENT_SG_ASK_CAP_H", "SEGMENT_SG_CANCEL_CLAIMED", "SEGMENT_SG_NO_REPAIR_PUSH",
-		"SEGMENT_SG_OFFER_GROUPS", "SEGMENT_SG_ONE_ASK", "SEGMENT_SG_REPAIR_PUSH", "SEGMENT_SG_SOURCE_POOL_LINKS",
+		"SEGMENT_SG_OFFER_GROUPS", "SEGMENT_SG_ONE_ASK", "SEGMENT_SG_REPAIR_PUSH", "SEGMENT_SG_SOURCE_POOL_LINKS", "SEGMENT_SG_SOURCE_OWES_REFUSED",
 		"SEGMENT_SG_SOURCE_R", "SEGMENT_SG_SRC_OFFERS_PUBLISH", "SEGMENT_SG_WINDOW_REF_MBPS", "SMSG_SG_FANIN",
 		"SMSG_SG_STRIPE_MBPS", "SEGMENT_SG_ROOM_RTT_MS"} {
 		if on, err := smallSGWoofCheck(env("SMSG_SG_WOOF", "1", k, "1"), agg, "aggregates"); on || err == nil {
@@ -515,20 +515,27 @@ func TestSmallSGWoofOpts(t *testing.T) {
 }
 
 // TestSmallSGWoofPublishResult: a refused publish is an error and leaves the message unpublished; an admitted one is
-// published; one admitted to no peer is published and an error.
+// published; one admitted to no peer is published, and an error only at a node with no link: at a node with links it
+// is counted in noPeer, and isn't admitted.
 func TestSmallSGWoofPublishResult(t *testing.T) {
-	sg := &smallSG{woof: newSmallSGWoofDiag(1, 3), offersOnly: make([]bool, 1)}
-	if err := sg.publishResult(0, 0, seacast.PublishResult{Refused: true}); err == nil || sg.woof.published[0].Load() {
+	sg := &smallSG{woof: newSmallSGWoofDiag(1, 4), offersOnly: make([]bool, 1)}
+	if err := sg.publishResult(0, 0, seacast.PublishResult{Refused: true}, true); err == nil || sg.woof.published[0].Load() {
 		t.Errorf("refused: error %v, published %v; want an error, unpublished", err, sg.woof.published[0].Load())
 	}
-	if err := sg.publishResult(1, 0, seacast.PublishResult{PeersAdmitted: 2}); err != nil || !sg.woof.published[1].Load() {
+	if err := sg.publishResult(1, 0, seacast.PublishResult{PeersAdmitted: 2}, true); err != nil || !sg.woof.published[1].Load() {
 		t.Errorf("admitted: error %v, published %v; want none, published", err, sg.woof.published[1].Load())
 	}
-	if err := sg.publishResult(2, 0, seacast.PublishResult{}); err == nil || !sg.woof.published[2].Load() {
-		t.Errorf("admitted to none: error %v, published %v; want an error, published", err, sg.woof.published[2].Load())
+	if err := sg.publishResult(2, 0, seacast.PublishResult{}, false); err == nil || !sg.woof.published[2].Load() {
+		t.Errorf("admitted to none, no link: error %v, published %v; want an error, published", err, sg.woof.published[2].Load())
 	}
-	if a, b, c := sg.published.Load(), sg.refused.Load(), sg.admitted.Load(); a != 3 || b != 1 || c != 1 {
-		t.Errorf("published %d, refused %d, admitted %d; want 3, 1, 1", a, b, c)
+	if err := sg.publishResult(3, 0, seacast.PublishResult{Outcome: seacast.PublishNoPeer}, true); err != nil || !sg.woof.published[3].Load() {
+		t.Errorf("admitted to none, links: error %v, published %v; want none, published", err, sg.woof.published[3].Load())
+	}
+	if a, b, c := sg.published.Load(), sg.refused.Load(), sg.admitted.Load(); a != 4 || b != 1 || c != 1 {
+		t.Errorf("published %d, refused %d, admitted %d; want 4, 1, 1", a, b, c)
+	}
+	if !slices.Equal(sg.noPeer, []int{3}) {
+		t.Errorf("admitted to no peer %v; want [3]", sg.noPeer)
 	}
 }
 

@@ -79,7 +79,8 @@ EPYC 9454 server it took 5.7 minutes in each of two runs, at a peak of 8.0 and 7
     votes, each kind and the aggregates' votes delivered by the cutoff, and the partitions' end at 0, 0 and 0; on the
     seacast-go cell also the votes' custody, the votes' line of the kinds, and its violations since setup at the last
     slot;
-  - whether a publish was admitted to no peer, but not which ones or how many;
+  - whether a publish was admitted to no peer, but not which ones or how many (from the release's error lines up to
+    v0.3.1, and from the last slot's `seacast-go on Waggle` line since);
   - how many lines of each kind the run prints, for the kinds that every run prints;
   - the test's status, `PASS` or `FAIL`.
 - **What it leaves out** varies between runs of one binary at one seed: the latencies, byte counts, duplicates and
@@ -157,7 +158,7 @@ aggregates and PTC votes): the knobs of m5off, each explained in the file, to st
 
 ## The check's cells
 
-The cells each structural change of the tree was checked with against v0.1.0 (README.md, "Status"). Each ran at seeds
+The cells each structural change of the tree was checked with against v0.1.0 (CHANGELOG.md). Each ran at seeds
 1024, 1025 and 1026 in the check, but m6sgt1, which ran at 1024 alone; the files are at 1024.
 
 ### m1 (`scenarios/check/m1.toml`)
@@ -236,12 +237,16 @@ m2gs with the memory savers off: the same messages and outcomes, at about two an
 
 ### m6sg4 (`scenarios/check/m6sg4.toml`)
 
-m3sg over four slots. It exits 1: in every four-slot run so far, a node admitted a publish or two to no peer (the
-lines `message N: SMSG_SG_KINDS: message N's publish admitted to no peer`, after the slot's lines), and the cell
-fails on any. In which slots, and which messages, varies from run to run.
+m3sg over four slots. In every four-slot run so far, a node's publish or two was admitted to no peer: seacast-go's
+writer admitted none of its pushes, and the node kept the chunks, which it may still announce or offer
+(`PublishNoPeer`). Each slot's `seacast-go on Waggle` line counts these publishes since setup and names their
+messages (`admitted to no peer N [...]`). Builds up to v0.3.1 failed the cell on each, with the line `message N:
+SMSG_SG_KINDS: message N's publish admitted to no peer`, and exited 1. The error stays for a node with no link. In
+which slots, and which messages, varies from run to run.
 
 - **Knobs:** m3sg's, and `smsg_slots = 4`.
-- **Read first:** each slot's header and `all nodes (100)`, and the `publish admitted to no peer` lines.
+- **Read first:** each slot's header and `all nodes (100)`, and the `seacast-go on Waggle` lines' `admitted to no
+  peer`.
 - **Known answer:** none in the tree (see "Known answers").
 - **Wall and peak:** 4.5 min and 12.2 GiB (GODEBUG=disablethp=1 GOMAXPROCS=4 GOMEMLIMIT=262144MiB, on a 24-core AMD
   EPYC 9254 server; 4.0 to 4.6 min and 11.9 to 12.7 GiB over five runs on two sets of its cores).
@@ -259,7 +264,7 @@ m3sg's slot on 1000 nodes: 1953 votes in each of two subnets, on five uplink tie
 
 ## The regression set
 
-Cells that take paths the check's cells never take, as the steps after v0.2.0 ran them (README.md, "Status"). None
+Cells that take paths the check's cells never take, as the steps after v0.2.0 ran them (CHANGELOG.md, v0.3.0). None
 has a known-answer test: check a change on one with `wavetank compare` and two runs of the build before it as
 references ("Comparing runs").
 
@@ -409,3 +414,89 @@ arrivals in `order.tsv`.
   order` line.
 - **Wall and peak:** 25 s and 0.7 GiB (GODEBUG=disablethp=1 GOMAXPROCS=4 GOMEMLIMIT=6144MiB, on a 48-core AMD EPYC
   9454 server).
+- **On sukunrt's woof package:** `-set smsg_woof_engine=sukunrt` runs the aggregates on that package instead
+  (`SMSG_WOOF_ENGINE`). The engine refuses the file's `smsg_sg_gossip_pace` and `smsg_order`, so the run clears them
+  too: `-set smsg_sg_gossip_pace= -set smsg_order= -set smsg_order_dump=`. Clearing `smsg_sg_woof_push_phase_ms` and
+  `smsg_sg_woof_request_delay_ms` as well runs it at EIP-8529's recommended values; read `sukunrt's woof, slot 1 …`.
+
+## The post-quantum slot
+
+Files that rerun the post-quantum slot comparison of the post "Efficient networking for a post-quantum slot"
+(ethresear.ch topic 26514) on Wavetank, one file a protocol, each at 1,000 nodes and four slots. They take 80 to 200
+GiB of memory a run: run them on a server. `wavetank shares -table` prints the post's table from their logs.
+
+The post's cells ran on the research code Wavetank grew from. Rerun on Wavetank, each slot, kind of message and tier was
+compared with those cells' logs. A reading differs when its share in time or its 99th-percentile delay falls outside
+the limits set before the run: a share of 99 % or more must stay there, any other may move by 10 to 20 points
+depending on the protocol, and the delay must stay between half and twice the research's. For
+`gossipsub` and `whole`, a delay counts only where both shares are 90 % or more.
+
+| file | seeds run | result |
+|---|---|---|
+| `seacast` | 1024, 2048, 3072 | Matches the research's cells with 21+0 columns at every seed, with one setting added (`segment_sg_source_owes_refused`). |
+| `gossipsub` | 2048, 3072 | Matches at 2048. At 3072 six readings differ, in a run where other backup aggregators sent than in the research's. |
+| `eip8529` | 1024, 2048, 3072 | Gives the post's column. Seven readings differ, six of them at the home tier. |
+| `whole` | 1024, 2048, 3072 | Doesn't match: readings differ at every seed. In one slot 97.8 % of the payload-timeliness votes reach the home tier in time, where the post's cells have 99.8 %. |
+
+The post's Gossipsub-Plus column has no file yet.
+
+### gossipsub (`scenarios/pq-slot/gossipsub.toml`)
+
+Every kind on stock gossipsub, with the knobs of the post's Gossipsub cells. The tiers from 100/50 Mbps down
+saturate: the home tier's payload, block and votes in the aggregates fall to a few percent from slot 2 on.
+
+- **Knobs:** `segment_arms = "whole"` (stock gossipsub, its stock heartbeat limits), `smsg_bg` (the slot's five
+  kinds), `smsg_members`, `segment_tiers`; `segment_seed` for the other two seeds (2048, 3072).
+- **Read first:** the `pairing digests` line, `kind aggregates, aggregators: … sent of 64` (16, more when backup
+  aggregators fire), and in each slot the `by the cutoff` shares of every kind and tier.
+- **Wall and peak:** Wavetank's runs took 21:35 and 24:01, and 79 and 84 GiB, at
+  `smsg_parts = 40` and `GOMAXPROCS=40`.
+
+### eip8529 (`scenarios/pq-slot/eip8529.toml`)
+
+The aggregates on EIP-8529 at its recommended values, on sukunrt's go-waggle `woof` package, and every other kind on
+stock gossipsub, with the knobs of the post's "EIP-8529 + gossipsub" cells. The engine draws at random apart from the
+seed, so two runs of one seed send different aggregates (24-32 of 64 a slot at 1,000 nodes); the gossipsub kinds
+saturate below 100/50 Mbps as in `gossipsub.toml`.
+
+- **Knobs:** `gossipsub.toml`'s, plus `smsg_sg_kinds = "aggregates"`, `smsg_sg_woof = 1`, `smsg_woof_engine =
+  "sukunrt"` and `smsg_seg_shapes = "aggregates:64+0"`; `segment_seed` for the other two seeds (2048, 3072).
+- **Read first:** the `pairing digests` line, `seacast-go configured as WOOF …`, the engine's line `sukunrt's woof,
+  slot N …` (its delivered pairs and the undelivered ones by cause), and in each slot the `by the cutoff` shares of
+  every kind and tier, with `kind aggregates, votes, tier home` for the post's aggregates reading.
+- **Wall and peak:** Wavetank's runs of these knobs at `smsg_parts = 96` took 9:50 to 10:05 and 127-136 GiB on 48
+  threads; the research's took 8:48 to 13:07 and 125-142 GiB.
+
+### seacast (`scenarios/pq-slot/seacast.toml`)
+
+Every kind on seacast-go's Waggle binding configured as SEACAST, with the settings the post's SEACAST column ran with
+on the old pubsub fork: push degree 2 (6 at a node of 500 Mbps or more, 2 at the source), every publisher striping
+its pushes over its topic peers, and no hold on the aggregates. A source also owes each push its queue refuses as an
+offer to that peer: without it a striping source at push degree 2 can leave a column chunk neither pushed nor offered,
+and every member of the column then misses it. The columns are 21+0, where the post's main rows ran 21+21.
+
+- **Knobs:** `smsg_sg_kinds` (all six kinds), `smsg_seg_shapes`, `segment_a_phase_r`, `segment_a_phase_r_fast`,
+  `segment_sg_source_r = 2`, `segment_sg_source_owes_refused = "1"`, `smsg_sg_stripe_mbps = 0`,
+  `smsg_sg_agg_rule = "off"`; `segment_seed` for the other two seeds (2048, 3072), and without
+  `smsg_sg_agg_rule` seacast-go's own reference with pq-silver's hold.
+- **Read first:** the `pairing digests` line, `seacast-go's sources stripe …`, and in each slot the `by the cutoff`
+  shares of every kind and tier, and `kind aggregates, aggregators: 16 sent of 64`.
+- **Wall and peak:** Wavetank's runs took 16:22 to 16:43 and 170-174 GiB at `smsg_parts = 40` and
+  `GOMAXPROCS=40`.
+
+### whole (`scenarios/pq-slot/whole.toml`)
+
+The post's whole-message SEACAST arm: seacast.toml's settings with every message one uncoded chunk (every shape at
+1+0), the heartbeat limits of 13,836 and 18,448 offer groups a peer, and every node dropping a slot's votes,
+aggregates and ptc at 12 s. The payload, the block, the aggregates and the columns go in the simulation's own
+encoding, a whole column with its 21 cells and their proof placeholders, and the bindings read frames up to the
+longest (`waggle.Config.MaxFrameLen`, in seacast-go's Waggle binding since v0.7.0).
+
+- **Knobs:** `smsg_seg_shapes` (every kind at 1+0), `segment_fixed_count = 1`, `smsg_expire`,
+  `segment_max_ihave_messages`, `segment_max_idontwant_messages`, `segment_sg_offer_groups`; `segment_seed` for the
+  other two seeds (2048, 3072).
+- **Read first:** the `pairing digests` line, the `seacast-go on Waggle (SMSG_SG_KINDS)` line (each kind `as whole
+  messages`, the frame bound), in each slot the `by the cutoff` shares of every kind and tier, and `seacast-go's drop
+  (SMSG_EXPIRE)` with its expiries.
+- **Wall and peak:** Wavetank's runs took 12:44 to 13:56 and 160-173 GiB at `smsg_parts = 40` and
+  `GOMAXPROCS=40`; the research's took 11:52 to 12:58 and 120-125 GiB.

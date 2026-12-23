@@ -13,7 +13,8 @@ package cells_test
 //     skip adds aggregates that not every member gets (one run of 150);
 //   - the horizon's dups and cancel lines on the whole arm, which print only when a node has completed by the
 //     horizon: wanted at most once, and when present they must match their pattern;
-//   - which publishes, and how many, a node admitted to no peer: only whether there were any;
+//   - which publishes, and how many, a node admitted to no peer: only whether there were any (an earlier build's
+//     release failed on each, and this build's counts them on each slot's seacast-go line);
 //   - on the stock-gossipsub small-messages cells, the delivered pairs of the aggregates, the PTC votes and the
 //     aggregates' votes, and the aggregates' wanted pairs: only whether each reached every member by the cutoff.
 
@@ -215,7 +216,9 @@ var (
 		`whose publisher is a member of its topic (\d+); (\d+) pairs; from release .*?; by the cutoff \([^)]*\) (\d+)/(\d+)`)
 	aggVotesLine = regexp.MustCompile(`^kind aggregates, votes, all members: \d+ votes in the sent aggregates, \d+ ` +
 		`\(node, vote\) pairs; .*?by the cutoff (\d+)/(\d+)`)
-	sgCounts = regexp.MustCompile(`^seacast-go on Waggle, slot (\d+) \(counts since setup\): .*?violations (\d+); .*?` +
+	// An earlier build's line has no "admitted to no peer" field: its release failed on such a publish (noPeer).
+	sgCounts = regexp.MustCompile(`^seacast-go on Waggle, slot (\d+) \(counts since setup\): .*?violations (\d+); ` +
+		`publishes \d+, admitted \d+, (?:admitted to no peer (\d+) \[[\d ]*\], )?refused \d+; .*?` +
 		`delivered on the kinds' gossipsub topics (\d+);`)
 	sgRefused = regexp.MustCompile(`^seacast-go refusals, slot (\d+) \(counts since setup\): .*?every node: [^;]*` +
 		`OfferUnadmitted (\d+);`)
@@ -226,6 +229,8 @@ var (
 		`(\d+)\+(\d+) \((\d+) groups`)
 	partEnd = regexp.MustCompile(`^partitions \(SMSG_PARTS\): \d+, window \S+: \d+ windows, \d+ packets crossed, (\d+) ` +
 		`dropped \(for a partition that had left\), (\d+) due within a window, (\d+) delivered late`)
+	// The release's error on a publish admitted to no peer: an earlier build's on any, this build's at a node with no
+	// link.
 	noPeer    = regexp.MustCompile(`message \d+: SMSG_SG_KINDS: message \d+'s publish admitted to no peer`)
 	linkTiers = regexp.MustCompile(`^link tiers \(down/up\):.*$`)
 	latency   = regexp.MustCompile(`^latency model .*$`)
@@ -326,16 +331,19 @@ func smallItems(r *knownRead, p profile, ls []string) {
 		if m := r.one("seacast-go kinds", sgKinds, ls, 0, n); m != nil {
 			r.add("the kinds line's votes", fmt.Sprintf("type %s on %s, %s+%s, %s groups", m[1], m[2], m[3], m[4], m[5]))
 		}
+		var c []string
 		if len(starts) > 0 {
 			last := slotHeader.FindStringSubmatch(ls[starts[len(starts)-1]])[1]
-			c, f := r.slotLine("counts", sgCounts, last, ls), r.slotLine("refusals", sgRefused, last, ls)
+			var f []string
+			c, f = r.slotLine("counts", sgCounts, last, ls), r.slotLine("refusals", sgRefused, last, ls)
 			if c != nil && f != nil {
 				r.add("at the last slot, since setup", fmt.Sprintf("violations %s, delivered on the kinds' gossipsub "+
-					"topics %s, OfferUnadmitted %s", c[2], c[3], f[2]))
+					"topics %s, OfferUnadmitted %s", c[2], c[4], f[2]))
 			}
 		}
+		// Either build's: the release's errors, or this build's count at the last slot, since setup.
 		some := "none"
-		if len(r.matches(noPeer, ls, 0, n)) > 0 {
+		if len(r.matches(noPeer, ls, 0, n)) > 0 || (c != nil && c[3] != "" && c[3] != "0") {
 			some = "some"
 		}
 		r.add("publishes admitted to no peer", some)

@@ -1,10 +1,11 @@
 Third-party notices
 
 Wavetank is licensed under the GNU General Public License, version 3 or later (COPYING). Its tree
-carries code that follows go-libp2p (2). Its binaries link three modified dependencies through forks
-that go.mod names: simnet (1), which Wavetank carried in its tree until v0.1.0, so its changes and
-license are listed here; and go-libp2p-pubsub (MIT and Apache-2.0) and go-waggle (MIT), whose
-changes are in their forks' histories and whose licenses come with their modules.
+carries code that follows go-libp2p (2), and a copy of go-waggle's woof package (3). Its binaries
+link three modified dependencies through forks that go.mod names: simnet (1), which Wavetank
+carried in its tree until v0.1.0, so its changes and license are listed here; and go-libp2p-pubsub
+(MIT and Apache-2.0) and go-waggle (MIT), whose changes are in their forks' histories and whose
+licenses come with their modules.
 
 
 1. simnet, through the fork github.com/cskiraly/simnet
@@ -85,3 +86,34 @@ x/simlibp2p/libp2p.go (github.com/libp2p/go-libp2p) step by step. go-libp2p's li
   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
   DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
   OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+3. woof, in internal/thirdparty/woof
+
+internal/thirdparty/woof is the woof package of go-waggle (github.com/sukunrt/go-waggle, branch
+woof, commit 4172edd5d9), an implementation of EIP-8529, Copyright (c) 2026 Sukun Tarachandani.
+Wavetank carries its two source files, woof.go and wire.go, unchanged, and its license beside them
+as internal/thirdparty/woof/LICENSE. The small-messages cell runs the aggregates on it under
+SMSG_WOOF_ENGINE=sukunrt. woof's license:
+
+  MIT License
+
+  Copyright (c) 2026 Sukun Tarachandani <sukun@sukun.dev>
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.

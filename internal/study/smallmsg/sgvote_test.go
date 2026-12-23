@@ -40,7 +40,7 @@ func TestSmallSGVoteKind(t *testing.T) {
 		t.Fatalf("a vote's frame is chunk %d of a group of type %d, want chunk 0 of the payload's", ch.Index, ch.Group.Type())
 	}
 	ch.Group = seacast.NewGroupID(smallSGTypeVote, ch.Group.Key(), ch.Group.Index())
-	a := smallSGPayloadLike{smallSGTypeVote}
+	a := smallSGPayloadLike{t: smallSGTypeVote}
 	att, pieces, ok := a.Write("", ch)
 	if !ok || len(att) != 0 {
 		t.Fatalf("a vote's chunk writes ok %v with a %d-byte attachment, want ok and none", ok, len(att))
@@ -149,7 +149,7 @@ func TestSmallSGVoteType(t *testing.T) {
 	if got := f.Family(ch.Group); got != 1 {
 		t.Fatalf("a vote of subnet 1 is of family %d, want 1", got)
 	}
-	a := smallSGPayloadLike{smallSGTypeVote}
+	a := smallSGPayloadLike{t: smallSGTypeVote}
 	att, pieces, ok := a.Write("", ch)
 	if !ok || len(att) != 0 {
 		t.Fatalf("a subnet-1 vote's chunk writes ok %v with a %d-byte attachment, want ok and none", ok, len(att))

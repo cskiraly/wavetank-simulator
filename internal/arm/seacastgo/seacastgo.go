@@ -31,7 +31,7 @@ import (
 // The payload on seacast-go's path: each node runs seacast-go's node through its gossipsub binding, attached to the
 // node's router with the router hooks, and the binding claims the payload's topic. The phase matcher excludes the
 // topic, so the phase path never runs it, and the fork's own SEACAST is not installed (the fork: the research branch
-// Wavetank grew in, README.md's Status). The type sits at the fork's v2 setting (seacastGoType below lists its
+// Wavetank grew in, CHANGELOG.md's v0.1.0). The type sits at the fork's v2 setting (seacastGoType below lists its
 // values), and the node at the same settings where seacast-go has them, at the gossipsub path's of payload-repair's
 // production node where it has no counterpart in the fork.
 
@@ -479,9 +479,12 @@ func (p *Path) NodeConfig(i, r, bps int) seacast.Config {
 // SEGMENT_SG_SRC_OFFERS_PUBLISH=1 it offers every chunk instead, and publish accepts that (Path.offersOnly).
 // SEGMENT_SG_SOURCE_POOL_LINKS=1 has a source with its own relations (the Waggle arm) offer to every link, a source's
 // choice (Config.SourcePoolLinks), where by default it offers to its out-pushees (seacast.md §4.7's source_pool).
+// SEGMENT_SG_SOURCE_OWES_REFUSED=1 has a source owe each chosen push its queue refuses as an offer to that peer,
+// inside its pool or not (Config.SourceOwesRefused), where by default a striping source forgets one outside the pool.
 // SEGMENT_SG_OFFER_GROUPS=<n> is the most groups whose offers a node keeps per peer (Config.OfferGroupsPerPeer): unset,
-// nodeConfig's 64; 0, no bound. seacast-go counts every group a peer's offers named within OfferTTL, where the spec's
-// MAX_PENDING_GROUPS counts only the groups not yet bound to an installed block (seacast-lite.md §8.2).
+// nodeConfig's 64; 0, no bound. seacast-go counts only the groups not yet bound to an installed block, those whose
+// gate is shut, as the spec's MAX_PENDING_GROUPS does (seacast-lite.md §8.2), and keeps every offer of a group whose
+// gate is open. Every type of Wavetank's arms is authenticable at once, so the bound never refuses an offer here.
 func seacastGoPullKnobs(cfg *seacast.Config, bps int) {
 	if n, err := strconv.Atoi(scenario.Getenv("SEGMENT_SG_OFFER_GROUPS")); err == nil && n >= 0 {
 		cfg.OfferGroupsPerPeer = n
@@ -496,6 +499,7 @@ func seacastGoPullKnobs(cfg *seacast.Config, bps int) {
 	cfg.SourceOffersPublish = scenario.Getenv("SEGMENT_SG_SRC_OFFERS_PUBLISH") == "1"
 	cfg.CancelClaimed = scenario.Getenv("SEGMENT_SG_CANCEL_CLAIMED") == "1"
 	cfg.SourcePoolLinks = scenario.Getenv("SEGMENT_SG_SOURCE_POOL_LINKS") == "1"
+	cfg.SourceOwesRefused = scenario.Getenv("SEGMENT_SG_SOURCE_OWES_REFUSED") == "1"
 	cfg.PushRebuilt = scenario.Getenv("SEGMENT_SG_REPAIR_PUSH") == "1" && scenario.Getenv("SEGMENT_SG_NO_REPAIR_PUSH") != "1"
 	if ref, err := strconv.Atoi(scenario.Getenv("SEGMENT_SG_WINDOW_REF_MBPS")); err == nil && ref > 0 && bps > 0 {
 		if refBps := ref * simlibp2p.OneMbps; bps < refBps {
@@ -514,6 +518,9 @@ func (p *Path) PullLine(t TB) string {
 	groups := "" // said only when set, so that a run without it keeps its line
 	if scenario.Getenv("SEGMENT_SG_OFFER_GROUPS") != "" {
 		groups = fmt.Sprintf("offer groups per peer %d (SEGMENT_SG_OFFER_GROUPS, 0 no bound); ", cfg.OfferGroupsPerPeer)
+	}
+	if cfg.SourceOwesRefused {
+		groups += "source owes refused pushes true (SEGMENT_SG_SOURCE_OWES_REFUSED); "
 	}
 	return groups + fmt.Sprintf("seacast-go pull rules: one ask per peer %v, ask cap %v (h %d), source offers at publish %v, "+
 		"push rebuilt %v, window reference %q Mbps, cancel claimed %v, source r %d, ask window %v, promise %v, source pool links %v; one-ask held %d, freed %d; "+

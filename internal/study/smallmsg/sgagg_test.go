@@ -97,6 +97,25 @@ func TestSmallSGAggregateRule(t *testing.T) {
 			t.Errorf("settled held %d, let go %d; want 2 and 0", a, b)
 		}
 	})
+	t.Run("no hold", func(t *testing.T) { // SMSG_SG_AGG_RULE=off: the groups that "covered never forwarded" holds go out
+		st := &smallSGAggStats{}
+		r := newSmallSGAggRule(one, st)
+		r.noHold = true
+		for i, set := range [][]uint64{*voteSet(0, 1), *voteSet(0), *voteSet(0, 1), *voteSet(0, 2)} {
+			g := aggGroup(i)
+			r.open(g, i, set)
+			if r.held(g) {
+				t.Fatalf("group %d held at its rank", i)
+			}
+			r.settle(g)
+			if r.held(g) {
+				t.Fatalf("group %d held after its level 2", i)
+			}
+		}
+		if n, h, s, l := st.ranked.Load(), st.heldAtRank.Load(), st.settledHeld.Load(), st.letGo.Load(); n != 4 || h != 0 || s != 0 || l != 0 {
+			t.Errorf("ranked %d, held at rank %d, settled held %d, let go %d; want 4, 0, 0, 0", n, h, s, l)
+		}
+	})
 }
 
 // TestSmallSGAggregateType is the known-answer test of the type's own part:

@@ -74,8 +74,12 @@ const smallSGTypeVote seacast.TypeID = 18
 // chunks of types 0 to 2 only: a chunk goes as the payload's chunk of the same group key, with no attachment, so it is
 // as many bytes on Waggle as the payload's chunk of the same data. The payload's group has index 0 (package wire
 // refuses another), so the chunk goes under index 0; the binding's frame carries the group, its index with it (the
-// votes' subnet), and Read puts it back. Every other message of the type is the binding's.
-type smallSGPayloadLike struct{ t seacast.TypeID }
+// votes' subnet), and Read puts it back. Every other message of the type is the binding's. With unit set, the type
+// sends whole messages (sgunit.go): each chunk goes in the simulation's own encoding, with no bound on its data.
+type smallSGPayloadLike struct {
+	t    seacast.TypeID
+	unit bool
+}
 
 var _ waggle.Attached = smallSGPayloadLike{}
 
@@ -87,7 +91,10 @@ func asPayload(c seacast.Chunk) seacast.Chunk {
 
 // Write is c as the payload's chunk: no attachment, and the encoding after its kind byte as the pieces. newSmallSG
 // encodes every chunk of the cell once, so a chunk that does not encode stops the cell before any is written.
-func (smallSGPayloadLike) Write(_ peer.ID, c seacast.Chunk) (attachment, pieces []byte, ok bool) {
+func (a smallSGPayloadLike) Write(_ peer.ID, c seacast.Chunk) (attachment, pieces []byte, ok bool) {
+	if a.unit {
+		return nil, smallSGUnitPieces(c), true
+	}
 	enc, err := wire.Encode(asPayload(c))
 	if err != nil || len(enc) < 2 {
 		return nil, nil, false
@@ -100,6 +107,10 @@ func (smallSGPayloadLike) Write(_ peer.ID, c seacast.Chunk) (attachment, pieces 
 func (a smallSGPayloadLike) Read(_ peer.ID, g seacast.GroupID, attachment, pieces []byte) (seacast.Chunk, bool, error) {
 	if len(attachment) != 0 {
 		return seacast.Chunk{}, false, fmt.Errorf("%w: type %d's chunk with an attachment", wire.ErrViolation, a.t)
+	}
+	if a.unit {
+		c, err := smallSGUnitChunk(g, pieces)
+		return c, err == nil, err
 	}
 	m, err := wire.DecodeBody(wire.KindPayloadChunk, pieces)
 	if err != nil {
@@ -120,8 +131,12 @@ func (smallSGPayloadLike) Offerable(seacast.GroupID) bool { return true }
 func (smallSGPayloadLike) Told(seacast.GroupID, peer.ID) {}
 
 // ChunkID is the payload's id of c, behind the type's byte, so that it never equals a payload chunk's, and behind the
-// group's index where that is not 0 (a vote's subnet), so that it never equals the same key's at another index.
+// group's index where that is not 0 (a vote's subnet), so that it never equals the same key's at another index. A
+// type that sends whole messages gives smallSGUnitID, since package wire can't encode their chunks.
 func (a smallSGPayloadLike) ChunkID(c seacast.Chunk) (string, error) {
+	if a.unit {
+		return smallSGUnitID(c), nil
+	}
 	id, err := wire.ChunkID(asPayload(c))
 	pre := []byte{byte(a.t)}
 	if i := c.Group.Index(); i != 0 {
@@ -153,13 +168,15 @@ func smallSGTopic(t seacast.TypeID) string { return fmt.Sprintf("seacast/%d", t)
 // heartbeat (their paced gossip and their beat's ticks, cell.SeacastGoPath.pace) in place of SEGMENT_GOSSIP_PACE's,
 // which also paces the fork's router (gossipsub.PaceOpts) and so can't be set beside the gs arm, SEGMENT_GOSSIP_PACE's
 // unset; and SMSG_SG_WOOF=1, the aggregates alone configured as WOOF, with SMSG_SG_WOOF_PUSH_PHASE_MS and
-// SMSG_SG_WOOF_REQUEST_DELAY_MS its network 2 timings (sgwoof.go).
+// SMSG_SG_WOOF_REQUEST_DELAY_MS its network 2 timings (sgwoof.go), and SMSG_WOOF_ENGINE=sukunrt, which runs them on
+// sukunrt's woof package in place of the binding, with SMSG_WOOF_STOPFETCH (sgsukun.go, sgsukunstop.go).
 func smallSGKindsFromEnv(t cell.TB, cfg *smallConfig, armName string) {
 	t.Helper()
 	names := scenario.Getenv("SMSG_SG_KINDS")
 	if names == "" {
 		for _, k := range []string{"SMSG_SG_FANIN", "SMSG_SG_SENDQ", "SMSG_SG_STRIPE_MBPS", "SMSG_SG_GOSSIP_PACE", "SMSG_SG_WOOF",
-			"SMSG_SG_WOOF_PUSH_PHASE_MS", "SMSG_SG_WOOF_REQUEST_DELAY_MS"} {
+			"SMSG_SG_WOOF_PUSH_PHASE_MS", "SMSG_SG_WOOF_REQUEST_DELAY_MS", "SMSG_WOOF_ENGINE", "SMSG_WOOF_STOPFETCH", "SMSG_SG_R",
+			"SMSG_SG_R_FAST", "SMSG_SG_FAST_MBPS", "SMSG_SG_AGG_RULE"} {
 			if scenario.Getenv(k) != "" {
 				t.Fatalf("%s is a setting of SMSG_SG_KINDS' kinds, and needs it", k)
 			}
@@ -217,8 +234,8 @@ func smallSGKindsFromEnv(t cell.TB, cfg *smallConfig, armName string) {
 	if len(bgNames) > 0 {
 		smallKindMatch(t, *cfg, strings.Join(bgNames, ","), "SMSG_SG_KINDS") // each one of SMSG_BG's kinds, once
 	}
-	// The checks against the old fork's knobs (SMSG_SEG_KINDS, SMSG_SEG_HEADER, SMSG_SEG_IGNORE, SMSG_EXPIRE) went with
-	// them: TestSmallMessages refuses those knobs before it calls this (smallOldForkKnobs).
+	// The checks against the old fork's knobs (SMSG_SEG_KINDS, SMSG_SEG_HEADER, SMSG_SEG_IGNORE) went with them:
+	// TestSmallMessages refuses those knobs before it calls this (smallOldForkKnobs). SMSG_EXPIRE is read below.
 	cfg.sgKinds = map[string]bool{}
 	for _, name := range strings.Split(names, ",") {
 		if _, ok := smallSGTypes[name]; !ok {
@@ -235,13 +252,33 @@ func smallSGKindsFromEnv(t cell.TB, cfg *smallConfig, armName string) {
 		cfg.sgKinds[name] = true
 	}
 	smallSGWoofFromEnv(t, cfg, names)
+	// SMSG_EXPIRE drops seacast-go's kinds at its nodes (sgunit.go); newSmallSG reads it again for its timers.
+	if _, err := smallSGExpireFromEnv(scenario.Getenv, cfg.sgKinds); err != nil {
+		t.Fatal(err)
+	}
+	if cfg.sgSukun && scenario.Getenv("SMSG_EXPIRE") != "" {
+		t.Fatal("SMSG_EXPIRE drops kinds at seacast-go's nodes, which SMSG_WOOF_ENGINE=sukunrt doesn't run")
+	}
+	off, err := smallSGAggRuleFromEnv(scenario.Getenv, cfg.sgKinds, cfg.sgSukun)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.sgAggRuleOff = off
+	sc, err := smallSGSeacastFromEnv(scenario.Getenv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := smallSGSeacastCheck(sc, armName, cfg.sgWoof, cfg.sgKinds, scenario.Getenv); err != nil {
+		t.Fatal(err)
+	}
+	cfg.sgSeacast = sc
 	if err := smallSGArmCheck(scenario.Getenv, armName, cfg.sgWoof); err != nil {
 		t.Fatal(err)
 	}
-	if len(cfg.sgKinds) == 1 && !cfg.sgKinds["payload"] && !cfg.sgWoof {
-		// A lone type runs only without relations (seacast.Config.LoneType), which the WOOF arm alone sets.
+	if len(cfg.sgKinds) == 1 && !cfg.sgKinds["payload"] && !cfg.sgWoof && sc == nil {
+		// A lone type runs only without relations (seacast.Config.LoneType), which the WOOF arm and the SEACAST row set.
 		t.Fatalf("SMSG_SG_KINDS: %s alone; the Waggle binding runs a type other than the payload alone only without relations "+
-			"(SMSG_SG_WOOF)", names)
+			"(SMSG_SG_WOOF, or SMSG_SG_R beside the whole arm)", names)
 	}
 }
 
@@ -249,13 +286,13 @@ func smallSGKindsFromEnv(t cell.TB, cfg *smallConfig, armName string) {
 // woof SMSG_SG_WOOF's value; nil if it can. It runs beside two arms:
 //   - the phase arm with structured ids (SEGMENT_STRUCTURED_IDS), as its cells have always run. The kinds' prefix no
 //     longer needs them; the requirement stays so that no phase cell changes;
-//   - the whole arm as stock gossipsub (the gs arm), with Prysm's message ids and the WOOF arm alone, every other kind
-//     running as stock gossipsub.
+//   - the whole arm as stock gossipsub (the gs arm), with Prysm's message ids and the WOOF arm or the SEACAST row
+//     (SMSG_SG_R, sgseacast.go), every other kind running as stock gossipsub.
 //
 // Either way the kinds' frames carry the structured prefix their groups come from (workload.PutPrefixes). Beside the
-// whole arm only the WOOF arm runs, since every other seacast-go setting takes the node's push degree, and the whole
-// arm gives none (cell.MeshVariant.PushDegree: 0). SEGMENT_WHOLE_PHASE_R and SMSG_T0_KINDS would make it one of the t0
-// arms.
+// whole arm only those two run, since every other seacast-go setting takes the node's push degree, and the whole arm
+// gives none (cell.MeshVariant.PushDegree: 0): the WOOF arm sets its own, and the SEACAST row takes SMSG_SG_R's.
+// SEGMENT_WHOLE_PHASE_R and SMSG_T0_KINDS would make it one of the t0 arms.
 func smallSGArmCheck(getenv func(string) string, armName string, woof bool) error {
 	ids := getenv("SEGMENT_STRUCTURED_IDS") != ""
 	switch armName {
@@ -267,9 +304,9 @@ func smallSGArmCheck(getenv func(string) string, armName string, woof bool) erro
 		if ids {
 			return errors.New("SMSG_SG_KINDS beside the whole arm keeps Prysm's message ids: unset SEGMENT_STRUCTURED_IDS")
 		}
-		if !woof {
-			return errors.New("SMSG_SG_KINDS beside the whole arm runs the WOOF arm alone (SMSG_SG_WOOF=1): the other " +
-				"seacast-go settings take the node's push degree, which the whole arm doesn't give")
+		if !woof && getenv("SMSG_SG_R") == "" {
+			return errors.New("SMSG_SG_KINDS beside the whole arm runs the WOOF arm (SMSG_SG_WOOF=1) or the SEACAST row " +
+				"(SMSG_SG_R): the other seacast-go settings take the node's push degree, which the whole arm doesn't give")
 		}
 		for _, k := range []string{"SEGMENT_WHOLE_PHASE_R", "SMSG_T0_KINDS"} {
 			if getenv(k) != "" {
@@ -283,7 +320,7 @@ func smallSGArmCheck(getenv func(string) string, armName string, woof bool) erro
 }
 
 // smallSGShapes checks that every kind of SMSG_SG_KINDS has its shape in SMSG_SEG_SHAPES, that the columns' is
-// smallSGColumnShape, and that the aggregates' under SMSG_SG_WOOF is smallSGWoofShape. The votes have theirs by their
+// smallSGColumnShape or the whole column's smallSGUnitShape, and that the aggregates' under SMSG_SG_WOOF is smallSGWoofShape. The votes have theirs by their
 // cut, one uncoded chunk, and need none.
 func smallSGShapes(t cell.TB, cfg smallConfig) {
 	t.Helper()
@@ -294,9 +331,9 @@ func smallSGShapes(t cell.TB, cfg smallConfig) {
 		if cfg.segShapes[name].K == 0 {
 			t.Fatalf("SMSG_SG_KINDS: %s needs its shape in SMSG_SEG_SHAPES", name)
 		}
-		if name == "columns" && cfg.segShapes[name] != smallSGColumnShape {
-			t.Fatalf("SMSG_SG_KINDS: the columns' shape is %s; on seacast-go a column is the spec's %s, 21 cells and no parity",
-				cfg.segShapes[name], smallSGColumnShape)
+		if name == "columns" && cfg.segShapes[name] != smallSGColumnShape && cfg.segShapes[name] != smallSGUnitShape {
+			t.Fatalf("SMSG_SG_KINDS: the columns' shape is %s; on seacast-go a column is the spec's %s, 21 cells and no parity, "+
+				"or %s, the whole column as one chunk (sgunit.go)", cfg.segShapes[name], smallSGColumnShape, smallSGUnitShape)
 		}
 		if name == "aggregates" && cfg.sgWoof && cfg.segShapes[name] != smallSGWoofShape {
 			t.Fatalf("SMSG_SG_WOOF: the aggregates' shape is %s; WOOF's is %s, EIP-8529's TOTAL_PROOF_CHUNKS and no parity",
@@ -368,13 +405,25 @@ type smallSG struct {
 	voteJoinsOf []smallSGJoins
 
 	// The aggregates, when SMSG_SG_KINDS names them (nil: not): each node's type with its rule (sgagg.go),
-	// and the rules' counts over every node.
-	aggs     []*smallSGAggregate
-	aggStats smallSGAggStats
+	// and the rules' counts over every node. aggNoHold is SMSG_SG_AGG_RULE=off: every node's rule holds nothing.
+	aggs      []*smallSGAggregate
+	aggStats  smallSGAggStats
+	aggNoHold bool
 	// woof is the WOOF arm's checks, with its ask window, under SMSG_SG_WOOF (nil: not; sgwoof.go), and
 	// woofChunkBytes the aggregates' largest chunk's data bytes, which the setup line names beside the window's.
 	woof           *smallSGWoofDiag
 	woofChunkBytes int
+	// sk is sukunrt's woof package carrying the aggregates in place of the binding, under SMSG_WOOF_ENGINE=sukunrt (nil:
+	// not; sgsukun.go). With it no binding starts, and woof and aggs stay nil.
+	sk *smallSGSukun
+	// seacast is the SEACAST row's push degrees beside the whole arm, under SMSG_SG_R (nil: not; sgseacast.go).
+	seacast *smallSGSeacast
+	// unit is the types that send whole messages, one chunk each in the simulation's own encoding (sgunit.go; nil:
+	// none), and frameLen the longest frame such a chunk makes, every node's waggle.Config.MaxFrameLen (0: the
+	// binding's default). expiry is SMSG_EXPIRE's drop (nil: none).
+	unit     map[seacast.TypeID]bool
+	frameLen int
+	expiry   *smallSGExpiry
 
 	// Each node's settings (opts), and from setup its Waggle, binding and their stops, written by its partition.
 	cfgs       []waggle.Config
@@ -395,6 +444,10 @@ type smallSG struct {
 	seen                                                       []map[cell.SeacastGoChunkKey]bool
 	violations, chunksRead, dups, bytesRead, ctrl, ctrlBytes   atomic.Int64
 	sentChunks, sent, routerPath, published, admitted, refused atomic.Int64
+
+	// The messages whose publish no peer admitted at a node with links (publishResult), in the order they came.
+	noPeerMu sync.Mutex
+	noPeer   []int
 }
 
 // smallSGJoins is one node's column JOIN as its peers keep it: how many peers keep one, the first's interest and count,
@@ -444,7 +497,7 @@ func newSmallSG(t cell.TB, cfg smallConfig, w *smallWorkload, rec *smallRecords,
 		return nil
 	}
 	sg := &smallSG{cp: seacastgo.New(t, n, cell.SeacastGoEnvOf(t)), w: w, rec: rec, own: own, tracers: tracers, n: n, seed: seed,
-		fanIn: cfg.sgFanIn, sendQ: cfg.sgSendQ, stripe: cfg.sgStripe, first: make([][]atomic.Int64, n),
+		fanIn: cfg.sgFanIn, sendQ: cfg.sgSendQ, stripe: cfg.sgStripe, seacast: cfg.sgSeacast, first: make([][]atomic.Int64, n),
 		chunks: make([][]seacast.Chunk, len(w.msgs)), groupOf: map[seacast.GroupID]int{},
 		cfgs: make([]waggle.Config, n), born: make([]time.Time, n), offersOnly: make([]bool, n), ws: make([]*gw.Waggle, n),
 		bindings: make([]*waggle.Binding, n), stops: make([]func(), n), parts: make([]*smallSGPart, max(parts, 1)),
@@ -457,11 +510,21 @@ func newSmallSG(t cell.TB, cfg smallConfig, w *smallWorkload, rec *smallRecords,
 		}
 	}
 	slices.Sort(sg.types)
-	if slices.Contains(sg.types, smallSGTypeAggregate) {
+	sg.unit = smallSGUnitTypes(cfg)
+	if at, err := smallSGExpireFromEnv(scenario.Getenv, cfg.sgKinds); err != nil {
+		t.Fatal(err)
+	} else if at != nil {
+		sg.expiry = &smallSGExpiry{at: at}
+	}
+	if slices.Contains(sg.types, smallSGTypeAggregate) && !cfg.sgSukun { // EIP-8529 has no aggregate rule
 		sg.aggs = make([]*smallSGAggregate, n)
 		aggSet := func(k int) *[]uint64 { return rec.aggSet[k].Load() }
+		sg.aggNoHold = cfg.sgAggRuleOff
 		for i := range n {
-			sg.aggs[i] = newSmallSGAggregate(newSmallSGAggRule(smallSGAggCommittee(w), &sg.aggStats), sg.groupOf, aggSet)
+			rule := newSmallSGAggRule(smallSGAggCommittee(w), &sg.aggStats)
+			rule.noHold = cfg.sgAggRuleOff
+			sg.aggs[i] = newSmallSGAggregate(rule, sg.groupOf, aggSet)
+			sg.aggs[i].unit = sg.unit[smallSGTypeAggregate]
 		}
 	}
 	for i := range n {
@@ -520,9 +583,23 @@ func newSmallSG(t cell.TB, cfg smallConfig, w *smallWorkload, rec *smallRecords,
 			if err != nil {
 				t.Fatalf("SMSG_SG_KINDS: message %d's frame %d: %v", k, i, err)
 			}
-			switch ty {
-			case seacast.TypePayload:
-			case seacast.TypeColumn:
+			switch {
+			case sg.unit[ty] && ty == seacast.TypeColumn:
+				// A whole column (sgunit.go): one chunk of the column's 21 cells, filled from the frame's data (cut or
+				// zero-padded to them), and their 48 B proofs, under the group of column w.subnet[k].
+				sg.cellFrom += len(ch.Data)
+				switch whole := smallSGColumnCells * wire.BytesPerCell; {
+				case len(ch.Data) > whole:
+					sg.cellCut++
+				case len(ch.Data) < whole:
+					sg.cellPadded++
+				}
+				ch = smallSGWholeColumn(ch, ty, uint16(w.subnet[k])) // lint:ignore uintcast -- a topic below 128.
+			case sg.unit[ty]:
+				// A whole message of a payload-like type, or of the payload itself, in the simulation's own encoding.
+				ch.Group = seacast.NewGroupID(ty, ch.Group.Key(), ch.Group.Index())
+			case ty == seacast.TypePayload:
+			case ty == seacast.TypeColumn:
 				// The spec's cell chunk of column w.subnet[k]: the group is the message's key at the column's index, the
 				// cell 2,048 B filled from the frame's data (cut or zero-padded to the cell), the proof 48 B of zeros.
 				cell := make([]byte, wire.BytesPerCell)
@@ -546,9 +623,12 @@ func newSmallSG(t cell.TB, cfg smallConfig, w *smallWorkload, rec *smallRecords,
 					idx = uint16(w.subnet[k]) // lint:ignore uintcast -- a subnet below 65,536. The vote's family (smallSGVoteType).
 				}
 				ch.Group = seacast.NewGroupID(ty, ch.Group.Key(), idx)
-				if _, _, ok := (smallSGPayloadLike{ty}).Write("", ch); !ok {
+				if _, _, ok := (smallSGPayloadLike{t: ty}).Write("", ch); !ok {
 					t.Fatalf("SMSG_SG_KINDS: message %d's frame %d does not encode as the payload's chunk", k, i)
 				}
+			}
+			if sg.unit[ty] {
+				sg.frameLen = max(sg.frameLen, 1+len(smallSGUnitPieces(ch))) // the kind byte and the pieces
 			}
 			if ch.Index != uint32(i) || (i > 0 && ch.Group != cs[0].Group) { // lint:ignore uintcast -- an index below 256.
 				t.Fatalf("SMSG_SG_KINDS: message %d's frame %d is chunk %d of another group", k, i, ch.Index)
@@ -566,7 +646,20 @@ func newSmallSG(t cell.TB, cfg smallConfig, w *smallWorkload, rec *smallRecords,
 		}
 		sg.chunks[k], sg.groupOf[cs[0].Group] = cs, k
 	}
-	if cfg.sgWoof {
+	if cfg.sgSukun {
+		// sukunrt's woof package carries the aggregates (sgsukun.go), each one's proof the cut's chunks in order: no
+		// binding, so neither the WOOF arm's checks of its writes nor a seacast-go source that stripes.
+		data := make([][][]byte, len(sg.chunks))
+		for k, cs := range sg.chunks {
+			for _, ch := range cs {
+				data[k] = append(data[k], ch.Data)
+			}
+		}
+		sg.sk, sg.stripe = newSmallSGSukun(data, n, w.perSlot, smallSGWoofTimes{cfg.sgWoofPush, cfg.sgWoofDelay}, cfg.slot), -1
+		if cfg.sgSukunStop {
+			sg.sk.sf = newSmallSGSukunStop(sg.sk, n, smallSGAggCommittee(w), func(k int) *[]uint64 { return rec.aggSet[k].Load() }, rec.arr)
+		}
+	} else if cfg.sgWoof {
 		// The window comes from the chunk ceiling pq-silver gives seacast-rs's woof(chunk_bytes), not from these chunks,
 		// whose largest the setup line names; the source doesn't stripe (SMSG_SG_STRIPE_MBPS is refused).
 		for k := range sg.chunks {
@@ -605,8 +698,12 @@ func (sg *smallSG) setPace(k int) {
 	}
 }
 
-// kindsLine says which kinds go on seacast-go, their types, shapes and topics, and the nodes' settings.
+// kindsLine says which kinds go on seacast-go, their types, shapes and topics, and the nodes' settings; under
+// SMSG_WOOF_ENGINE, the engine's line.
 func (sg *smallSG) kindsLine() string {
+	if sg.sk != nil {
+		return sg.sk.kindsLine()
+	}
 	var kinds []string
 	for c, kd := range sg.w.kinds {
 		if !kd.sg {
@@ -625,18 +722,37 @@ func (sg *smallSG) kindsLine() string {
 		ty := smallSGTypes[kd.spec.name]
 		s := fmt.Sprintf("%s as type %d on Waggle topic %q, %s (%d groups, %.1f chunks of %.0f B data mean a group, arriving at %d)",
 			kd.spec.name, ty, smallSGTopic(ty), kd.shape, msgs, float64(chunks)/float64(max(msgs, 1)), float64(data)/float64(max(chunks, 1)), kd.shape.K)
-		if ty == seacast.TypeColumn {
+		switch {
+		case ty == seacast.TypeColumn && sg.unit[ty]:
+			s += fmt.Sprintf(" as whole columns, each one chunk of %d cells of %d B and a %d B proof each in the simulation's own encoding, "+
+				"%d families, filled from frames of %.1f B data mean (%d cut to the cells, %d padded)", smallSGColumnCells, wire.BytesPerCell,
+				wire.KZGProofLen, sg.colTopics, float64(sg.cellFrom)/float64(max(chunks, 1)), sg.cellCut, sg.cellPadded)
+		case ty == seacast.TypeColumn:
 			s += fmt.Sprintf(" as the spec's cell chunks, %d families, filled from frames of %.1f B data mean (%d cut to the cell, %d padded)",
 				sg.colTopics, float64(sg.cellFrom)/float64(max(chunks, 1)), sg.cellCut, sg.cellPadded)
+		case sg.unit[ty]:
+			s += " as whole messages, one chunk each in the simulation's own encoding"
 		}
 		if ty == smallSGTypeVote {
 			s += fmt.Sprintf(", %d families (the subnets), each node custodying the subnets it is a member of", sg.voteFams)
+		}
+		if kd.spec.slots != nil {
+			s += fmt.Sprintf(", sent in slots %s only (its groups are built for every slot)", smallSlotsList(kd.spec.slots))
 		}
 		kinds = append(kinds, s)
 	}
 	nodes := "each node one binding with its own relations at the mesh's sizes, the Q6 arm's node settings at the node's push degree"
 	if sg.woof != nil {
 		nodes = "each node one binding without relations, the Q6 arm's node settings as WOOF sets them (the next line)"
+	}
+	if sg.seacast != nil {
+		nodes = "each node one binding without relations, the Q6 arm's node settings at the SEACAST row's push degrees (the next line)"
+	}
+	if sg.aggNoHold { // only then, so that the line of every cell with the hold stays as it was
+		nodes += "; the aggregates with " + sg.aggRuleWords()
+	}
+	if sg.frameLen > 0 { // only with whole messages, so that every other cell's line stays as it was
+		nodes += fmt.Sprintf("; each binding reads frames up to %d B, the longest whole message's (waggle.Config.MaxFrameLen)", sg.frameLen)
 	}
 	pace := "gossip unpaced, a beat a heartbeat (no SMSG_SG_GOSSIP_PACE or SEGMENT_GOSSIP_PACE)"
 	if sg.cp.Pace > 0 {
@@ -669,8 +785,12 @@ func smallSGBeatWords() string {
 // stripes says whether a node at uplink bps stripes its source's pushes (seacast.Config.Stripe).
 func (sg *smallSG) stripes(bps int) bool { return sg.stripe >= 0 && bps >= sg.stripe }
 
-// stripeLine says at which uplink a node's source stripes, and which nodes do, by their uplinks.
+// stripeLine says at which uplink a node's source stripes, and which nodes do, by their uplinks; "" under
+// SMSG_WOOF_ENGINE, which has no seacast-go source.
 func (sg *smallSG) stripeLine(uplinks []int) string {
+	if sg.sk != nil {
+		return ""
+	}
 	from := "the spec's STRIPE_UPLINK, SMSG_SG_STRIPE_MBPS unset"
 	if v := scenario.Getenv("SMSG_SG_STRIPE_MBPS"); v != "" {
 		from = "SMSG_SG_STRIPE_MBPS=" + v
@@ -708,9 +828,17 @@ func (sg *smallSG) stripeLine(uplinks []int) string {
 
 // opts keeps node i's binding settings at push degree r and uplink bps, at its router's making (perNodeOpts, in its
 // partition's bubble): the router runs no hooks, and its heartbeat's grid starts now. Under SMSG_SG_WOOF the node
-// settings are then the WOOF arm's (smallSGWoofConfig), and the writer's SendOnce is on.
+// settings are then the WOOF arm's (smallSGWoofConfig), and the writer's SendOnce is on. Under SMSG_WOOF_ENGINE the
+// node has no binding, and its woof settings are made at setup (smallSGSukunConfig). Under SMSG_SG_R (the SEACAST
+// row, sgseacast.go) r is the row's degree at bps in place of the arm's, and the node runs without relations.
 func (sg *smallSG) opts(i, r, bps int) {
 	sg.born[i] = time.Now()
+	if sg.sk != nil {
+		return
+	}
+	if sg.seacast != nil {
+		r = sg.seacast.degree(bps) // the whole arm gives none
+	}
 	cfg := sg.cp.NodeConfig(i, r, bps)
 	cfg.Stripe = sg.stripes(bps)
 	reg := smallSGRegistry{sg}
@@ -724,6 +852,9 @@ func (sg *smallSG) opts(i, r, bps int) {
 	if sg.woof != nil {
 		smallSGWoofConfig(&nc, &wc, sg.woof.window, sg.woof.times)
 		wc.Popped = sg.woof.popHook(i, sg.messageOf, func(k int) int { return sg.w.pub[k] })
+	}
+	if sg.seacast != nil {
+		nc.Relations = false // the lone type: every link joined, a relation both ways (seacast.Config.LoneType)
 	}
 	sg.offersOnly[i] = nc.SourceOffersPublish && nc.SourceR == 0 && nc.RNode == 0 // Publish's r: SourceR, else RNode
 	if sg.colKind > 0 {
@@ -742,13 +873,14 @@ func (sg *smallSG) opts(i, r, bps int) {
 			Events:      func(e seacast.NodeEvent) { sg.event(i, e) },
 			Decode:      true,
 		},
-		Types:     slices.Clone(sg.types),
-		SendQueue: sg.sendQ,
-		Attached:  sg.attached(i),
-		TopicName: smallSGTopic,
-		Read:      func(p peer.ID, m wire.Message, op *pb.ObjectPieces) { sg.read(i, p, m, op) },
-		Written:   func(p peer.ID, cs []driver.WrittenChunk) { sg.wrote(i, p, cs) },
-		Violation: func(peer.ID, error) { sg.violations.Add(1) },
+		Types:       slices.Clone(sg.types),
+		SendQueue:   sg.sendQ,
+		Attached:    sg.attached(i),
+		TopicName:   smallSGTopic,
+		Read:        func(p peer.ID, m wire.Message, op *pb.ObjectPieces) { sg.read(i, p, m, op) },
+		Written:     func(p peer.ID, cs []driver.WrittenChunk) { sg.wrote(i, p, cs) },
+		Violation:   func(peer.ID, error) { sg.violations.Add(1) },
+		MaxFrameLen: sg.frameLen, // 0 without whole messages: the binding's wire.MaxFrameLen
 	}
 }
 
@@ -768,10 +900,12 @@ func (sg *smallSG) voteConfig(nc *seacast.Config, i int) {
 
 // attached is node i's binding's attached types: every type of the cell but the payload and the columns (whose cell
 // chunks package wire encodes), each payload-like, the aggregates node i's own type with its rule; nil without one.
+// The payload and the columns are attached too where they send whole messages (sgunit.go), as are the types that send
+// them.
 func (sg *smallSG) attached(i int) map[seacast.TypeID]waggle.Attached {
 	var m map[seacast.TypeID]waggle.Attached
 	for _, ty := range sg.types {
-		if ty == seacast.TypePayload || ty == seacast.TypeColumn {
+		if (ty == seacast.TypePayload || ty == seacast.TypeColumn) && !sg.unit[ty] {
 			continue
 		}
 		if m == nil {
@@ -781,7 +915,7 @@ func (sg *smallSG) attached(i int) map[seacast.TypeID]waggle.Attached {
 			m[ty] = sg.aggs[i]
 			continue
 		}
-		m[ty] = smallSGPayloadLike{ty}
+		m[ty] = smallSGPayloadLike{t: ty, unit: sg.unit[ty]}
 	}
 	return m
 }
@@ -995,6 +1129,8 @@ func smallSGPartOf(nw *network.Network) int {
 // runs the same waits, so that each reaches the slots at the same virtual instant; a link that is not up by then
 // fails the cell. The waits are padded to a whole number of router heartbeats (smallSGBeatPad), which keeps each
 // router's phase against the slots as in the same cell without SMSG_SG_KINDS, which runs the same steps before setup.
+// Under SMSG_WOOF_ENGINE each node gets a woof node on its go-waggle in place of the binding, and the woof nodes start
+// once the links are up, with their slots counted from setup's end.
 func (sg *smallSG) setup(t cell.TB, nw *network.Network) {
 	t.Helper()
 	start := time.Now()
@@ -1002,6 +1138,8 @@ func (sg *smallSG) setup(t cell.TB, nw *network.Network) {
 	pp := &smallSGPart{}
 	pp.ctx, pp.cancel = context.WithCancel(context.Background())
 	sg.parts[part] = pp
+	// The first slot's start, setup's end: the slots of sukunrt's woof package count from it.
+	genesis := start.Add(smallSGSetupWaits + smallSGBeatPad(smallSGSetupWaits, sg.cp.HB))
 	time.Sleep(seacastgo.WaggleIdentify)
 	sg.idxOnce.Do(func() {
 		sg.idx = make(map[peer.ID]int, nw.Len())
@@ -1032,7 +1170,7 @@ func (sg *smallSG) setup(t cell.TB, nw *network.Network) {
 		if !nw.Owns(i) {
 			continue
 		}
-		gwi := gw.NewWaggle(gw.WithOutboundSendStreams())
+		gwi := smallSGWaggle(sg.sk != nil) // the stream mode: the engine's is go-waggle's default (smallSGWaggle)
 		stop, err := wlibp2p.ConfigureHost(gwi, h)
 		if err != nil {
 			t.Fatalf("SMSG_SG_KINDS: node %d: setting Waggle up: %v", i, err)
@@ -1042,6 +1180,15 @@ func (sg *smallSG) setup(t cell.TB, nw *network.Network) {
 	time.Sleep(seacastgo.WaggleAdd)
 	for i, h := range nw.Hosts {
 		if !nw.Owns(i) {
+			continue
+		}
+		if sg.sk != nil {
+			// sukunrt's woof package on the node's go-waggle in place of the binding, started after the links' check.
+			tap := smallSGSukunTap{first: sg.first[i], own: sg.own[i], tracer: sg.tracers[i], kind: sg.w.kind, pub: sg.w.pub,
+				later: sg.rec.later}
+			if err := sg.sk.add(i, sg.ws[i], genesis, sg.rec, tap); err != nil {
+				t.Fatalf("SMSG_WOOF_ENGINE: node %d's topic: %v", i, err)
+			}
 			continue
 		}
 		b, err := waggle.New(h, sg.ws[i], sg.cfgs[i])
@@ -1058,7 +1205,13 @@ func (sg *smallSG) setup(t cell.TB, nw *network.Network) {
 	up := 0
 	for i := range want {
 		have := map[peer.ID]bool{}
-		for _, q := range sg.bindings[i].Peers() {
+		var peers []peer.ID
+		if sg.sk != nil {
+			peers = sg.sk.peers(i) // the topic's peers with a stream to send on, read before the node starts
+		} else {
+			peers = sg.bindings[i].Peers()
+		}
+		for _, q := range peers {
 			have[q] = true
 		}
 		for _, q := range want[i] {
@@ -1071,6 +1224,12 @@ func (sg *smallSG) setup(t cell.TB, nw *network.Network) {
 	}
 	if up != sg.links[part] {
 		t.Fatalf("SMSG_SG_KINDS: partition %d: %d of %d links up after %v", part, up, sg.links[part], seacastgo.WaggleLinks)
+	}
+	if sg.sk != nil {
+		// Every link is up before a woof node starts: its first look at the topic's peers finds them all, so none is a peer
+		// it adds after the peer's announcement.
+		sg.linksUp[part] = up
+		sg.sk.start(nw.Owns)
 	}
 	time.Sleep(seacastgo.WaggleRelations)
 	if d := time.Since(start); d != smallSGSetupWaits {
@@ -1127,8 +1286,18 @@ func (sg *smallSG) advance(t cell.TB, nw *network.Network, s int) {
 	}
 }
 
-// publish publishes message k's group at node pub through its binding's driver.
+// publish publishes message k's group at node pub through its binding's driver, or under SMSG_WOOF_ENGINE its
+// aggregate through the node's woof node.
 func (sg *smallSG) publish(ctx context.Context, k, pub int) error {
+	if sg.sk != nil {
+		sg.published.Add(1)
+		if err := sg.sk.publish(k, pub); err != nil {
+			sg.refused.Add(1)
+			return fmt.Errorf("SMSG_WOOF_ENGINE: message %d's publish at node %d: %w", k, pub, err)
+		}
+		sg.admitted.Add(1)
+		return nil
+	}
 	col := sg.colReads != nil && sg.w.kind[k] == sg.colKind
 	if col { // the cutoff before any chunk leaves, so that every read of the column finds it
 		sg.colCut[k].Store(sg.rec.pub[k].Load() - int64(sg.w.offset[k]) + int64(sg.w.kinds[sg.colKind].spec.cutoff))
@@ -1147,13 +1316,20 @@ func (sg *smallSG) publish(ctx context.Context, k, pub int) error {
 	if col {
 		sg.colAdmitted[k].Store(int64(res.PeersAdmitted))
 	}
-	return sg.publishResult(k, pub, res)
+	linked := res.PeersAdmitted > 0 || len(sg.bindings[pub].Peers()) > 0
+	return sg.publishResult(k, pub, res, linked)
 }
 
 // publishResult counts node pub's publish of message k by its result, marks the message published for the WOOF arm's
 // checks once it isn't refused, and returns the release's error: a refused publish, or one admitted to no peer by a
-// node that pushes. The release reports it (t.Errorf) and ends; the cell goes on.
-func (sg *smallSG) publishResult(k, pub int, res seacast.PublishResult) error {
+// node that pushes and has no link (linked false). The release reports an error (t.Errorf) and ends; the cell goes on.
+//
+// A publish no peer admitted at a node with links is no error. seacast-go returns it as PublishNoPeer: the node holds
+// the chunks, and may still send their holding or offers; a push its writer refused is owed to that peer as an offer.
+// It is counted for the slot's seacast-go line (noPeer). In one run of four slots at 1,000 nodes, the column source's
+// publish of one of its 128 columns was admitted to no peer, and every member still had the column 555 ms after its
+// release.
+func (sg *smallSG) publishResult(k, pub int, res seacast.PublishResult, linked bool) error {
 	sg.published.Add(1)
 	if res.Refused {
 		sg.refused.Add(1)
@@ -1163,16 +1339,25 @@ func (sg *smallSG) publishResult(k, pub int, res seacast.PublishResult) error {
 		sg.woof.published[k].Store(true)
 	}
 	if res.PeersAdmitted == 0 && !sg.offersOnly[pub] {
-		return fmt.Errorf("SMSG_SG_KINDS: message %d's publish admitted to no peer", k)
+		if !linked {
+			return fmt.Errorf("SMSG_SG_KINDS: message %d's publish admitted to no peer: node %d has no link", k, pub)
+		}
+		sg.noPeerMu.Lock()
+		sg.noPeer = append(sg.noPeer, k)
+		sg.noPeerMu.Unlock()
+		return nil
 	}
 	sg.admitted.Add(1)
 	return nil
 }
 
 // take reads the partition's links up and each of its nodes' relations by type, at a slot's end, before the slot's
-// report.
+// report. Under SMSG_WOOF_ENGINE it reads nothing: the links are setup's, and the woof nodes keep no relations.
 func (sg *smallSG) take(t cell.TB, nw *network.Network) {
 	t.Helper()
+	if sg.sk != nil {
+		return
+	}
 	part := smallSGPartOf(nw)
 	pp := sg.parts[part]
 	up := 0
@@ -1255,9 +1440,12 @@ func (sg *smallSG) takeColumns(t cell.TB, ctx context.Context, i int, b *waggle.
 }
 
 // line is the cell's seacast-go counts at slot s's end, over every partition: read in the slot's global step, after
-// every partition's take.
+// every partition's take. Under SMSG_WOOF_ENGINE it is the engine's line (sukunLine).
 func (sg *smallSG) line(t cell.TB, s int) string {
 	t.Helper()
+	if sg.sk != nil {
+		return sg.sukunLine(s)
+	}
 	up, links := 0, 0
 	for p := range sg.links {
 		up, links = up+sg.linksUp[p], links+sg.links[p]
@@ -1291,11 +1479,16 @@ func (sg *smallSG) line(t cell.TB, s int) string {
 	if sg.woof != nil {
 		pull = sg.woofCounts(t)
 	}
+	// A publish no peer admitted at a node with links is neither admitted nor refused: "admitted" keeps the value
+	// earlier builds printed, whose release failed on it.
+	sg.noPeerMu.Lock()
+	noPeer := slices.Sorted(slices.Values(sg.noPeer))
+	sg.noPeerMu.Unlock()
 	return fmt.Sprintf("seacast-go on Waggle, slot %d (counts since setup): links %d of %d up; relations min/mean/max: %s; violations %d; "+
-		"publishes %d, admitted %d, refused %d; chunks written %d (%d data bytes), read %d (%d data bytes), read again %d; control read %d (%d B); "+
+		"publishes %d, admitted %d, admitted to no peer %d %v, refused %d; chunks written %d (%d data bytes), read %d (%d data bytes), read again %d; control read %d (%d B); "+
 		"delivered on the kinds' gossipsub topics %d; writer fan-in %d, go-waggle queue to a peer on a topic %s; "+
 		"source sends by the stripe %d, by the plan %d; %s",
-		s+1, up, links, strings.Join(rels, "; "), sg.violations.Load(), sg.published.Load(), sg.admitted.Load(), sg.refused.Load(),
+		s+1, up, links, strings.Join(rels, "; "), sg.violations.Load(), sg.published.Load(), sg.admitted.Load(), len(noPeer), noPeer, sg.refused.Load(),
 		sg.sentChunks.Load(), sg.sent.Load(), sg.chunksRead.Load(), sg.bytesRead.Load(), sg.dups.Load(), sg.ctrl.Load(), sg.ctrlBytes.Load(),
 		sg.routerPath.Load(), sg.fanIn, sendQ, sg.cp.Total(t, "SourceStripe"), sg.cp.Total(t, "SourcePlan"), pull)
 }
@@ -1435,7 +1628,12 @@ func (sg *smallSG) diagLines(s, first int, slotStart time.Time) []string {
 	idx := seacastgo.CounterIndex()
 	srcs := map[int]bool{}
 	var none []int
+	sent := 0 // the columns sent this slot: slots= skips the others
 	for k := kFirst; k < kLast; k++ {
+		if sg.rec.skipped[k].Load() {
+			continue
+		}
+		sent++
 		srcs[sg.w.pub[k]] = true
 		if sg.rec.pub[k].Load() != 0 && sg.colAdmitted[k].Load() == 0 {
 			none = append(none, k)
@@ -1472,6 +1670,9 @@ func (sg *smallSG) diagLines(s, first int, slotStart time.Time) []string {
 	var class [3]int
 	var each []string
 	for k := kFirst; k < kLast; k++ {
+		if sg.rec.skipped[k].Load() {
+			continue // slots=: not sent in this slot, so no member misses it
+		}
 		rel := sg.rec.pub[k].Load()
 		var miss []string
 		for i := range sg.n {
@@ -1505,7 +1706,7 @@ func (sg *smallSG) diagLines(s, first int, slotStart time.Time) []string {
 	}
 	l2 := fmt.Sprintf("seacast-go missed columns, slot %d: %d of %d columns miss a member by the cutoff, %d pairs; by what "+
 		"the member read before the cutoff (chunks and offers from the source/from others): (i) no chunk and no offer %d, "+
-		"(ii) some offer %d, (iii) chunks and no offer %d", s+1, cols, kLast-kFirst, pairs, class[0], class[1], class[2])
+		"(ii) some offer %d, (iii) chunks and no offer %d", s+1, cols, sent, pairs, class[0], class[1], class[2])
 	if len(each) > 0 {
 		l2 += "; " + strings.Join(each, "; ")
 	}
@@ -1523,6 +1724,9 @@ func (sg *smallSG) indexLine(s, kFirst, kLast int, cutoff int64) string {
 	var class [4]int // H1, answer, ask, other
 	var each []string
 	for k := kFirst; k < kLast; k++ {
+		if sg.rec.skipped[k].Load() {
+			continue // slots=: not sent in this slot
+		}
 		rel := sg.rec.pub[k].Load()
 		full := uint32(1)<<sg.w.need[k] - 1
 		var heldAny, namedAny, askedAny uint32
@@ -1664,10 +1868,14 @@ func (sg *smallSG) firstLine(s int) string {
 		}
 		parts = append(parts, fmt.Sprintf("kind %s: %s", kd.spec.name, strings.Join(tiers, "; ")))
 	}
-	return fmt.Sprintf("seacast-go first chunks, slot %d: %s", s+1, strings.Join(parts, " | "))
+	head := "seacast-go first chunks"
+	if sg.sk != nil {
+		head = "sukunrt's woof first chunks"
+	}
+	return fmt.Sprintf("%s, slot %d: %s", head, s+1, strings.Join(parts, " | "))
 }
 
-// stop ends the partition's bindings and beats, then go-waggle on its hosts.
+// stop ends the partition's bindings and beats, or its woof nodes with their topics, then go-waggle on its hosts.
 func (sg *smallSG) stop(nw *network.Network) {
 	pp := sg.parts[smallSGPartOf(nw)]
 	if pp == nil {
@@ -1675,6 +1883,9 @@ func (sg *smallSG) stop(nw *network.Network) {
 	}
 	pp.cancel()
 	pp.runs.Wait()
+	if sg.sk != nil {
+		sg.sk.stop(nw.Owns) // each woof node with its topic, before go-waggle
+	}
 	for i := range sg.n {
 		if !nw.Owns(i) {
 			continue

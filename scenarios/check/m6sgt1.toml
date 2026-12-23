@@ -3,7 +3,7 @@
 # binding, each cut into chunks, with the memory savers on.
 #
 # One of the two cells of the check's sixth stage, which ran once after the restructuring, against v0.1.0,
-# at seed 1024 (README.md, "Status"). Made from the environment the check's runner hands the
+# at seed 1024 (CHANGELOG.md). Made from the environment the check's runner hands the
 # cell binary (wavetank convert). The runner also sets GODEBUG=disablethp=1 GOMAXPROCS=8 GOMEMLIMIT=262144MiB and
 # passes -test.timeout=120m.
 # It sets 8 more names that no code reads, left out here:

@@ -9,8 +9,8 @@ package smallmsg
 //   - the cell's setup through Run, up to a knob the cell refuses (SEGMENT_DIFFUSION, the guard), so that no
 //     case starts a network: the lines it logs and what it refuses first;
 //   - the lines the study prints from fixed inputs: the seacast-go kinds' line without kinds, the WOOF setup and slot
-//     lines, the stripe line, the WOOF window and the pace's check, the stagger's line and times, and the order's
-//     line and dump.
+//     lines, the stripe line, the WOOF window and the pace's check, the stagger's line and times, the order's line
+//     and dump, and sukunrt's woof package's kinds, setup, slot and own sends lines.
 //
 // Each environment's piece runs in a child test binary (TestSmallMsgGoldenChild), since a refusing piece stops its
 // test: the golden keeps each logged line without its file:line, which any edit may move. What needs a running cell
@@ -20,6 +20,7 @@ package smallmsg
 // go test -run '^TestSmallMsgGolden$' ./internal/study/smallmsg -update-goldens writes the file afresh.
 
 import (
+	"bytes"
 	"errors"
 	"flag"
 	"fmt"
@@ -36,7 +37,9 @@ import (
 	seacast "github.com/cskiraly/seacast-go"
 	"github.com/cskiraly/wavetank-simulator/internal/arm/seacastgo"
 	"github.com/cskiraly/wavetank-simulator/internal/cell"
+	"github.com/cskiraly/wavetank-simulator/internal/report"
 	"github.com/cskiraly/wavetank-simulator/internal/scenario"
+	"github.com/cskiraly/wavetank-simulator/internal/thirdparty/woof"
 	"github.com/libp2p/go-libp2p/core/peer"
 	simlibp2p "github.com/libp2p/go-libp2p/x/simlibp2p"
 )
@@ -156,7 +159,61 @@ var smallMsgCases = []smallMsgCase{
 		"SMSG_PHASE_ALL=0", "SMSG_SG_KINDS=votes,aggregates,block", "SMSG_BG=" + smallMsgBG,
 		"SEGMENT_TIERS=dc:10:1000/1000,home:30:50/25", "SMSG_SEG_SHAPES=aggregates:17+17,block:64+64"}},
 	{"cell", []string{"SMSG_COUNT=8", "SEGMENT_MESH_SIZES=40", "SEGMENT_ARMS=whole", "SEGMENT_MESSAGES=2"}},
+	// SEGMENT_RS_CODE beside an arm without SEGMENT_PARITY: a shape with parity is the coded group it needs, and a
+	// shape without parity isn't one.
+	{"cell", []string{"SMSG_COUNT=8", "SEGMENT_MESH_SIZES=40", "SEGMENT_ARMS=phase", "SEGMENT_STRUCTURED_IDS=1",
+		"SMSG_PHASE_ALL=0", "SMSG_SG_KINDS=votes,aggregates", "SMSG_BG=" + smallMsgBG, "SEGMENT_TIERS=dc:10:1000/1000,home:30:50/25",
+		"SMSG_SEG_SHAPES=aggregates:17+17", "SEGMENT_RS_CODE=leo8"}},
+	{"cell", []string{"SMSG_COUNT=8", "SEGMENT_MESH_SIZES=40", "SEGMENT_ARMS=phase", "SEGMENT_STRUCTURED_IDS=1",
+		"SMSG_PHASE_ALL=0", "SMSG_SG_KINDS=votes,aggregates", "SMSG_BG=" + smallMsgBG, "SEGMENT_TIERS=dc:10:1000/1000,home:30:50/25",
+		"SMSG_SEG_SHAPES=aggregates:17+0", "SEGMENT_RS_CODE=leo8"}},
+	// sukunrt's woof package (SMSG_WOOF_ENGINE, SMSG_WOOF_STOPFETCH), after the earlier cases so that their numbers stay.
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_SEG_SHAPES=aggregates:64+0", "SMSG_WOOF_ENGINE=sukunrt"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_SEG_SHAPES=aggregates:64+0", "SMSG_WOOF_ENGINE=sukunrt", "SMSG_WOOF_STOPFETCH=1", "SMSG_SG_WOOF_PUSH_PHASE_MS=250",
+		"SMSG_SG_WOOF_REQUEST_DELAY_MS=100", "SMSG_ORDER=block"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_SEG_SHAPES=aggregates:17+17", "SMSG_WOOF_ENGINE=sukunrt"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_WOOF_ENGINE=sukunrt"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_WOOF_ENGINE=kamil"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_WOOF_ENGINE=sukunrt", "SMSG_SG_SENDQ=4"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_WOOF_ENGINE=sukunrt", "SMSG_SG_GOSSIP_PACE=16"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_WOOF_ENGINE=sukunrt", "SMSG_ORDER=aggregates"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_WOOF_STOPFETCH=1"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_WOOF_ENGINE=sukunrt", "SMSG_WOOF_STOPFETCH=yes"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_WOOF_ENGINE=sukunrt"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_WOOF_STOPFETCH=1"}},
+	// SMSG_SG_AGG_RULE=off has no rule to act on under sukunrt's package.
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_SEG_SHAPES=aggregates:64+0", "SMSG_WOOF_ENGINE=sukunrt", "SMSG_SG_AGG_RULE=off"}},
+	// Whole messages (shapes 1+0, the whole column) and the drop of seacast-go's kinds (SMSG_EXPIRE), sgunit.go.
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG + "; " + smallMsgColumns, "SEGMENT_ARMS=phase",
+		"SEGMENT_STRUCTURED_IDS=1", "SMSG_SG_KINDS=votes,aggregates,block,columns",
+		"SMSG_SEG_SHAPES=aggregates:1+0,block:1+0,columns:1+0", "SMSG_EXPIRE=votes:12000,aggregates:12000"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG + "; " + smallMsgColumns, "SEGMENT_ARMS=phase",
+		"SEGMENT_STRUCTURED_IDS=1", "SMSG_SG_KINDS=votes,aggregates,block,columns",
+		"SMSG_SEG_SHAPES=aggregates:1+0,block:1+0,columns:3+0"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SEGMENT_ARMS=phase", "SEGMENT_STRUCTURED_IDS=1",
+		"SMSG_SG_KINDS=votes,aggregates", "SMSG_EXPIRE=block:12000"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SEGMENT_ARMS=phase", "SEGMENT_STRUCTURED_IDS=1",
+		"SMSG_SG_KINDS=votes,aggregates", "SMSG_EXPIRE=votes:0"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=" + smallMsgBG, "SMSG_SG_KINDS=aggregates", "SMSG_SG_WOOF=1",
+		"SMSG_SEG_SHAPES=aggregates:64+0", "SMSG_WOOF_ENGINE=sukunrt", "SMSG_EXPIRE=aggregates:12000"}},
+	{"cell", []string{"SMSG_COUNT=8", "SEGMENT_MESH_SIZES=40", "SEGMENT_ARMS=phase", "SEGMENT_STRUCTURED_IDS=1",
+		"SMSG_PHASE_ALL=0", "SMSG_SG_KINDS=votes,aggregates,block", "SMSG_BG=" + smallMsgBG,
+		"SEGMENT_TIERS=dc:10:1000/1000,home:30:50/25", "SMSG_SEG_SHAPES=aggregates:1+0,block:1+0",
+		"SMSG_EXPIRE=votes:12000,aggregates:12000"}},
 }
+
+// smallMsgColumns is a column kind for the whole-message cases: four columns of 43,008 B, every node a member.
+const smallMsgColumns = "columns topics=4 count=1 bytes=43008 at=1000 cutoff=6000 pubs=proposer:dc members=all"
 
 // TestSmallMsgGoldenChild runs one piece under the knobs of its environment, for TestSmallMsgGolden, which reads the
 // lines it logs and whether it failed. Any other run skips it.
@@ -283,6 +340,20 @@ func smallMsgWoofDiag() (*smallSGWoofDiag, map[string]int64) {
 	return d, ctr
 }
 
+// smallMsgSukunCase is the engine's state for the golden's lines over two nodes: message 0's aggregate, 64 chunks of
+// 100 B, the package's own cut, delivered at node 1; and message 1's, one chunk of 100 B, another cut than the
+// package's.
+func smallMsgSukunCase() (*smallSGSukun, *smallRecords) {
+	var cut [][]byte
+	for j := range woof.TotalProofChunks {
+		cut = append(cut, bytes.Repeat([]byte{byte(j)}, 100))
+	}
+	sk := newSmallSGSukun([][][]byte{cut, {bytes.Repeat([]byte{7}, 100)}}, 2, 2, smallSGWoofTimes{}, 4*time.Second)
+	rec := &smallRecords{arr: [][]atomic.Int64{make([]atomic.Int64, 2), make([]atomic.Int64, 2)}}
+	rec.arr[1][0].Store(1)
+	return sk, rec
+}
+
 // TestSmallMsgGolden pins the small-messages study on fixed inputs (the file's head says which).
 func TestSmallMsgGolden(t *testing.T) {
 	var b strings.Builder
@@ -390,6 +461,24 @@ func TestSmallMsgGolden(t *testing.T) {
 	for _, l := range strings.Split(strings.TrimSpace(string(dump)), "\n") {
 		fmt.Fprintf(&b, "dump: %s\n", strings.ReplaceAll(l, "\t", " "))
 	}
+
+	fmt.Fprintln(&b, "# sukunrt's woof package's lines (SMSG_WOOF_ENGINE)")
+	sk, rec := smallMsgSukunCase()
+	fmt.Fprintf(&b, "kinds: %s\n", sk.kindsLine())
+	fmt.Fprintf(&b, "setup at 0/0: %s\n", sk.setupLine())
+	p := smallSGSukunPairs{pairs: 21, delivered: 15, heardNoChunk: 1, heardRecent: 2, someChunks: 3}
+	st := woof.Stats{Pushed: 31, Served: 32, RequestsSent: 33, RequestsIgnored: 34, RequestExpiries: 35, ChunksReceived: 36,
+		DuplicateChunks: 37, DuplicateChunkBytes: 38, DuplicateHeaders: 39, AnnouncesToComplete: 40, Completed: 41, Invalid: 42}
+	st.Rejects[1], st.Ignores[2] = 43, 44
+	fmt.Fprintf(&b, "slot at 0/0: %s\n", sk.line(0, 12, 11, 4, 1, 5, p, st))
+	sk.times = smallSGWoofTimes{250 * time.Millisecond, 100 * time.Millisecond}
+	sk.sf = newSmallSGSukunStop(sk, 2, func(int) int { return 0 }, func(int) *[]uint64 { return voteSet(0) }, rec.arr)
+	sk.sf.atHold.Store(2)
+	sk.sf.atHeader.Store(1)
+	sk.sf.stopped[1][0].Store(true)
+	fmt.Fprintf(&b, "setup at 250/100 with StopFetching: %s\n", sk.setupLine())
+	fmt.Fprintf(&b, "slot at 250/100 with StopFetching: %s\n", sk.line(0, 12, 11, 4, 1, 5, p, st))
+	fmt.Fprintf(&b, "own sends: %s\n", report.KindEngineOwnSendsLine("aggregates", 4, 10, 1, 4))
 
 	checkGoldenIn(t, "smallmsg", "smallmsg", b.String())
 }

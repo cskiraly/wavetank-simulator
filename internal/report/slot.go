@@ -298,23 +298,41 @@ func KindOwnSendsLine(kind string, inside, outside OwnSends) string {
 	return fmt.Sprintf("kind %s, own sends: %s", kind, strings.Join(parts, "; "))
 }
 
+// KindEngineOwnSendsLine is the own sends of a kind on sukunrt's woof package (SMSG_WOOF_ENGINE), in place of
+// KindOwnSendsLine: msgs messages, the chunk messages their publishers sent of them (sent), and the fewest (lo, -1
+// for none) and most a message. The package's hook doesn't tell a push from an answer, so the line has no push at the
+// release.
+func KindEngineOwnSendsLine(kind string, msgs, sent, lo, hi int) string {
+	return fmt.Sprintf("kind %s, own sends: on sukunrt's woof package (SMSG_WOOF_ENGINE), whose hook doesn't tell a push from an answer: "+
+		"%d messages, chunk messages their publishers sent of them %d (%.2f a message, min %d, max %d)",
+		kind, msgs, sent, float64(sent)/float64(max(msgs, 1)), max(lo, 0), hi)
+}
+
 func KindBytesHeaderLine(differ int) string {
 	return fmt.Sprintf("bytes by kind (received: every rpc.Publish's data, duplicates included; queued: handed to the writers, cancelled frames included): nodes whose kinds' received data differs from their data received %d", differ)
 }
 
 // KindBytes is one kind's part of a tier's bytes-by-kind line: per node p50/p99 received and queued, the nodes
 // with deliveries of it, the median of received over what those deliveries took (per mille), and the nodes below.
+// Unbounded marks a kind on sukunrt's woof package (SMSG_WOOF_ENGINE), whose bytes are the package's chunk messages:
+// its part gives received and queued only, since the bound reads the fork's frames.
 type KindBytes struct {
 	Kind             string
 	Received, Queued MedP99
 	WithDeliveries   int
 	RatioP50         int64
 	Below            int
+	Unbounded        bool
 }
 
 func KindBytesLine(tier string, kinds []KindBytes) string {
 	parts := []string{}
 	for _, k := range kinds {
+		if k.Unbounded {
+			parts = append(parts, fmt.Sprintf("%s received %d/%d (sukunrt's woof package's chunk messages, no bound against the fork's frames), queued %d/%d",
+				k.Kind, k.Received.P50, k.Received.P99, k.Queued.P50, k.Queued.P99))
+			continue
+		}
 		parts = append(parts, fmt.Sprintf("%s received %d/%d (nodes with deliveries %d, received over them p50 %.2f, nodes below them %d), queued %d/%d",
 			k.Kind, k.Received.P50, k.Received.P99, k.WithDeliveries, float64(k.RatioP50)/1000, k.Below, k.Queued.P50, k.Queued.P99))
 	}

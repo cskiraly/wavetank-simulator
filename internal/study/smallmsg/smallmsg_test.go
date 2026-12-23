@@ -110,3 +110,25 @@ func TestSmallMembersPermille(t *testing.T) {
 		}
 	}
 }
+
+// TestSegShapesCoded checks which SMSG_SEG_SHAPES values count as a coded group for cell.ConfigFromEnvShaped: one
+// with a kind's parity above 0 does, and one that is empty, uncoded throughout or unreadable doesn't.
+func TestSegShapesCoded(t *testing.T) {
+	for spec, want := range map[string]bool{
+		"":                              false,
+		"aggregates:17+0":               false,
+		"aggregates:17+17":              true,
+		"votes:1+0,aggregates:17+17":    true,
+		"aggregates:17+0,block:64+0":    false,
+		"aggregates":                    false,
+		"aggregates:17":                 false,
+		"aggregates:17+x":               false,
+		"aggregates:17+-1,block:4+0":    false,
+		"bad,aggregates:4+1":            true,
+		"aggregates:4+1,aggregates:4+0": true,
+	} {
+		if got := segShapesCoded(spec); got != want {
+			t.Errorf("segShapesCoded(%q) = %v, want %v", spec, got, want)
+		}
+	}
+}

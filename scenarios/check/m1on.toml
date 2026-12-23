@@ -1,7 +1,7 @@
 # m1on at seed 1024: m1 with the memory savers on: interned payloads, streamed reads and chunked writes (no byte on a
 # wire changes).
 #
-# One of the cells each structural change of the tree was checked with against v0.1.0 (README.md, "Status").
+# One of the cells each structural change of the tree was checked with against v0.1.0 (CHANGELOG.md).
 # Made from the environment the check's runner hands the cell binary (wavetank convert). The runner also
 # sets GOMAXPROCS=2 and passes -test.timeout=30m.
 

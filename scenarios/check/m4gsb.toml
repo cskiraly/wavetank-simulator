@@ -1,7 +1,7 @@
 # m4gsb at seed 1024: seacast-go carrying one 1 MiB payload through 100 nodes on its gossipsub binding, published by a
 # 1 Gbps builder, the other nodes at 50/100 Mbps.
 #
-# One of the cells each structural change of the tree was checked with against v0.1.0 (README.md, "Status").
+# One of the cells each structural change of the tree was checked with against v0.1.0 (CHANGELOG.md).
 # Made from the environment the check's runner hands the cell binary (wavetank convert). The runner also
 # sets GOMAXPROCS=2 and passes -test.timeout=30m.
 # It sets 5 more names that no code reads, left out here:
