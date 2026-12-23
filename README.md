@@ -5,7 +5,7 @@ simnet and simlibp2p and run in virtual time under Go's `testing/synctest`.
 
 ## Status
 
-Wavetank v0.4.0 is a working research tool. Its knobs, printed lines and packages can still change between versions;
+Wavetank v0.5.0 is a working research tool. Its knobs, printed lines and packages can still change between versions;
 [CHANGELOG.md](CHANGELOG.md) says what each version changed.
 
 **What it simulates**
@@ -126,7 +126,7 @@ Two choices depart from a plain Go layout:
   libp2p/specs#732), which Wavetank's Waggle cells use, but for the woof nodes of `SMSG_WOOF_ENGINE`, which run in
   go-waggle's default mode.
 
-Wavetank uses seacast-go v0.9.0 and its gossipsub (v0.4.0) and Waggle (v0.7.0) bindings.
+Wavetank uses seacast-go v0.9.0 and its gossipsub (v0.4.0) and Waggle (v0.8.0) bindings.
 
 ## License
 

@@ -110,7 +110,7 @@ func (a smallSGPayloadLike) Read(_ peer.ID, g seacast.GroupID, attachment, piece
 	}
 	if a.unit {
 		c, err := smallSGUnitChunk(g, pieces)
-		return c, err == nil, err
+		return seacastgo.ShareChunk(c), err == nil, err
 	}
 	m, err := wire.DecodeBody(wire.KindPayloadChunk, pieces)
 	if err != nil {
@@ -121,7 +121,7 @@ func (a smallSGPayloadLike) Read(_ peer.ID, g seacast.GroupID, attachment, piece
 		return seacast.Chunk{}, false, fmt.Errorf("%w: type %d's chunk of another group", wire.ErrViolation, a.t)
 	}
 	c.Group = g
-	return c, true, nil
+	return seacastgo.ShareChunk(c), true, nil
 }
 
 // Offerable lets every offer go: the type has no rule of its own on offers.
@@ -863,6 +863,7 @@ func (sg *smallSG) opts(i, r, bps int) {
 		nc.CustodyCounts = map[seacast.TypeID]uint64{seacast.TypeColumn: uint64(len(sg.custody[i]))}
 	}
 	sg.voteConfig(&nc, i)
+	attached := sg.attached(i)
 	sg.cfgs[i] = waggle.Config{
 		Driver: driver.Config{
 			Node:        nc,
@@ -875,7 +876,8 @@ func (sg *smallSG) opts(i, r, bps int) {
 		},
 		Types:       slices.Clone(sg.types),
 		SendQueue:   sg.sendQ,
-		Attached:    sg.attached(i),
+		Attached:    attached,
+		Adopt:       seacastgo.ShareAdopt(attached),
 		TopicName:   smallSGTopic,
 		Read:        func(p peer.ID, m wire.Message, op *pb.ObjectPieces) { sg.read(i, p, m, op) },
 		Written:     func(p peer.ID, cs []driver.WrittenChunk) { sg.wrote(i, p, cs) },

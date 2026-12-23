@@ -154,6 +154,7 @@ func (p *Path) waggleOpts(i int, cfg seacast.Config, wc seacast.WriterConfig, bp
 			Decode:      true,
 		},
 		TopicName: func(seacast.TypeID) string { return p.env.Topic() },
+		Adopt:     ShareAdopt(nil),
 		Read:      func(_ peer.ID, m wire.Message, op *pb.ObjectPieces) { p.waggleRead(i, m, op) },
 		Written: func(to peer.ID, cs []driver.WrittenChunk) {
 			ws := make([]seacastGoWrite, len(cs))

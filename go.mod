@@ -80,7 +80,7 @@ require (
 	github.com/cskiraly/eth-networking-lab v0.0.0-20260922210157-f108f3b45ca9
 	github.com/cskiraly/seacast-go v0.9.0
 	github.com/cskiraly/seacast-go/bindings/gossipsub v0.4.0
-	github.com/cskiraly/seacast-go/bindings/waggle v0.7.0
+	github.com/cskiraly/seacast-go/bindings/waggle v0.8.0
 	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.1 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
 	github.com/ipfs/go-cid v0.6.2 // indirect

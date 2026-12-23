@@ -92,6 +92,28 @@ EPYC 9454 server it took 5.7 minutes in each of two runs, at a peak of 8.0 and 7
 The sixth stage's two cells, m6sg4 and m6sgt1, have no known-answer test: four slots take about 4 to 5 minutes a run,
 and 1,000 nodes about a quarter of an hour and about 100 GiB.
 
+## Sharing chunks between nodes
+
+All nodes of a cell run in one process, and each keeps its own copy of every chunk it receives. With
+`SEGMENT_SHARE_CHUNKS=1` the nodes that run seacast-go over Waggle keep one copy between them. Use it for a network that
+doesn't fit in memory otherwise. The chunk bytes on the wire and the simulated clock don't depend on it.
+
+| SEACAST cell | sharing off | sharing on |
+|---|---|---|
+| 100 nodes, one slot (means of two runs each) | 6.2 GiB, 39.0 s | 3.8 GiB, 40.5 s |
+| 1,000 nodes, four slots (one run each) | 174.6 GiB, 16.5 min | 130.7 GiB, 17.5 min |
+
+It is off by default, for these reasons:
+
+- **The nodes are less isolated.** If a bug has one node write into a received chunk, every node that holds the chunk sees
+  the change. At each slot's end the cell hashes the shared copies again and fails if one changed. This check can't be
+  turned off while sharing is on, but it can't see a copy that was already freed.
+- **A run takes a little longer,** because each received chunk is hashed and looked up.
+- **Memory readings change their meaning.** A run's heap and peak no longer show what its nodes would hold separately, so
+  don't compare them with those of a run without sharing.
+- **It is tested on few runs:** two at 100 nodes and one at 1,000, all of one kind of slot. No shared copy had changed in
+  them, and their results show no effect of sharing beyond what runs of one seed differ by anyway.
+
 ## Comparing runs
 
 `wavetank compare` checks a change on a cell that has no known answer, such as the regression set's, by comparing

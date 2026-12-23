@@ -12,7 +12,7 @@ Kinds: text (read as it is), flag (set or not), int, ms (milliseconds), duration
 default), mbps (megabits a second), list (comma-separated), refused (no cell reads it: a cell that runs with it set
 refuses to run). The default is the reading site's, as its source writes it.
 
-286 knobs.
+287 knobs.
 
 | Name | Kind | Default | What it does |
 |---|---|---|---|
@@ -193,6 +193,7 @@ refuses to run). The default is the reading site's, as its source writes it.
 | `SEGMENT_SG_SOURCE_R` | text |  | r >= 1: the source's own push degree on seacast-go (Config.SourceR), the other nodes pushing at SEGMENT_A_PHASE_R; unset: the same as theirs |
 | `SEGMENT_SG_SRC_OFFERS_PUBLISH` | text |  | 1: the seacast-go source offers each peer of its pool, at publish, the chunks it did not plan to push that peer (Config.SourceOffersPublish); unset: a chunk is offered at its acknowledgement |
 | `SEGMENT_SG_WINDOW_REF_MBPS` | text |  | ref, in Mbps: stretch the ask window of a seacast-go node whose uplink is below ref by ref / its uplink, the promise left as set; unset: no stretch |
+| `SEGMENT_SHARE_CHUNKS` | text |  | 1: one copy of each chunk the nodes receive on seacast-go over Waggle, shared by every node (no byte on a wire changes); each slot's end reports the copies and fails the cell if one was written. Unset: every node keeps its own |
 | `SEGMENT_SIZE_BYTES` | text |  | each segment's size in bytes when the cell cuts segments (a whole number >= 1; unset: 32 KiB), unless SEGMENT_FIXED_COUNT sets the count; SEGMENT_STRICT needs one of the two set |
 | `SEGMENT_SLOW_DOWN_MBPS` | mbps | `2*slowUp` | the downlink of the SEGMENT_SLOW_PCT nodes, in Mbps (twice SEGMENT_SLOW_UP_MBPS) |
 | `SEGMENT_SLOW_PCT` | text |  | percent (0-100) of the nodes other than the publisher on a thin link (SEGMENT_SLOW_UP_MBPS, SEGMENT_SLOW_DOWN_MBPS), placed by index after the datacenter block; SEGMENT_TIERS refuses it |

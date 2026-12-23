@@ -99,51 +99,60 @@ SEGMENT_UP_MBPS=0 SEGMENT_DOWN_MBPS=-3: n 30, 50000000 b/s, 25ms
 14 memknobs, SEGMENT_INTERN_EARLY=1 SEGMENT_STREAMED_READ=check: failed
   SEGMENT_INTERN_EARLY=1 needs SEGMENT_INTERN=1 and SEGMENT_STREAMED_READ (1 or check)
   after the cell: interning false, early false, chunked writes false
-15 memknobs, SEGMENT_INTERN_EARLY=bad SEGMENT_CHUNKED_WRITE=bad SEGMENT_INTERN=bad SEGMENT_STREAMED_READ=bad: failed
+15 memknobs, SEGMENT_SHARE_CHUNKS=1: passed
+  sim-memory: received seacast-go chunks shared by every node (SEGMENT_SHARE_CHUNKS)
+  switches: interning false, early false, chunked writes false; streamed checks 0/0, chunked 0/0
+  early line now: looked up 0, no copy 0, more than one candidate 0, lookups cut 0; matched 0 (0 MiB); diverged 0, first differing byte -1, by offset none; compared now 0 (0 MiB), at most 0 (0 MiB)
+        sim-memory chunk sharing at slot 1's end: 0 fields replaced by a shared copy (0 MiB), 0 copies made (0 MiB); live 0 (0 MiB), 0 changed
+  after the cell: interning false, early false, chunked writes false
+16 memknobs, SEGMENT_SHARE_CHUNKS=on: failed
+  bad SEGMENT_SHARE_CHUNKS "on" (want 1 or unset)
+  after the cell: interning false, early false, chunked writes false
+17 memknobs, SEGMENT_INTERN_EARLY=bad SEGMENT_CHUNKED_WRITE=bad SEGMENT_INTERN=bad SEGMENT_STREAMED_READ=bad: failed
   bad SEGMENT_INTERN_EARLY "bad" (want 1 or unset)
   after the cell: interning false, early false, chunked writes false
-16 memprof, defaults: passed
-17 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=abc: failed
+18 memprof, defaults: passed
+19 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=abc: failed
   bad SEGMENT_MEMPROF_MS "abc" (want whole milliseconds, at least 10)
-18 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=9: failed
+20 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=9: failed
   bad SEGMENT_MEMPROF_MS "9" (want whole milliseconds, at least 10)
-19 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=-20: failed
+21 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=-20: failed
   bad SEGMENT_MEMPROF_MS "-20" (want whole milliseconds, at least 10)
-20 memprof, SEGMENT_MEMPROF=DIR/file/m SEGMENT_MEMPROF_MS=10: failed
+22 memprof, SEGMENT_MEMPROF=DIR/file/m SEGMENT_MEMPROF_MS=10: failed
   SEGMENT_MEMPROF: mkdir DIR/file: not a directory
-21 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=10: passed
+23 memprof, SEGMENT_MEMPROF=DIR/m SEGMENT_MEMPROF_MS=10: passed
   SEGMENT_MEMPROF: samples and heap profiles in DIR/m (high live heap N MiB)
   file header: wall_s phase rss_mib hwm_mib /gc/heap/live:bytes /memory/classes/heap/objects:bytes /gc/heap/goal:bytes /memory/classes/heap/unused:bytes /memory/classes/heap/free:bytes /memory/classes/heap/released:bytes /memory/classes/heap/stacks:bytes /memory/classes/metadata/other:bytes /memory/classes/total:bytes /sched/goroutines:goroutines /gc/cycles/total:gc-cycles /gc/heap/allocs:bytes /memory/classes/metadata/mspan/inuse:bytes
   file at least one sample, each with the header's 17 columns: true; the last one's phase end, rss and hwm positive true
   file heap-01-*.pprof: 1
   file goroutine-01-*.pprof: 1
   file heap-max.pprof: 1
-22 memprof, SEGMENT_MEMPROF=DIR/m: passed
+24 memprof, SEGMENT_MEMPROF=DIR/m: passed
   SEGMENT_MEMPROF: samples and heap profiles in DIR/m (high live heap N MiB)
   file header: wall_s phase rss_mib hwm_mib /gc/heap/live:bytes /memory/classes/heap/objects:bytes /gc/heap/goal:bytes /memory/classes/heap/unused:bytes /memory/classes/heap/free:bytes /memory/classes/heap/released:bytes /memory/classes/heap/stacks:bytes /memory/classes/metadata/other:bytes /memory/classes/total:bytes /sched/goroutines:goroutines /gc/cycles/total:gc-cycles /gc/heap/allocs:bytes /memory/classes/metadata/mspan/inuse:bytes
   file at least one sample, each with the header's 17 columns: true; the last one's phase end, rss and hwm positive true
   file heap-01-*.pprof: 1
   file goroutine-01-*.pprof: 1
   file heap-max.pprof: 1
-23 payload, defaults: failed
+25 payload, defaults: failed
   bad SEGMENT_MEMPROF_MS "1" (want whole milliseconds, at least 10)
-24 payload, SEGMENT_MESH_SIZES=30,x: failed
+26 payload, SEGMENT_MESH_SIZES=30,x: failed
   bad SEGMENT_MESH_SIZES "30,x": strconv.Atoi: parsing "x": invalid syntax
-25 payload, SEGMENT_MESH_SIZES= 40 , 50: failed
+27 payload, SEGMENT_MESH_SIZES= 40 , 50: failed
   bad SEGMENT_MEMPROF_MS "1" (want whole milliseconds, at least 10)
-26 payload, SEGMENT_MESH_SIZES=40,,50: failed
+28 payload, SEGMENT_MESH_SIZES=40,,50: failed
   bad SEGMENT_MESH_SIZES "40,,50": strconv.Atoi: parsing "": invalid syntax
-27 payload, SEGMENT_SLOW_TESTS=1 SEGMENT_MESH_SIZES=a: failed
+29 payload, SEGMENT_SLOW_TESTS=1 SEGMENT_MESH_SIZES=a: failed
   bad SEGMENT_MESH_SIZES "a": strconv.Atoi: parsing "a": invalid syntax
-28 payload, SEGMENT_MESH_MBPS=fast: failed
+30 payload, SEGMENT_MESH_MBPS=fast: failed
   bad SEGMENT_MESH_MBPS "fast": strconv.Atoi: parsing "fast": invalid syntax
-29 payload, SEGMENT_MESH_MBPS=20, 100: failed
+31 payload, SEGMENT_MESH_MBPS=20, 100: failed
   bad SEGMENT_MEMPROF_MS "1" (want whole milliseconds, at least 10)
-30 payload, SEGMENT_MESH_SIZES=x SEGMENT_MESH_MBPS=y: failed
+32 payload, SEGMENT_MESH_SIZES=x SEGMENT_MESH_MBPS=y: failed
   bad SEGMENT_MESH_SIZES "x": strconv.Atoi: parsing "x": invalid syntax
-31 payload, SEGMENT_MESH_SIZES=x SEGMENT_ARMS=bogus: failed
+33 payload, SEGMENT_MESH_SIZES=x SEGMENT_ARMS=bogus: failed
   bad SEGMENT_MESH_SIZES "x": strconv.Atoi: parsing "x": invalid syntax
-32 payload, SEGMENT_ARMS=bogus: failed
+34 payload, SEGMENT_ARMS=bogus: failed
   bad SEGMENT_ARMS entry "bogus"
-33 payload, SEGMENT_UP_MBPS=fast SEGMENT_LATENCY_SWEEP=1: failed
+35 payload, SEGMENT_UP_MBPS=fast SEGMENT_LATENCY_SWEEP=1: failed
   bad SEGMENT_MEMPROF_MS "1" (want whole milliseconds, at least 10)

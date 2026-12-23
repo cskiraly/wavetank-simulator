@@ -22,8 +22,8 @@ github.com/cskiraly/seacast-go v0.9.0 h1:0olEQ9ez+0Cyx21yt7JOiqgnYJVSvURq3c+G+0r
 github.com/cskiraly/seacast-go v0.9.0/go.mod h1:pyxSCjtvihL1MAA9ewZjEno7LKEe5G0ubc30IrGv+mo=
 github.com/cskiraly/seacast-go/bindings/gossipsub v0.4.0 h1:UJjPz41ujQ4QuFT/lbL4PIpr7y82dpFBdstDoRRZQfc=
 github.com/cskiraly/seacast-go/bindings/gossipsub v0.4.0/go.mod h1:PJxgAvhKgYS4zIJoNH4gq0KKcxLvS6wZAX+ze+v8UJ0=
-github.com/cskiraly/seacast-go/bindings/waggle v0.7.0 h1:9TvzzJY46RWGsPk+LYyXuc3F1vwIJRfI0eof8aqsYXE=
-github.com/cskiraly/seacast-go/bindings/waggle v0.7.0/go.mod h1:jyJZNT11d4TmODskD4I41UiG16dO2nWQc7Qufi6FQ+E=
+github.com/cskiraly/seacast-go/bindings/waggle v0.8.0 h1:CAJ2lKLoGLLu7BANBKg3R4W57XB2XWuvk1FV9bu0T4k=
+github.com/cskiraly/seacast-go/bindings/waggle v0.8.0/go.mod h1:jyJZNT11d4TmODskD4I41UiG16dO2nWQc7Qufi6FQ+E=
 github.com/cskiraly/simnet v0.0.8-0.20261201205000-458d24aa2d70 h1:NB9foAgIkUR3IC84c218mLP8EiErlMRSFpZpgGsvAUs=
 github.com/cskiraly/simnet v0.0.8-0.20261201205000-458d24aa2d70/go.mod h1:tfQF1u2DmaB6WHODMtQaLtClEf3a296CKQLq5gAsIS0=
 github.com/davidlazar/go-crypto v0.0.0-20200604182044-b73af7476f6c h1:pFUpOrbxDR6AkioZ1ySsx5yxlDQZ8stG2b88gTPxgJU=

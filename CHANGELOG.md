@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.0
+
+- Adds `SEGMENT_SHARE_CHUNKS=1`, off by default: the nodes of a small-messages cell on seacast-go keep one copy of each
+  received chunk between them instead of one each. The payload cell on Waggle takes it too. It cut the peak memory of a
+  1,000-node SEACAST run from 175 to 131 GiB. docs/scenarios.md, "Sharing chunks between nodes", says what it costs and
+  how far it is tested.
+- Requires seacast-go's Waggle binding v0.8.0. seacast-go itself stays at v0.9.0.
+
 ## v0.4.0
 
 - Adds the post-quantum slot comparison of the post "Efficient networking for a post-quantum slot" (ethresear.ch topic

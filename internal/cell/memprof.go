@@ -16,6 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/cskiraly/wavetank-simulator/internal/arm/seacastgo"
 	"github.com/cskiraly/wavetank-simulator/internal/scenario"
 	pubsub "github.com/libp2p/go-libp2p-pubsub"
 )
@@ -226,6 +227,7 @@ func MemKnobs(t TB) {
 	if early && !(intern && streamed) {
 		t.Fatalf("SEGMENT_INTERN_EARLY=1 needs SEGMENT_INTERN=1 and SEGMENT_STREAMED_READ (1 or check)")
 	}
+	seacastgo.ShareKnob(t, scenario.Getenv("SEGMENT_SHARE_CHUNKS"))
 	pubsub.SetPayloadInterning(intern)
 	pubsub.SetEarlyInterning(early)
 	pubsub.SetStreamedRPCRead(streamed)
@@ -267,8 +269,10 @@ func EarlyLine() string {
 // written in place after it was shared (pubsub.InternVerify), or, under SEGMENT_STREAMED_READ=check,
 // if the streamed and stock parses of an RPC disagreed. Under SEGMENT_CHUNKED_WRITE it reports the
 // RPCs written in pieces and fails the cell if any large RPC was written whole instead (a field
-// chunkwrite.go does not know of).
+// chunkwrite.go does not know of). Under SEGMENT_SHARE_CHUNKS it does for the shared chunks what it does
+// for the shared payloads (seacastgo's share.go).
 func MemCheck(t TB, slot int) {
+	seacastgo.ShareCheck(t, slot)
 	if pubsub.ChunkedRPCWrite() {
 		chunked, fallback := pubsub.ChunkedRPCStats()
 		t.Logf("      sim-memory chunked writes at slot %d's end: %d RPCs over 512 KiB written in pieces, %d written whole", slot, chunked, fallback)

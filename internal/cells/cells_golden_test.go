@@ -82,6 +82,8 @@ var cellsChildCases = []cellsChildCase{
 	{"memknobs", []string{"SEGMENT_INTERN_EARLY=1"}},
 	{"memknobs", []string{"SEGMENT_INTERN_EARLY=1", "SEGMENT_INTERN=1"}},
 	{"memknobs", []string{"SEGMENT_INTERN_EARLY=1", "SEGMENT_STREAMED_READ=check"}},
+	{"memknobs", []string{"SEGMENT_SHARE_CHUNKS=1"}},
+	{"memknobs", []string{"SEGMENT_SHARE_CHUNKS=on"}},
 	{"memknobs", []string{"SEGMENT_INTERN_EARLY=bad", "SEGMENT_CHUNKED_WRITE=bad", "SEGMENT_INTERN=bad", "SEGMENT_STREAMED_READ=bad"}},
 	{"memprof", nil},
 	{"memprof", []string{"SEGMENT_MEMPROF=DIR/m", "SEGMENT_MEMPROF_MS=abc"}},
