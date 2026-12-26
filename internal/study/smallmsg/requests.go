@@ -3,22 +3,27 @@
 
 package smallmsg
 
-// Peers that announce and never answer, and each slot's requests by the kind of message asked for, which a cell's
+// Peers that announce and don't answer, always or now and then, and each slot's requests by the kind of message asked for, which a cell's
 // report gives when its routers count them (smallRequestsOf).
 //
 //	SMSG_SILENT_PCT=<p>     p percent of each class's nodes, none of them cut off (SMSG_CUTOFF_PCT), answer no
 //	                        IWANT (the pubsub fork's WithIWantWithholding). They push, forward and announce
 //	                        like any node, so their peers ask them and wait
+//	SMSG_FAILING=<p>:<s>    p percent of each class's nodes, picked in the same way, leave s percent of the ids asked
+//	                        of them unanswered (pubsub.WithIWantWithholdingShare). Each (node, asking peer, id, nth
+//	                        request) has its own draw from the seed, so it is the same in every arm of a seed
 
 import (
 	"cmp"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"sync/atomic"
 
 	"github.com/cskiraly/wavetank-simulator/internal/cell"
 	"github.com/cskiraly/wavetank-simulator/internal/network"
+	"github.com/cskiraly/wavetank-simulator/internal/scenario"
 	pubsub "github.com/libp2p/go-libp2p-pubsub"
 )
 
@@ -112,19 +117,31 @@ func (sw *smallWindows) lines(t cell.TB, w *smallWorkload, cut *smallCut, read f
 	return lines
 }
 
-// smallSilent is a cell's nodes that answer no IWANT; nil without SMSG_SILENT_PCT.
+// smallSilent is a cell's nodes that answer no IWANT, or with SMSG_FAILING leave a share of the ids unanswered; nil
+// without either knob.
 type smallSilent struct {
-	is       []bool
-	withheld atomic.Int64
+	is              []bool
+	share           float64 // SMSG_FAILING's, 0 for nodes that never answer
+	seed            uint64
+	asked, withheld atomic.Int64
 }
 
 func newSmallSilent(t cell.TB, w *smallWorkload, cut *smallCut, seed uint64) *smallSilent {
 	t.Helper()
+	s := &smallSilent{seed: seed}
 	pct := smallNodesPct(t, w, "SMSG_SILENT_PCT")
+	what := fmt.Sprintf("silent nodes (SMSG_SILENT_PCT=%d): they announce and answer no IWANT", pct)
+	if v := scenario.Getenv("SMSG_FAILING"); v != "" {
+		if pct > 0 {
+			t.Fatalf("SMSG_FAILING and SMSG_SILENT_PCT pick the same nodes: set one of them")
+		}
+		pct, s.share = smallFailing(t, w, v)
+		what = fmt.Sprintf("failing nodes (SMSG_FAILING=%s): they announce, and leave %g %% of the ids asked of them unanswered", v, 100*s.share)
+	}
 	if pct == 0 {
 		return nil
 	}
-	s := &smallSilent{is: smallSilentNodes(w.class, w.classes, pct, seed, cut)}
+	s.is = smallSilentNodes(w.class, w.classes, pct, seed, cut)
 	var of strings.Builder
 	for _, name := range w.classes {
 		k := 0
@@ -135,8 +152,25 @@ func newSmallSilent(t cell.TB, w *smallWorkload, cut *smallCut, seed uint64) *sm
 		}
 		fmt.Fprintf(&of, " %s %d", name, k)
 	}
-	t.Logf("      silent nodes (SMSG_SILENT_PCT=%d): they announce and answer no IWANT;%s", pct, of.String())
+	t.Logf("      %s;%s", what, of.String())
 	return s
+}
+
+// smallFailing reads SMSG_FAILING=<p>:<s>, two whole numbers of percent.
+func smallFailing(t cell.TB, w *smallWorkload, v string) (pct int, share float64) {
+	t.Helper()
+	p, s, ok := strings.Cut(v, ":")
+	pct, errP := strconv.Atoi(p)
+	of, errS := strconv.Atoi(s)
+	if !ok || errP != nil || errS != nil || pct < 1 || pct > 50 || of < 1 || of > 99 {
+		t.Fatalf("bad SMSG_FAILING %q (want <1 to 50>:<1 to 99>)", v)
+	}
+	for _, k := range w.kinds {
+		if k.sg {
+			t.Fatalf("SMSG_FAILING acts on gossipsub's router, and kind %s is on seacast-go (SMSG_SG_KINDS)", k.spec.name)
+		}
+	}
+	return pct, float64(of) / 100
 }
 
 // smallSilentNodes picks pct percent of each class's nodes (rounded, at least one) by a hash of the seed and
@@ -171,12 +205,19 @@ func (s *smallSilent) opts(i int) []pubsub.Option {
 	if s == nil || !s.is[i] {
 		return nil
 	}
+	if s.share > 0 {
+		seed := network.Mix64(s.seed ^ 0xFA11FA11FA11FA11 ^ uint64(i)<<20) // lint:ignore uintcast -- a node index.
+		return []pubsub.Option{pubsub.WithIWantWithholdingShare(s.share, seed, &s.asked, &s.withheld)}
+	}
 	return []pubsub.Option{pubsub.WithIWantWithholding(&s.withheld)}
 }
 
 func (s *smallSilent) line() string {
 	if s == nil {
 		return ""
+	}
+	if s.share > 0 {
+		return fmt.Sprintf("failing nodes: ids asked of them (cell so far) %d, not answered %d", s.asked.Load(), s.withheld.Load())
 	}
 	return fmt.Sprintf("silent nodes: ids asked of them and not answered (cell so far) %d", s.withheld.Load())
 }

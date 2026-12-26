@@ -560,6 +560,8 @@ peer. `-set` changes that and the limit on announcements:
 |---|---|
 | a window of 200 ms | `segment_iwant_discipline_ms=200`, `segment_ihave_park_promise_ms=400` |
 | a measured window | the two above, and `segment_request_rules=all` |
+| a window measured for each topic, from 800 ms on | `segment_request_rules=all,topics` |
+| a repeated request goes to a random announcer, or to the one expected to answer soonest | `segment_ask_order=random`, or `soonest` |
 | a limit of N announcements a heartbeat (`pushpull`, `pushpull-all`) | `segment_max_ihave_messages=N`, `smsg_pp_limit=N` |
 
 **Other situations:**
@@ -568,6 +570,8 @@ peer. `-set` changes that and the limit on announcements:
 |---|---|
 | Nobody is cut off | `smsg_cutoff_pct=` |
 | One node in ten answers no request | `smsg_silent_pct=10` |
+| One node in five leaves half of the requests unanswered | `smsg_failing=20:50` |
+| Twelve slots, for routers that learn from their requests (slots 5 to 12 are read) | `smsg_slots=12` |
 | Only one node in ten follows Gossipsub-Plus, the others run stock gossipsub (`plus.toml`) | `smsg_adopt=10` |
 | Latencies 2.65 times as long | `segment_latency_scale=2.65` |
 | A home node proposes the block; the operator sends the payload and the columns once it has the block | `smsg_proposer_own=1`, and in `smsg_bg` `pubs=proposer:home` for the block and `after=block` for the payload and the columns |

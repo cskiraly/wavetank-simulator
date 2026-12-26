@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.7.0
+
+- Adds two orders in which a router asks the next announcer of a message (`SEGMENT_ASK_ORDER`): `random`, and `soonest`,
+  which prefers the peer whose answer it expects first, from the delays and speeds of that peer's earlier answers.
+- Adds nodes that leave a share of the requests made of them unanswered (`SMSG_FAILING`).
+- Adds a request window measured for each topic apart (`topics` in `SEGMENT_REQUEST_RULES`).
+- With an order set, each slot's report compares the routers' choices with random ones and counts the repeated requests
+  that the busiest node of each class gets.
+- docs/scenarios.md, "PQ-Orbit's slot", has the settings of the runs that compare the orders over twelve slots.
+
 ## v0.6.0
 
 - Runs the rules of the Gossipsub-Plus and Gossipsub-PushPull specifications on the whole arm. New for Gossipsub-Plus: a

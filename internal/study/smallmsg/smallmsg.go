@@ -1773,9 +1773,10 @@ func runSmall(t cell.TB, b cell.Bubble, cfg smallConfig, v *cell.MeshVariant, p 
 	// outside the bubbles.
 	pt := diag.NewPeerTraces(t, n)
 	cut := newSmallCut(t, &w, n, p.Seed)          // SMSG_CUTOFF_PCT, nil without it
-	silent := newSmallSilent(t, &w, cut, p.Seed)  // SMSG_SILENT_PCT, nil without it
+	silent := newSmallSilent(t, &w, cut, p.Seed)  // SMSG_SILENT_PCT or SMSG_FAILING, nil without them
 	adopt := newSmallAdopt(t, v, &w, cut, p.Seed) // SMSG_ADOPT, nil without it
 	windows := newSmallWindows()
+	choices := newSmallChoices(t, v, &w, silent, p) // SEGMENT_ASK_ORDER's choices, nil without it
 	onHost, pubsubHost := cut.onHost(pt.OnHost()), failFirstOpen(t, n)
 	var sg *smallSG // SMSG_SG_KINDS (sg.go), made once the partitions are known, before any bubble
 	perNodeOpts := func(t cell.TB) func(i int) []pubsub.Option {
@@ -2216,6 +2217,9 @@ func runSmall(t cell.TB, b cell.Bubble, cfg smallConfig, v *cell.MeshVariant, p 
 					t.Logf("        %s", l)
 				}
 				if l := silent.line(); l != "" {
+					t.Logf("        %s", l)
+				}
+				for _, l := range choices.lines() {
 					t.Logf("        %s", l)
 				}
 				if sg != nil {

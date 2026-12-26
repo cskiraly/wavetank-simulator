@@ -11,11 +11,14 @@ package gossipsub
 //	                                  peer's announcements are kept and used last; checks: a peer's connection, score and
 //	                                  limits are checked before a retry; replace: with a bound per id, a new announcer
 //	                                  takes the place of one that failed; all: the four (pubsub.WithRequestRules);
-//	                                  needs the offer table
+//	                                  topics, beside window or all: the window is measured for each topic apart, over
+//	                                  all peers, and starts at SEGMENT_IWANT_DISCIPLINE_MS; needs the offer table
 //	SEGMENT_OFFER_PER_ID=none         every announcer of an id is kept, in place of the first 16
 //	                                  (pubsub.WithoutOfferIDBound); needs the offer table
-//	SEGMENT_ASK_ORDER=last            whom a retry asks: any announcer not yet tried, but one that let its last request
-//	                                  fail only if there is no other (pubsub.WithFailedPeersLast); needs the rules
+//	SEGMENT_ASK_ORDER=<order>         whom a retry asks among the announcers not yet tried (pubsub.WithRequestOrder);
+//	                                  last: any, but one that let its last request fail only if there is no other;
+//	                                  random: any; soonest: the one whose answer the node expects first, as it measured
+//	                                  its peers' delays and speeds; needs the rules
 //	SEGMENT_GOSSIP_PACE_PEERS=spread  a heartbeat's gossip to different peers leaves spread over the heartbeat, all of
 //	                                  one peer's topics together (pubsub.WithPacedGossipPeers); needs the pace
 //	SEGMENT_GOSSIP_OWN_AFTER_PUSH=1   a node announces a message of its own only once its pushes are written
@@ -61,7 +64,8 @@ type rules struct {
 	request   *pubsub.RequestRules // SEGMENT_REQUEST_RULES
 	names     string
 	allOffers bool // SEGMENT_OFFER_PER_ID=none
-	failed    bool // SEGMENT_ASK_ORDER=last
+	ordered   bool // SEGMENT_ASK_ORDER, with its order
+	order     pubsub.RequestOrder
 	byPeer    bool // SEGMENT_GOSSIP_PACE_PEERS=spread
 	ownWait   bool // SEGMENT_GOSSIP_OWN_AFTER_PUSH, with its longest wait in heartbeats and the peers that end it
 	longest   int
@@ -100,9 +104,13 @@ func (p *Plus) rulesFromEnv(t TB) (set bool) {
 	switch v := needs("SEGMENT_ASK_ORDER", p.rules.request != nil, "SEGMENT_REQUEST_RULES"); v {
 	case "":
 	case "last":
-		p.rules.failed = true
+		p.rules.ordered, p.rules.order = true, pubsub.RequestFailedLast
+	case "random":
+		p.rules.ordered, p.rules.order = true, pubsub.RequestAtRandom
+	case "soonest":
+		p.rules.ordered, p.rules.order = true, pubsub.RequestSoonest
 	default:
-		t.Fatalf("bad SEGMENT_ASK_ORDER %q (want last)", v)
+		t.Fatalf("bad SEGMENT_ASK_ORDER %q (want last, random or soonest)", v)
 	}
 	switch v := needs("SEGMENT_GOSSIP_PACE_PEERS", p.Pace > 0, "SEGMENT_GOSSIP_PACE"); v {
 	case "":
@@ -138,9 +146,10 @@ func requestRules(t TB, names string) *pubsub.RequestRules {
 	t.Helper()
 	r := &pubsub.RequestRules{}
 	for _, name := range strings.Split(names, ",") {
-		if !slices.Contains([]string{"window", "parked", "checks", "replace", "all"}, name) {
-			t.Fatalf("bad SEGMENT_REQUEST_RULES %q (want all, or some of window, parked, checks and replace)", names)
+		if !slices.Contains([]string{"window", "topics", "parked", "checks", "replace", "all"}, name) {
+			t.Fatalf("bad SEGMENT_REQUEST_RULES %q (want all, or some of window, topics, parked, checks and replace)", names)
 		}
+		r.ByTopic = r.ByTopic || name == "topics"
 		all := name == "all"
 		if all || name == "window" {
 			r.Quantile, r.Floor, r.Ceiling = windowQuantile, windowFloor, windowCeiling
@@ -148,6 +157,9 @@ func requestRules(t TB, names string) *pubsub.RequestRules {
 		r.ParkedOffers = r.ParkedOffers || all || name == "parked"
 		r.RetryChecks = r.RetryChecks || all || name == "checks"
 		r.ReplaceFailed = r.ReplaceFailed || all || name == "replace"
+	}
+	if r.ByTopic && r.Quantile == 0 {
+		t.Fatalf("bad SEGMENT_REQUEST_RULES %q (topics needs window or all)", names)
 	}
 	return r
 }
@@ -178,16 +190,16 @@ func (r *rules) limitOpts() []pubsub.Option {
 	return []pubsub.Option{network.WithParams(pp)}
 }
 
-// requestOpts are the rules on requests, after the offer table's options.
-func (r *rules) requestOpts() (opts []pubsub.Option) {
+// requestOpts are the rules on requests, after the offer table's options. trace reports the node's requests.
+func (r *rules) requestOpts(trace pubsub.RequestTrace) (opts []pubsub.Option) {
 	if r.request != nil {
 		opts = append(opts, pubsub.WithRequestRules(*r.request))
 	}
 	if r.allOffers {
 		opts = append(opts, pubsub.WithoutOfferIDBound())
 	}
-	if r.failed {
-		opts = append(opts, pubsub.WithFailedPeersLast(pubsub.RequestTrace{}))
+	if r.ordered {
+		opts = append(opts, pubsub.WithRequestOrder(r.order, trace))
 	}
 	return opts
 }
@@ -228,12 +240,19 @@ func (r *rules) setup() (parts []string) {
 		window := "fixed"
 		if q.Quantile > 0 {
 			window = fmt.Sprintf("the %g quantile of the answer times, %v to %v", q.Quantile, q.Floor, q.Ceiling)
+			if q.ByTopic {
+				window += ", for each topic apart"
+			}
 		}
 		parts = append(parts, fmt.Sprintf("request rules %s: window %s; a parked peer's announcements kept %t, checks before a "+
 			"retry %t, a failed announcer replaced %t (SEGMENT_REQUEST_RULES)", r.names, window, q.ParkedOffers, q.RetryChecks, q.ReplaceFailed))
 	}
-	if r.failed {
-		parts = append(parts, "retries ask any announcer, one whose last request failed only if there is no other (SEGMENT_ASK_ORDER=last)")
+	if r.ordered {
+		parts = append(parts, "retries ask any announcer"+map[pubsub.RequestOrder]string{
+			pubsub.RequestFailedLast: ", one whose last request failed only if there is no other (SEGMENT_ASK_ORDER=last)",
+			pubsub.RequestAtRandom:   " (SEGMENT_ASK_ORDER=random)",
+			pubsub.RequestSoonest:    ", the one whose answer the node expects soonest (SEGMENT_ASK_ORDER=soonest)",
+		}[r.order])
 	}
 	if r.byPeer {
 		parts = append(parts, "the pace is by peer, a peer's topics together (SEGMENT_GOSSIP_PACE_PEERS=spread)")
@@ -266,6 +285,13 @@ func (pp *PushPull) SetupLine() string {
 		"the publisher pushes to its whole mesh; %s", pp.Kinds, pp.R, limit)
 }
 
+// knownAs says, by the order, which choices pubsub.RequestOrderStat.Known counts.
+var knownAs = map[pubsub.RequestOrder]string{
+	pubsub.RequestFailedLast: "to a peer that had not failed as another had",
+	pubsub.RequestAtRandom:   "by what the node knew",
+	pubsub.RequestSoonest:    "to a peer that the node had measured",
+}
+
 // lines are the rules' counters over the cell so far, by class: class is each node's, classes their order.
 func (r *rules) lines(nodes []*pubsub.PubSub, class, classes []string) (lines []string) {
 	if class == nil {
@@ -293,7 +319,7 @@ func (r *rules) lines(nodes []*pubsub.PubSub, class, classes []string) (lines []
 		}
 		lines = append(lines, requestRulesLine(name, &s), answerTimesLine(name, &s))
 		if ordered {
-			lines = append(lines, fmt.Sprintf("request order [%s] (cell so far): retries sent %d, with a choice %d, to a peer that had not failed as another had %d", name, retries, choices, known))
+			lines = append(lines, fmt.Sprintf("request order [%s] (cell so far): retries sent %d, with a choice %d, %s %d", name, retries, choices, knownAs[r.order], known))
 		}
 	}
 	lines = append(lines, r.releases.lines(class)...)

@@ -61,6 +61,8 @@ type Plus struct {
 	// Adopts names the nodes that follow all this, in a network where the others are stock gossipsub; the study sets it
 	// like Pull. Nil: every node.
 	Adopts func(i int) bool
+	// Trace reports node i's requests under SEGMENT_ASK_ORDER; the study sets it like Pull. Nil: nothing is reported.
+	Trace func(i int) pubsub.RequestTrace
 
 	// The counters of every node of the cell, which the options hand the routers.
 	Retries, Breaks, Parks atomic.Int64
@@ -156,7 +158,11 @@ func (p *Plus) Opts(i int) []pubsub.Option {
 			if p.Count {
 				opts = append(opts, pubsub.WithOfferOutcomes(func(_ string, o pubsub.OfferOutcome) { p.Outcomes[o].Add(1) }))
 			}
-			opts = append(opts, p.rules.requestOpts()...)
+			var trace pubsub.RequestTrace
+			if p.Trace != nil {
+				trace = p.Trace(i)
+			}
+			opts = append(opts, p.rules.requestOpts(trace)...)
 		}
 	}
 	if p.Pace > 0 {
@@ -166,6 +172,9 @@ func (p *Plus) Opts(i int) []pubsub.Option {
 	return append(opts, p.Pull.opts()...)
 }
 
+// Ordered reports whether the cell sets whom a retry asks (SEGMENT_ASK_ORDER).
+func (p *Plus) Ordered() bool { return p != nil && p.rules.ordered }
+
 // Runs reads from node ps's router how many of the cell's pieces it runs, of those that keep a count of their own: the
 // pace, the rules on requests, the retries' order and the publisher's wait. of is how many of them the cell has.
 func (p *Plus) Runs(ps *pubsub.PubSub) (on, of int) {
@@ -173,7 +182,7 @@ func (p *Plus) Runs(ps *pubsub.PubSub) (on, of int) {
 	_, request := ps.RequestRulesStats()
 	_, order := ps.RequestOrderStats()
 	_, own := ps.OwnGossipStats()
-	for _, x := range []struct{ has, runs bool }{{p.Pace > 0, pace}, {p.rules.request != nil, request}, {p.rules.failed, order}, {p.rules.ownWait, own}} {
+	for _, x := range []struct{ has, runs bool }{{p.Pace > 0, pace}, {p.rules.request != nil, request}, {p.rules.ordered, order}, {p.rules.ownWait, own}} {
 		if x.has {
 			of++
 		}

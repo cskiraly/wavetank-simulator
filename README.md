@@ -5,7 +5,7 @@ simnet and simlibp2p and run in virtual time under Go's `testing/synctest`.
 
 ## Status
 
-Wavetank v0.6.0 is a working research tool. Its knobs, printed lines and packages can still change between versions;
+Wavetank v0.7.0 is a working research tool. Its knobs, printed lines and packages can still change between versions;
 [CHANGELOG.md](CHANGELOG.md) says what each version changed.
 
 **What it simulates**

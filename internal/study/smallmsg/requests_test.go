@@ -110,3 +110,34 @@ func TestSmallSilentRefused(t *testing.T) {
 		}
 	}
 }
+
+// TestSmallFailing: the failing nodes are the silent ones of the same percentage, each with its own draws; a bad value,
+// or both knobs, fails the cell.
+func TestSmallFailing(t *testing.T) {
+	w := &smallWorkload{class: slices.Repeat([]string{"home"}, 50), classes: []string{"home"}, kinds: []smallKind{{}}}
+	t.Setenv("SMSG_FAILING", "20:50")
+	l := &lineTB{TB: t}
+	s := newSmallSilent(l, w, nil, 7)
+	if s == nil || s.share != 0.5 || !slices.Equal(s.is, smallSilentNodes(w.class, w.classes, 20, 7, nil)) {
+		t.Fatalf("SMSG_FAILING=20:50 gives %+v", s)
+	}
+	for i, is := range s.is {
+		if got := len(s.opts(i)); got != map[bool]int{true: 1}[is] {
+			t.Errorf("node %d, failing %t: %d options", i, is, got)
+		}
+	}
+	if want := "failing nodes: ids asked of them (cell so far) 0, not answered 0"; s.line() != want {
+		t.Errorf("line %q, want %q", s.line(), want)
+	}
+	for _, c := range []struct {
+		v, silent string
+		sg, ok    bool
+	}{{v: "20:50", ok: true}, {v: "20"}, {v: "0:50"}, {v: "51:50"}, {v: "20:0"}, {v: "20:100"}, {v: "a:b"}, {v: "20:50", silent: "10"}, {v: "20:50", sg: true}} {
+		t.Setenv("SMSG_FAILING", c.v)
+		t.Setenv("SMSG_SILENT_PCT", c.silent)
+		w.kinds[0].sg = c.sg
+		if ok := !stopsCell(func(tb cell.TB) { newSmallSilent(tb, w, nil, 7) }); ok != c.ok {
+			t.Errorf("%+v: accepted %t", c, ok)
+		}
+	}
+}
