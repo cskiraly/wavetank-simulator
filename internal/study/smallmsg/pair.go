@@ -63,11 +63,18 @@ func smallPairDigests(edges []network.Edge, w *smallWorkload, net []int64) (grap
 	for _, kd := range w.kinds {
 		d.Write([]byte(kd.spec.name))
 		put(d, int64(kd.spec.topics), int64(kd.spec.count), int64(kd.spec.bytes))
+		// Only a kind with slotbytes= adds its slots' sizes, so that every other cell keeps its digests.
+		for _, sl := range slices.Sorted(maps.Keys(kd.spec.slotBytes)) {
+			put(d, int64(sl), int64(kd.spec.slotBytes[sl]))
+		}
 		sc.Write([]byte(kd.spec.name))
 		sc.Write([]byte{0})
 		put(sc, int64(kd.spec.at), int64(kd.spec.cutoff))
 		sc.Write([]byte(kd.spec.pubs))
 		sc.Write([]byte{0})
+		if kd.spec.after { // as slotbytes= above: a cell without it keeps its digest
+			sc.Write([]byte("after=block"))
+		}
 		slots := slices.Sorted(maps.Keys(kd.spec.slots))
 		put(sc, int64(len(slots)))
 		for _, sl := range slots {
@@ -83,6 +90,7 @@ func smallPairDigests(edges []network.Edge, w *smallWorkload, net []int64) (grap
 			}
 		}
 	}
+	sc.Write([]byte(w.voteRules)) // SMSG_VOTE_RULES: when the votes leave; nothing without it
 	nw := sha256.New()
 	put(nw, net...)
 	return sum(g), sum(c), sum(d), sum(sc), sum(nw)

@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.6.0
+
+- Runs the rules of the Gossipsub-Plus and Gossipsub-PushPull specifications on the whole arm. New for Gossipsub-Plus: a
+  request window measured from the answers a node gets (`SEGMENT_REQUEST_RULES`), a choice of the announcer to ask next
+  that leaves peers that failed for last (`SEGMENT_ASK_ORDER`), offer tables that keep every announcer
+  (`SEGMENT_OFFER_PER_ID`), gossip spread over the heartbeat by peer (`SEGMENT_GOSSIP_PACE_PEERS`), and a node's own
+  messages announced after their pushes (`SEGMENT_GOSSIP_OWN_AFTER_PUSH`, `SEGMENT_GOSSIP_OWN_WAIT`). For
+  Gossipsub-PushPull: `SMSG_PP_KINDS`, `SMSG_PP_R` and `SMSG_PP_LIMIT`. All are off by default.
+- Adds what the comparison of the two needs in the small-messages cell: nodes that get no pushes (`SMSG_CUTOFF_PCT`),
+  nodes that don't answer requests (`SMSG_SILENT_PCT`), votes that leave when their voter has the block
+  (`SMSG_VOTE_RULES`), publishers drawn by weight over the link classes, slots without a block, a block's size in one
+  slot, a proposer and a builder in different classes (`SMSG_PROPOSER_OWN`), latencies multiplied by a factor
+  (`SEGMENT_LATENCY_SCALE`), and lines with one figure a node (`SMSG_NODE_LINES`).
+- Adds networks where only some nodes follow the rules and the others run stock gossipsub (`SMSG_ADOPT`), with report
+  lines for both groups.
+- Adds PQ-Orbit's slot in `scenarios/pq-orbit/`: stock gossipsub, Gossipsub-Plus, Gossipsub-PushPull for the block and
+  the payload, and for every message. docs/scenarios.md, "PQ-Orbit's slot", has the settings of the other runs.
+- Adds `scenarios/pq-slot/gossipsub-plus.toml`, the Gossipsub-Plus column of the post "Efficient networking for a
+  post-quantum slot". It gives the post's column. Of the readings behind it, one for each slot, kind of message and
+  tier, three differ, all at the home tier.
+- With the new knobs unset, the check's seven one-slot cells and `TestKnownAnswers` gave v0.5.0's results.
+
 ## v0.5.0
 
 - Adds `SEGMENT_SHARE_CHUNKS=1`, off by default: the nodes of a small-messages cell on seacast-go keep one copy of each

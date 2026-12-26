@@ -13,10 +13,14 @@ import (
 
 // LatencyFromEnv is SEGMENT_LATENCY_MODEL's latency over n nodes: base when the knob is unset or uniform, and under
 // geo the synthetic geography's on the topology seed (network.GeoLatency) with its summary, which is "" otherwise.
+// SEGMENT_LATENCY_SCALE multiplies the geography's latencies, so a cell without the geography refuses it.
 func LatencyFromEnv(t TB, base simlibp2p.LatencyFunc, n int) (simlibp2p.LatencyFunc, string) {
 	t.Helper()
 	switch scenario.Getenv("SEGMENT_LATENCY_MODEL") {
 	case "", "uniform":
+		if scenario.Getenv("SEGMENT_LATENCY_SCALE") != "" {
+			t.Fatal("SEGMENT_LATENCY_SCALE needs SEGMENT_LATENCY_MODEL=geo")
+		}
 		return base, ""
 	case "geo":
 		return network.GeoLatency(t, MeshGraphSeed(t), n)

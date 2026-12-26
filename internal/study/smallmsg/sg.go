@@ -166,8 +166,8 @@ func smallSGTopic(t seacast.TypeID) string { return fmt.Sprintf("seacast/%d", t)
 // node's source stripes (seacast.Config.Stripe; seacast.md §4.7's candidates_for_source, card 13), the spec's
 // STRIPE_UPLINK unset (seacast.StripeUplink, 1000 Mbps), none at off; SMSG_SG_GOSSIP_PACE=<k> the nodes' ticks a
 // heartbeat (their paced gossip and their beat's ticks, cell.SeacastGoPath.pace) in place of SEGMENT_GOSSIP_PACE's,
-// which also paces the fork's router (gossipsub.PaceOpts) and so can't be set beside the gs arm, SEGMENT_GOSSIP_PACE's
-// unset; and SMSG_SG_WOOF=1, the aggregates alone configured as WOOF, with SMSG_SG_WOOF_PUSH_PHASE_MS and
+// which beside the whole arm paces the fork's router alone (gossipsub.Plus), so there the nodes take this knob's pace
+// only, SEGMENT_GOSSIP_PACE's unset; and SMSG_SG_WOOF=1, the aggregates alone configured as WOOF, with SMSG_SG_WOOF_PUSH_PHASE_MS and
 // SMSG_SG_WOOF_REQUEST_DELAY_MS its network 2 timings (sgwoof.go), and SMSG_WOOF_ENGINE=sukunrt, which runs them on
 // sukunrt's woof package in place of the binding, with SMSG_WOOF_STOPFETCH (sgsukun.go, sgsukunstop.go).
 func smallSGKindsFromEnv(t cell.TB, cfg *smallConfig, armName string) {
@@ -696,6 +696,14 @@ func (sg *smallSG) setPace(k int) {
 	case sg.cp.Pace > 0:
 		sg.paceFrom = "SEGMENT_GOSSIP_PACE"
 	}
+}
+
+// besideWhole gives the nodes SMSG_SG_GOSSIP_PACE's pace k alone, for a cell of the whole arm, where SEGMENT_GOSSIP_PACE
+// paces gossipsub's router (Gossipsub-Plus, gossipsub.Plus): one knob doesn't pace both. Before any node's settings
+// (opts) and beat (setup) read the pace, and before the kinds' line says it.
+func (sg *smallSG) besideWhole(k int) {
+	sg.cp.Pace, sg.paceFrom = 0, ""
+	sg.setPace(k)
 }
 
 // kindsLine says which kinds go on seacast-go, their types, shapes and topics, and the nodes' settings; under

@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/cskiraly/wavetank-simulator/internal/arm/gossipsub"
 	"github.com/cskiraly/wavetank-simulator/internal/arm/seacastgo"
 	"github.com/cskiraly/wavetank-simulator/internal/consensus"
 	"github.com/cskiraly/wavetank-simulator/internal/network"
@@ -78,13 +79,14 @@ func ShapedArm(t TB, wirePayload []byte, slot consensus.Slot, shape GroupShape, 
 // mechanisms, which aren't in Wavetank: the phase forwarding and its policies,
 // the HAVE bitmaps and their dispatch, the request gate's prediction, the tail hedge, group push,
 // the source's push degree, quota, pace and connections, disclosure and dilution, the link filter,
-// the fewest-holders selection, the hose, paced gossip, the IWANT discipline, the offer table and
-// the commitment park, the v0.5 rules, the rebuilt frames, the queue pruning, dispatch credits,
-// rarest-first pull, the rarity drain, the pull budget, control coalescing, old SEACAST's paths, the
-// source privacy cards, and the reports that read the old fork's dispatch ledger (the delay split)
-// or the overlap pool. A whole-arm cell that set one would run differently from its Prysm
-// twin, so RefuseOldForkKnobs fails it. The phase arm's lines set several, where they act on
-// nothing (every message on seacast-go), so the phase arm doesn't read them.
+// the fewest-holders selection, the hose and paced gossip under it, the v0.5 rules, the rebuilt
+// frames, the queue pruning, dispatch credits, rarest-first pull, the rarity drain, the pull budget,
+// control coalescing, old SEACAST's paths, the source privacy cards, and the reports that read the
+// old fork's dispatch ledger (the delay split) or the overlap pool. A whole-arm cell that set one
+// would run differently from its Prysm twin, so RefuseOldForkKnobs fails it. The phase arm's lines
+// set several, where they act on nothing (every message on seacast-go), so the phase arm doesn't
+// read them. The IWANT discipline, the offer table, the commitment park and paced gossip were ported
+// into Wavetank's fork for Gossipsub-Plus (gossipsub.Plus): the whole arm reads their knobs.
 var OldForkKnobs = []string{
 	"SEGMENT_WHOLE_PHASE_R", "SEGMENT_PHASE_FIXED_BUDGET", "SEGMENT_PHASE_ANNOUNCE_HOLDERS", "SEGMENT_PHASE_SEL",
 	"SEGMENT_PHASE_SEL_BACKLOG_BYTES", "SEGMENT_PHASE_SEL_GUARD_MS", "SEGMENT_PHASE_SEL_TOLERANT", "SEGMENT_PHASE_MESHLESS",
@@ -93,9 +95,8 @@ var OldForkKnobs = []string{
 	"SEGMENT_HAVE_PROJECT", "SEGMENT_HAVE_RAREST", "SEGMENT_HAVE_PREDICT_MS", "SEGMENT_HAVE_PREDICT_PEER",
 	"SEGMENT_HAVE_PAIR_ORDER", "SEGMENT_SRC_HAVE", "SEGMENT_ORIGIN_HAVE", "SEGMENT_LINK_DISCLOSE", "SEGMENT_STOP_PULL_H",
 	"SEGMENT_TAIL_HEDGE_K", "SEGMENT_TAIL_BOUNDS", "SEGMENT_TAIL_SCHEDULE", "SEGMENT_GROUP_PUSH",
-	"SEGMENT_GROUP_PUSH_PROJECT", "SEGMENT_LINK_MOD", "SEGMENT_LINK_ENFORCE", "SEGMENT_HOSE", "SEGMENT_GOSSIP_PACE",
-	"SEGMENT_GOSSIP_PACE_HOSE", "SEGMENT_IWANT_DISCIPLINE_MS", "SEGMENT_OFFER_TABLE", "SEGMENT_OFFER_PER_PEER",
-	"SEGMENT_IHAVE_PARK", "SEGMENT_V05", "SEGMENT_REBUILT", "SEGMENT_IDW_PRUNE", "SEGMENT_DISPATCH_CREDITS",
+	"SEGMENT_GROUP_PUSH_PROJECT", "SEGMENT_LINK_MOD", "SEGMENT_LINK_ENFORCE", "SEGMENT_HOSE",
+	"SEGMENT_GOSSIP_PACE_HOSE", "SEGMENT_V05", "SEGMENT_REBUILT", "SEGMENT_IDW_PRUNE", "SEGMENT_DISPATCH_CREDITS",
 	"SEGMENT_DISPATCH_CREDITS_SOURCE", "SEGMENT_RAREST_FIRST", "SEGMENT_RARITY_DRAIN", "SEGMENT_PULL_BUDGET",
 	"SEGMENT_CONTROL_COALESCE", "SEGMENT_SEACAST", "SEGMENT_SEACAST_PAYLOAD", "SEGMENT_SRC_STEM", "SEGMENT_SRC_ROUTES",
 	"SEGMENT_SRC_STAGGER", "SEGMENT_PUBLISH_REPLAY", "SEGMENT_SRC_ADMIT", "SEGMENT_SPY_TRACE", "SEGMENT_DELAY_SPLIT",
@@ -374,6 +375,14 @@ func (c Config) Variant(t TB, armName string, rate int, oneWay time.Duration, n 
 		das:      das,
 		// -1, unset, as SEGMENT_WHOLE_PHASE_R left unset gave: Wavetank refuses the knob (OldForkKnobs).
 		WholePhaseR: -1,
+	}
+	if armName == "whole" {
+		// Gossipsub-Plus, when its knobs are set: stock gossipsub with the research build's pull discipline and
+		// paced gossip (internal/arm/gossipsub, plus.go).
+		v.Plus = gossipsub.PlusFromEnv(t)
+		if l := v.Plus.SetupLine(); l != "" {
+			t.Logf("      %s", l)
+		}
 	}
 	if seacastgo.PayloadOn(t) {
 		// SEGMENT_SEACASTGO_PAYLOAD: the payload's topic on seacast-go's node through its gossipsub binding

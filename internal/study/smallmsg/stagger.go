@@ -108,6 +108,8 @@ func (st smallStagger) check(t cell.TB, k smallKindSpec) {
 		t.Fatalf("SMSG_BG kind %s: stagger=%d positions, count=%d is not committees x positions", k.name, st.positions, k.count)
 	case k.proposer:
 		t.Fatalf("SMSG_BG kind %s: stagger= draws its own aggregators: pubs=tier:<name> or uniform, not proposer:", k.name)
+	case k.pubMix != nil:
+		t.Fatalf("SMSG_BG kind %s: stagger= draws its own aggregators: pubs=tier:<name> or uniform, not mix:", k.name)
 	case st.collect >= k.at:
 		t.Fatalf("SMSG_BG kind %s: a position collects until %v and releases at %v: the collection must end first", k.name, st.collect, k.at)
 	case last >= k.cutoff:

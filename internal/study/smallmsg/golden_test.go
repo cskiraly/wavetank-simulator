@@ -210,6 +210,21 @@ var smallMsgCases = []smallMsgCase{
 		"SMSG_PHASE_ALL=0", "SMSG_SG_KINDS=votes,aggregates,block", "SMSG_BG=" + smallMsgBG,
 		"SEGMENT_TIERS=dc:10:1000/1000,home:30:50/25", "SMSG_SEG_SHAPES=aggregates:1+0,block:1+0",
 		"SMSG_EXPIRE=votes:12000,aggregates:12000"}},
+	// Publishers by weight, and a kind's slots and their sizes (orbit.go).
+	{"config", []string{"SMSG_COUNT=8", "SMSG_SLOTS=5", "SMSG_PUBLISHERS=mix:pools=2016,home=32",
+		"SMSG_BG=block topics=1 count=1 bytes=10 at=0 cutoff=4000 pubs=mix:pools=3,home=1 slots=1,5 slotbytes=5:40"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_PUBLISHERS=mix:pools=0"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=block topics=1 count=1 bytes=10 at=0 cutoff=4000 pubs=mix:pools"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=block topics=1 count=1 bytes=10 at=0 cutoff=4000 pubs=uniform slots=1,3"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=block topics=1 count=1 bytes=10 at=0 cutoff=4000 pubs=uniform slotbytes=3:4"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=block topics=1 count=1 bytes=10 at=0 cutoff=4000 pubs=uniform slots=1 slotbytes=2:4"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=agg topics=1 count=2 bytes=10 at=200 cutoff=400 pubs=mix:dc=1 stagger=2:100:10"}},
+	{"cell", []string{"SMSG_COUNT=8", "SEGMENT_MESH_SIZES=40", "SEGMENT_ARMS=whole", "SEGMENT_TIERS=dc:10:1000/1000,home:30:50/25",
+		"SMSG_PUBLISHERS=mix:dc=3,pools=1"}},
+	// after=block (orbit.go).
+	{"config", []string{"SMSG_COUNT=8", "SMSG_VOTE_RULES=arrival", "SMSG_BG=payload topics=1 count=1 bytes=10 at=0 cutoff=4000 pubs=uniform after=block"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_BG=payload topics=1 count=1 bytes=10 at=0 cutoff=4000 pubs=uniform after=block"}},
+	{"config", []string{"SMSG_COUNT=8", "SMSG_VOTE_RULES=arrival", "SMSG_BG=block topics=1 count=1 bytes=10 at=0 cutoff=4000 pubs=uniform after=block"}},
 }
 
 // smallMsgColumns is a column kind for the whole-message cases: four columns of 43,008 B, every node a member.

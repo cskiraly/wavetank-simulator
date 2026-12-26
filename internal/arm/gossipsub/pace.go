@@ -25,10 +25,12 @@ package gossipsub
 // network.WithParams, and the delay through network.WithHeartbeatInitialDelay, which installs
 // the parameters in force with the delay changed.)
 //
-// The old pubsub fork's paced gossip (SEGMENT_GOSSIP_PACE, SEGMENT_GOSSIP_MIN_AGE_MS,
-// SEGMENT_GOSSIP_PACE_HOSE) is not in Wavetank: only the studied arms used it. The phase arm's
-// line still sets SEGMENT_GOSSIP_PACE, where with every kind on seacast-go no message rides
-// gossipsub, so the knob is not read.
+// The old pubsub fork's paced gossip (SEGMENT_GOSSIP_PACE) is in Wavetank's fork for the whole
+// arm's Gossipsub-Plus, which reads the knob (plus.go), at a minimum age of 0: the research's
+// Gossipsub-Plus left SEGMENT_GOSSIP_MIN_AGE_MS unset, and SEGMENT_GOSSIP_PACE_HOSE needs the
+// hose, which stays in the simulator's Prysm checkout. The phase arm's line still sets
+// SEGMENT_GOSSIP_PACE, where with every kind on seacast-go no message rides gossipsub, so its
+// router is not paced; seacast-go's nodes read the knob themselves.
 
 import (
 	"github.com/cskiraly/wavetank-simulator/internal/network"

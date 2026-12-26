@@ -14,8 +14,8 @@ github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UF
 github.com/cespare/xxhash/v2 v2.3.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XLFGgcrjCOs=
 github.com/cskiraly/eth-networking-lab v0.0.0-20260922210157-f108f3b45ca9 h1:l7cIeSU5hFdNCRQTmP0SPLZbmGG/mQ5Qob5t2ZPoAmw=
 github.com/cskiraly/eth-networking-lab v0.0.0-20260922210157-f108f3b45ca9/go.mod h1:ypShGySR4FcSazImLf3Hn/x4h/2iJDqbiQX5ZJ2RKws=
-github.com/cskiraly/go-libp2p-pubsub v0.17.1-0.20261206201331-8bde0b623e7c h1:tHbIbcKU+rCuWeiAMKZkn6j4Eo+ZSckkGu48ld3aICM=
-github.com/cskiraly/go-libp2p-pubsub v0.17.1-0.20261206201331-8bde0b623e7c/go.mod h1:BfhG/m4TM39nKlcW6myqsoUjsJhOPpSLBCo4OtHLweI=
+github.com/cskiraly/go-libp2p-pubsub v0.17.1-0.20261225233614-8fec24078b68 h1:aOnrKeSZbE/NfLu9MhWA7tQovVNGksnkjeePUVSKadU=
+github.com/cskiraly/go-libp2p-pubsub v0.17.1-0.20261225233614-8fec24078b68/go.mod h1:BfhG/m4TM39nKlcW6myqsoUjsJhOPpSLBCo4OtHLweI=
 github.com/cskiraly/go-waggle v0.0.0-20261129225821-ae42343e1c53 h1:eZzf/BIIeeZKO8SoqSJKmRQHIVQEQJvUvqZJDIdNijY=
 github.com/cskiraly/go-waggle v0.0.0-20261129225821-ae42343e1c53/go.mod h1:BG+FmqnBl+UPlN0WQ08wCN0NR2f5Kmb0kdbLKBOjbnY=
 github.com/cskiraly/seacast-go v0.9.0 h1:0olEQ9ez+0Cyx21yt7JOiqgnYJVSvURq3c+G+0rhD8s=

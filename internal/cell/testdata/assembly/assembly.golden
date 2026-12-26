@@ -526,7 +526,7 @@ defaults: fail-publish [] (""); per-peer 10 keep 4 [2 4 5 6 7 9], keep 10 []
 SEGMENT_FAIL_PUBLISH_WITHHOLD=3: fail-publish [3 7 9] ("failure exposure: publisher omitted 3 of 10 shards"); per-peer 10 keep 4 [2 4 5 6 7 9], keep 10 []
 SEGMENT_FAIL_PUBLISH_WITHHOLD=3 SEGMENT_SEED=9: fail-publish [4 5 6] ("failure exposure: publisher omitted 3 of 10 shards"); per-peer 10 keep 4 [0 1 4 5 6 7], keep 10 []
 # oldForkKnobs
-58 knobs, SEGMENT_WHOLE_PHASE_R to SEGMENT_OVERLAP, digest cf9e84d4b421f9ac
+53 knobs, SEGMENT_WHOLE_PHASE_R to SEGMENT_OVERLAP, digest c3ee1d71cef473fd
 # the refusals and log lines (a child test binary)
 cell, defaults: accepted
 cell, SEGMENT_ARMS=segmented: refused
@@ -587,6 +587,12 @@ variant/phase, SEGMENT_ARMS=phase SEGMENT_PAIR=joint SEGMENT_FIXED_COUNT=4 SEGME
 variant/phase, SEGMENT_ARMS=phase SEGMENT_A_PHASE_R_FAST=5 SEGMENT_DATACENTER_PCT=25: accepted
   uplink-class push degree: 4 relays at >= 500 Mbps push at r = 5, the rest at r = 2
 variant/whole, SEGMENT_PAIR=one: accepted
+variant/whole, SEGMENT_IWANT_DISCIPLINE_MS=200 SEGMENT_OFFER_TABLE=1 SEGMENT_OFFER_REFUSALS=1 SEGMENT_OFFER_PER_PEER=18448 SEGMENT_IHAVE_PARK=1 SEGMENT_IHAVE_PARK_K=1 SEGMENT_IHAVE_PARK_PROMISE_MS=400 SEGMENT_IHAVE_PARK_TTL_MS=30000 SEGMENT_GOSSIP_PACE=16: accepted
+        gossipsub-plus: IWANT discipline: one ask of an id at a time, window 200ms (SEGMENT_IWANT_DISCIPLINE_MS); offer table: re-asks the next announcer a window after each ask, at most 18448 undelivered ids a peer (SEGMENT_OFFER_PER_PEER) and 16 announcers an id (SEGMENT_OFFER_TABLE); commitment park: an ask unanswered after 400ms is a broken promise, 1 of them park the peer's IHAVEs for 30s (SEGMENT_IHAVE_PARK, _K, _PROMISE_MS, _TTL_MS); paced gossip: the heartbeat's IHAVEs leave one per 43.75ms tick, 16 a heartbeat (SEGMENT_GOSSIP_PACE)
+variant/whole, SEGMENT_GOSSIP_PACE=16: accepted
+        gossipsub-plus: paced gossip: the heartbeat's IHAVEs leave one per 43.75ms tick, 16 a heartbeat (SEGMENT_GOSSIP_PACE)
+variant/whole, SEGMENT_IHAVE_PARK=1: refused
+  SEGMENT_IHAVE_PARK needs SEGMENT_IWANT_DISCIPLINE_MS: a promise is an ask of the discipline
 shaped, defaults: refused
   a 10 B payload cut 16+0: 10 frames completing at 10
 warmup, SEGMENT_WARMUP_BYTES=-1: refused

@@ -32,11 +32,16 @@ them when it starts. `wavetank check FILE` prints what a file sets, and `wavetan
   compares a run with two runs of the build before a change.
 
 - `pq-slot/`: the post-quantum slot comparison of the post "Efficient networking for a post-quantum slot", at
-  1,000 nodes and four slots, one file a protocol: `gossipsub`, `eip8529`, `seacast` and `whole` so far. `whole` sends
-  every message as one chunk. Each file's header says what the cell runs and what it reruns.
+  1,000 nodes and four slots, one file a protocol: `gossipsub`, `gossipsub-plus`, `eip8529`, `seacast` and `whole`.
+  `whole` sends every message as one chunk. Each file's header says what the cell runs and what it reruns.
   `wavetank shares -table -arm NAME LOG... -arm NAME LOG...` prints the post's table from the runs' logs, three seeds
   an arm: each row's least share in time at the slowest tiers. From the research's logs it prints the post's table
   exactly.
+
+- `pq-orbit/`: the messages of a PQ-Orbit slot at 1,000 nodes and four slots, one file a protocol: `plain` (stock
+  gossipsub), `plus` (Gossipsub-Plus), `pushpull` (Gossipsub-PushPull for the block and the payload) and `pushpull-all`
+  (for every message); and `one-request`, a slot and request rules after Anton Nashatyrev's simulations.
+  docs/scenarios.md, "PQ-Orbit's slot", has the settings of the runs that these files don't cover.
 
 [docs/scenarios.md](../docs/scenarios.md) has a section for each file: what the cell runs, the lines to read first,
 and what one run took; for the check's cells, their known answers; and how to compare runs.

@@ -66,6 +66,7 @@ func TestSmallPairDigests(t *testing.T) {
 		"a different member":              func(w *smallWorkload) { w.kinds[0].member[0][1] = true },
 		"the member rows swapped":         func(w *smallWorkload) { m := w.kinds[0].member; m[0], m[1] = m[1], m[0] },
 		"a different kind size":           func(w *smallWorkload) { w.kinds[0].spec.bytes = 11 },
+		"a slot's own size":               func(w *smallWorkload) { w.kinds[0].spec.slotBytes = map[int]int{2: 11} },
 		"topics and count swapped":        func(w *smallWorkload) { k := &w.kinds[0].spec; k.topics, k.count = k.count, k.topics },
 		"a message of another kind":       func(w *smallWorkload) { w.kind[2] = 0 },
 	} {
@@ -84,12 +85,18 @@ func TestSmallPairDigests(t *testing.T) {
 		"a cutoff":                        func(k *smallKindSpec) { k.cutoff = 6 * time.Second },
 		"release and cutoff swapped":      func(k *smallKindSpec) { k.at, k.cutoff = k.cutoff, k.at },
 		"a publishers' rule":              func(k *smallKindSpec) { k.pubs = "tier:pools" },
+		"after=block":                     func(k *smallKindSpec) { k.after = true },
 	} {
 		x := pairFixture()
 		change(&x.kinds[0].spec)
 		if _, _, d, sc, _ := smallPairDigests(pairEdges, x, pairNet); sc == s1 || d != d1 {
 			t.Errorf("%s: schedule %s (was %s), draws %s (was %s); want the schedule's changed and the draws' not", name, sc, s1, d, d1)
 		}
+	}
+	ruled := pairFixture()
+	ruled.voteRules = "arrival"
+	if _, _, d, sc, _ := smallPairDigests(pairEdges, ruled, pairNet); sc == s1 || d != d1 {
+		t.Errorf("vote rules: schedule %s (was %s), draws %s (was %s); want the schedule's changed and the draws' not", sc, s1, d, d1)
 	}
 	// Each value of the network's part, and the blocks' order, changes the network's digest.
 	for i := range pairNet {

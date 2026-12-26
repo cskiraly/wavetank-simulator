@@ -93,6 +93,9 @@ type MeshVariant struct {
 	// payGo is the payload on seacast-go's path under SEGMENT_SEACASTGO_PAYLOAD (internal/arm/seacastgo), nil
 	// otherwise.
 	payGo *SeacastGoPath
+	// Plus is the whole arm's Gossipsub-Plus settings and counters (gossipsub.PlusFromEnv), nil on stock gossipsub
+	// and on the phase arm.
+	Plus *gossipsub.Plus
 }
 
 // StopPullGate is the cell's side of the decline-on-complete gate: the watch goroutine records
@@ -301,6 +304,11 @@ func (v *MeshVariant) PubsubOpts(t TB, i int) []pubsub.Option {
 				"or with every kind on seacast-go in TestSmallMessages (the old pubsub fork's phase forwarding stays in the simulator's Prysm checkout)")
 		}
 	}
+	if v.ArmName == "whole" {
+		// Gossipsub-Plus: the IWANT discipline, the offer table, the commitment park and paced gossip, each when its
+		// knob is set; none on stock gossipsub.
+		opts = append(opts, v.Plus.Opts(i)...)
+	}
 	if v.das != nil {
 		opts = append(opts, pubsub.WithRawTracer(v.das.Tracers[i]))
 	}
@@ -423,6 +431,11 @@ func (v *MeshVariant) OnTimeout(TB, int, int) {
 func (v *MeshVariant) Report(t TB, s DiffusionStats) {
 	if v.Pair != nil {
 		t.Logf("        %s", v.Pair.Line(s.StartAt, s.Pub, s.N))
+	}
+	if v.Plus != nil && v.nw != nil {
+		for _, l := range v.Plus.Lines(v.nw.Pubsubs, nil, nil) {
+			t.Logf("        %s", l)
+		}
 	}
 	if v.das != nil && s.Tracers != nil {
 		for _, l := range v.das.Line(s, v.nw, UploadStatsOf) {

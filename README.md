@@ -5,13 +5,13 @@ simnet and simlibp2p and run in virtual time under Go's `testing/synctest`.
 
 ## Status
 
-Wavetank v0.5.0 is a working research tool. Its knobs, printed lines and packages can still change between versions;
+Wavetank v0.6.0 is a working research tool. Its knobs, printed lines and packages can still change between versions;
 [CHANGELOG.md](CHANGELOG.md) says what each version changed.
 
 **What it simulates**
 
-- **Protocols:** stock gossipsub; SEACAST, on [seacast-go](https://github.com/cskiraly/seacast-go); and EIP-8529, on
-  seacast-go or on sukunrt's go-waggle package.
+- **Protocols:** stock gossipsub; Gossipsub-Plus and Gossipsub-PushPull, on a fork of go-libp2p-pubsub; SEACAST, on
+  [seacast-go](https://github.com/cskiraly/seacast-go); and EIP-8529, on seacast-go or on sukunrt's go-waggle package.
 - **Traffic:** an execution payload crossing one network, data-availability sampling of columns, and whole slots of
   payload, block, columns, votes and aggregates together.
 - **A published comparison:** `scenarios/pq-slot/` reruns the post "Efficient networking for a post-quantum slot"
@@ -24,9 +24,8 @@ Wavetank v0.5.0 is a working research tool. Its knobs, printed lines and package
   change with two runs of the earlier build: `wavetank compare` does it.
 - **The published comparison is reproduced in part.** The post's cells ran on the research code Wavetank grew from.
   SEACAST, with one setting added, matches the cells whose columns carry no coded chunks, at all three seeds.
-  Gossipsub misses six readings and EIP-8529 seven. SEACAST with whole messages does not match yet, and the post's
-  Gossipsub-Plus column has no scenario file.
-  [docs/scenarios.md](docs/scenarios.md), "The post-quantum slot", gives the differences.
+  Gossipsub misses six readings, EIP-8529 seven and Gossipsub-Plus three. SEACAST with whole messages does not match
+  yet. [docs/scenarios.md](docs/scenarios.md), "The post-quantum slot", gives the differences.
 
 ## Quick start
 
@@ -52,9 +51,9 @@ scenario file is flat TOML, one knob a line; its key `cell` names the cell. The 
   reference runs printed. Two runs at one seed differ in a few lines, so a verdict on a change needs two references
   ([docs/scenarios.md](docs/scenarios.md), "Comparing runs").
 
-[scenarios/](scenarios/) holds two examples with each knob explained, nine check cells, fourteen regression cells and
-the four cells of the post-quantum slot comparison, which need a large server; [docs/scenarios.md](docs/scenarios.md)
-describes each.
+[scenarios/](scenarios/) holds two examples with each knob explained, nine check cells, fourteen regression cells, the
+five cells of the post-quantum slot comparison and five of PQ-Orbit's slot. The last ten need a large server.
+[docs/scenarios.md](docs/scenarios.md) describes each.
 
 ## Running a cell by hand
 
@@ -121,12 +120,24 @@ Two choices depart from a plain Go layout:
   a `*testing.T`, so the cells are tests, built with `go test -c` and run one at a time with `-test.run`.
 - **simnet, go-libp2p-pubsub and go-waggle come from forks**, reached by `replace` lines, so that the modified code
   links under the upstream import paths: simnet with the changes THIRD_PARTY_NOTICES lists; go-libp2p-pubsub with the
-  router hooks seacast-go's gossipsub binding drives; and go-waggle with one option, `WithOutboundSendStreams`, on
-  which a node writes on the streams it opens and reads those its peers open (as proposed in the review of
-  libp2p/specs#732), which Wavetank's Waggle cells use, but for the woof nodes of `SMSG_WOOF_ENGINE`, which run in
-  go-waggle's default mode.
+  router hooks seacast-go's gossipsub binding drives, and with the options of Gossipsub-Plus and Gossipsub-PushPull,
+  which the whole arm runs when their knobs are set (`internal/arm/gossipsub/plus.go`); and go-waggle with one option,
+  `WithOutboundSendStreams`, on which a node writes on the streams it opens and reads those its peers open (as
+  proposed in the review of libp2p/specs#732), which Wavetank's Waggle cells use, but for the woof nodes of
+  `SMSG_WOOF_ENGINE`, which run in go-waggle's default mode.
 
 Wavetank uses seacast-go v0.9.0 and its gossipsub (v0.4.0) and Waggle (v0.8.0) bindings.
+
+Gossipsub-Plus is stock gossipsub with options of the pubsub fork, each set by its own knob. A node asks one announcer
+of a message at a time and the next one after a window, fixed or measured from the answers it gets (the disciplined
+IWANT). It remembers the announcers it hasn't asked (the offer table), ignores or asks last a peer that left a request
+unanswered (the parking), and spreads its heartbeat's IHAVEs over the next heartbeat (paced gossip).
+Gossipsub-PushPull runs on top of it, on the kinds of messages a cell names: a node pushes a message to two mesh peers
+and announces it to the others at once. `scenarios/pq-orbit/` compares the three on one slot. The disciplined pulls
+are card 5 of *Informed Diffusion: making home builders publish fast* (ethresear.ch topic 26151), which builds on
+go-libp2p-pubsub issue #606 (*Sending only one IWANT at a time*) and pull request #625 (*Limit the number of
+outstanding IWANTs per messageid and per heartbeat*), the one-ask-per-id window of the das-simulator-nim, and the post
+*EIP-8411: What segmented payload diffusion is made of* (ethresear.ch topic 26025).
 
 ## License
 

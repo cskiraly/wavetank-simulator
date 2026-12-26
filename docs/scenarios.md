@@ -444,7 +444,7 @@ arrivals in `order.tsv`.
 ## The post-quantum slot
 
 Files that rerun the post-quantum slot comparison of the post "Efficient networking for a post-quantum slot"
-(ethresear.ch topic 26514) on Wavetank, one file a protocol, each at 1,000 nodes and four slots. They take 80 to 200
+(ethresear.ch topic 26514) on Wavetank, one file a protocol, each at 1,000 nodes and four slots. They take 60 to 200
 GiB of memory a run: run them on a server. `wavetank shares -table` prints the post's table from their logs.
 
 The post's cells ran on the research code Wavetank grew from. Rerun on Wavetank, each slot, kind of message and tier was
@@ -459,8 +459,7 @@ depending on the protocol, and the delay must stay between half and twice the re
 | `gossipsub` | 2048, 3072 | Matches at 2048. At 3072 six readings differ, in a run where other backup aggregators sent than in the research's. |
 | `eip8529` | 1024, 2048, 3072 | Gives the post's column. Seven readings differ, six of them at the home tier. |
 | `whole` | 1024, 2048, 3072 | Doesn't match: readings differ at every seed. In one slot 97.8 % of the payload-timeliness votes reach the home tier in time, where the post's cells have 99.8 %. |
-
-The post's Gossipsub-Plus column has no file yet.
+| `gossipsub-plus` | 1024, 2048, 3072 | Gives the post's column. Three readings differ, all at the home tier: shares of 99.0 to 99.3 % that fell to 97.0 to 98.7 %. The runs came before the last changes to the request rules in v0.6.0. |
 
 ### gossipsub (`scenarios/pq-slot/gossipsub.toml`)
 
@@ -522,3 +521,110 @@ longest (`waggle.Config.MaxFrameLen`, in seacast-go's Waggle binding since v0.7.
   (SMSG_EXPIRE)` with its expiries.
 - **Wall and peak:** Wavetank's runs took 12:44 to 13:56 and 160-173 GiB at `smsg_parts = 40` and
   `GOMAXPROCS=40`; the research's took 11:52 to 12:58 and 120-125 GiB.
+
+### gossipsub-plus (`scenarios/pq-slot/gossipsub-plus.toml`)
+
+Every kind on Gossipsub-Plus: stock gossipsub with the disciplined IWANT (one announcer of an id asked at a time, the
+next 200 ms later), the offer table, the commitment park (a peer that leaves an ask unanswered for 400 ms has its
+IHAVEs ignored for 30 s) and paced gossip (the heartbeat's IHAVEs one per tick, 16 ticks a heartbeat), with the knobs
+of the research's Gossipsub-Plus cells without the 12 s drop of late votes and ptc messages. Their headers also set
+the heartbeat limits to 13,836, which neither the research build nor Wavetank reads on the whole arm: the file leaves
+them out, and the arm runs at gossipsub's stock limits, as the research's did.
+
+- **Knobs:** `segment_arms = "whole"`, `segment_iwant_discipline_ms = 200`, `segment_offer_table`,
+  `segment_offer_per_peer = 18448`, `segment_ihave_park` with `_k = 1`, `_promise_ms = 400` and `_ttl_ms = 30000`,
+  `segment_gossip_pace = 16`; `smsg_bg`, `smsg_members`, `segment_tiers` as in `gossipsub.toml`; `segment_seed` for
+  the other two seeds (2048, 3072). Without its nine `segment_gossip_pace`, `segment_ihave_park*`,
+  `segment_iwant_discipline_ms` and `segment_offer_*` lines the file is `gossipsub.toml`, but for `smsg_parts` (96
+  here, as in the research's cells).
+- **Read first:** the `gossipsub-plus:` setup line, the `pairing digests` line, and in each slot the `by the cutoff`
+  shares of every kind and tier and the `gossipsub-plus (cell so far)` lines: the offer table's retries and what it
+  recorded and refused, the broken promises and parked peers, and what paced gossip released.
+- **Wall and peak:** Wavetank's runs took 9:28 to 10:15 and 60 to 63 GiB at 40 to 48 partitions on as many threads; the
+  research's took 8:48 to 9:16 and 63 to 67 GiB at 96 partitions.
+
+## PQ-Orbit's slot
+
+Files that rerun the comparison of stock gossipsub, Gossipsub-Plus and Gossipsub-PushPull on the messages of a PQ-Orbit
+slot, at 1,000 nodes and four slots. Slots 2 to 4 are read: slot 1 is the network's first and differs from the others.
+Six seeds were run (1024 to 6144 in steps of 1024). A run of these files takes 28 to 58 GiB of memory, and plain gossipsub
+with a missed slot up to 84 GiB: run them on a server.
+
+One node in ten of each class is cut off (`smsg_cutoff_pct = 10`): its mesh peers send it nothing. The report has
+separate lines for these nodes and the others of a class (`cut-off home, …` and `other home, …`).
+
+**Other windows and limits.** `plus.toml`, `pushpull.toml` and `pushpull-all.toml` wait 800 ms before they ask the next
+peer. `-set` changes that and the limit on announcements:
+
+| Variant | `-set` |
+|---|---|
+| a window of 200 ms | `segment_iwant_discipline_ms=200`, `segment_ihave_park_promise_ms=400` |
+| a measured window | the two above, and `segment_request_rules=all` |
+| a limit of N announcements a heartbeat (`pushpull`, `pushpull-all`) | `segment_max_ihave_messages=N`, `smsg_pp_limit=N` |
+
+**Other situations:**
+
+| Situation | `-set` |
+|---|---|
+| Nobody is cut off | `smsg_cutoff_pct=` |
+| One node in ten answers no request | `smsg_silent_pct=10` |
+| Only one node in ten follows Gossipsub-Plus, the others run stock gossipsub (`plus.toml`) | `smsg_adopt=10` |
+| Latencies 2.65 times as long | `segment_latency_scale=2.65` |
+| A home node proposes the block; the operator sends the payload and the columns once it has the block | `smsg_proposer_own=1`, and in `smsg_bg` `pubs=proposer:home` for the block and `after=block` for the payload and the columns |
+| Slots 2 to 4 have no block, and slot 5 has a block of 2,326,324 B; slot 5 is read | `smsg_slots=5`, and in `smsg_bg` `slots=1,5` for every kind and `slotbytes=5:2326324` for the block |
+
+### plain (`scenarios/pq-orbit/plain.toml`)
+
+The slot on stock gossipsub.
+
+- **Knobs:** `smsg_bg` (the slot's other four kinds), `smsg_vote_rules = "arrival,hold"`, `smsg_publishers`,
+  `smsg_cutoff_pct = 10`, `segment_tiers`; `segment_seed` for the other seeds.
+- **Read first:** the `pairing digests` line, and in each slot the `by the cutoff` shares of every kind and tier, and
+  the `nodes [other home]` lines with one figure a node (`smsg_node_lines`).
+- **Wall and peak:** 6 min 47 s and 54.7 GiB (GODEBUG=disablethp=1 GOMAXPROCS=20 GOMEMLIMIT=262144MiB, on a 24-core AMD
+  EPYC 9254 server, beside one other run).
+
+### plus (`scenarios/pq-orbit/plus.toml`)
+
+The slot on Gossipsub-Plus.
+
+- **Knobs:** plain's, plus `segment_iwant_discipline_ms = 800`, `segment_offer_table`, `segment_offer_per_id = "none"`,
+  `segment_request_rules`, `segment_ask_order = "last"`, `segment_ihave_park*`, `segment_gossip_pace = 16`,
+  `segment_gossip_pace_peers = "spread"`, `segment_gossip_own_after_push` and `segment_gossip_own_wait = "10:1"`.
+- **Read first:** plain's lines, the `gossipsub-plus:` setup line, the `gossipsub-plus (cell so far)` lines and
+  `requests by kind [other home] in the slot`.
+- **Wall and peak:** 4 min 58 s and 44.4 GiB (GODEBUG=disablethp=1 GOMAXPROCS=20 GOMEMLIMIT=262144MiB, on a 24-core AMD
+  EPYC 9254 server, beside one other run).
+
+### pushpull (`scenarios/pq-orbit/pushpull.toml`)
+
+The slot on Gossipsub-Plus, with Gossipsub-PushPull for the block and the payload.
+
+- **Knobs:** plus's, plus `smsg_pp_kinds = "block,payload"`, `smsg_pp_r = 2`, and gossipsub's limit of 10 announcements a
+  heartbeat, which the sender knows (`segment_max_ihave_messages`, `smsg_pp_limit`, `segment_ihave_count = "ihave"`).
+- **Read first:** plus's lines, the `gossipsub-pushpull on …` setup line, and `push-pull (cell so far)`: the pushes made
+  because the limit on announcements was reached.
+- **Wall and peak:** 4 min 3 s and 41.6 GiB (GODEBUG=disablethp=1 GOMAXPROCS=20 GOMEMLIMIT=262144MiB, on a 24-core AMD
+  EPYC 9254 server, beside one other run).
+
+### pushpull-all (`scenarios/pq-orbit/pushpull-all.toml`)
+
+The slot on Gossipsub-Plus, with Gossipsub-PushPull for every message.
+
+- **Knobs:** pushpull's, with `smsg_pp_kinds = "votes,block,payload,columns,ptc"` and a limit of 512.
+- **Read first:** pushpull's lines.
+- **Wall and peak:** 2 min 59 s and 28.2 GiB (GODEBUG=disablethp=1 GOMAXPROCS=20 GOMEMLIMIT=262144MiB, on a 24-core AMD
+  EPYC 9254 server, beside one other run).
+
+### one-request (`scenarios/pq-orbit/one-request.toml`)
+
+The request rules and the slot of the PQ-Orbit simulations in Anton Nashatyrev's fork of jvm-libp2p, as near as Wavetank
+gets: longer latencies, votes at 3 s from operators and VPS nodes only, the payload in 64 parts, no payload votes, and
+nobody cut off. Three seeds were run (1024, 2048, 3072).
+
+- **Knobs:** `segment_iwant_discipline_ms = 200`, `segment_offer_table`, `segment_ihave_park` with a promise of 400 ms and
+  30 s without requests, `segment_idontwant_threshold = 16384`, `segment_latency_scale = 2.65`, `smsg_bg`,
+  `smsg_publishers`.
+- **Read first:** the second slot's lines, as Nashatyrev's report does.
+- **Wall and peak:** 7 min 29 s and 56.9 GiB (GODEBUG=disablethp=1 GOMAXPROCS=20 GOMEMLIMIT=262144MiB, on a 24-core AMD
+  EPYC 9254 server, beside one other run).

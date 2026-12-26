@@ -77,8 +77,8 @@ func smallSGSeacastFromEnv(getenv func(string) string) (*smallSGSeacast, error) 
 // smallSGSeacastCheck refuses the SEACAST row (sc) where it can't run: beside an arm other than the whole arm, which
 // gives no push degree; with SMSG_SG_WOOF, whose degrees are the WOOF preset's; on anything but the aggregates alone,
 // since the row is the binding's lone type, whose nodes keep no relations and send no JOIN, which more than one kind
-// and the votes' and the columns' custody need; and with SEGMENT_GOSSIP_PACE, which would pace the whole arm's router
-// too (gossipsub.PaceOpts), where the row's nodes take theirs from SMSG_SG_GOSSIP_PACE. kinds is SMSG_SG_KINDS' kinds,
+// and the votes' and the columns' custody need; and with SEGMENT_GOSSIP_PACE, which paces the whole arm's router
+// (gossipsub.Plus), where the row's nodes take theirs from SMSG_SG_GOSSIP_PACE. kinds is SMSG_SG_KINDS' kinds,
 // and getenv reads the environment.
 func smallSGSeacastCheck(sc *smallSGSeacast, armName string, woof bool, kinds map[string]bool, getenv func(string) string) error {
 	switch {

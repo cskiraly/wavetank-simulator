@@ -1,0 +1,72 @@
+# pushpull at seed 1024: the PQ-Orbit slot on Gossipsub-Plus, with Gossipsub-PushPull for the block and the payload. A
+# node pushes such a message to 2 mesh peers and announces it at once to the others. Its publisher pushes to its whole
+# mesh.
+#
+# Four slots of 12 s on 1000 nodes in five link classes, each node with 100 peers. A slot has the block (587,029 B, at
+# 0 s), the payload (1 MiB, at 1 s), 128 columns (44,072 B each, at 1 s), 256 votes (2,408 B each) and 32 payload
+# votes (2,314 B each, at 9 s). A vote leaves when its voter has the block, at 3 s at the latest, and a node keeps a
+# vote back until it has that block itself. Seven votes in eight come from the operators (tier pools). One node in ten
+# of each class is cut off: its mesh peers send it nothing, so only gossip and its own requests bring it messages.
+#
+# The knobs are those of the runs that compared the variants. Change segment_seed to 2048, 3072, 4096, 5120 or 6144
+# for their other seeds. docs/scenarios.md, "PQ-Orbit's slot", has the values for the other windows and situations. A
+# run takes up to 50 GiB of memory: run it on a server, with GOMEMLIMIT=262144MiB and GODEBUG=disablethp=1 as these
+# runs did.
+
+cell = "small"
+segment_arms = "whole"
+segment_ask_order = "last"
+segment_chunked_write = 1
+segment_deadline_ms = 3000
+segment_degree = 100
+segment_det_rand = 1
+segment_fail_queue_size = 1000
+segment_gossip_own_after_push = 1
+segment_gossip_own_wait = "10:1"
+segment_gossip_pace = 16
+segment_gossip_pace_peers = "spread"
+segment_ihave_count = "ihave"
+segment_ihave_park = 1
+segment_ihave_park_k = 1
+segment_ihave_park_promise_ms = 1600
+segment_ihave_park_ttl_ms = 1
+segment_intern = 1
+segment_intern_early = 1
+segment_iwant_discipline_ms = 800
+segment_latency_model = "geo"
+segment_max_idontwant_messages = 1000
+segment_max_ihave_messages = 10
+segment_mesh_sizes = 1000
+segment_no_sign = 1
+segment_offer_per_id = "none"
+segment_offer_per_peer = 1672
+segment_offer_refusals = 1
+segment_offer_table = 1
+segment_payload_bytes = 2408
+segment_request_rules = "parked,checks,replace"
+segment_seed = 1024
+segment_slow_tests = 1
+segment_streamed_read = 1
+segment_tiers = "pools:100:10000/10000,vps:600:500/500,upper:100:200/100,mid:100:100/50,home:100:50/25"
+smsg_aggregators = 16
+smsg_bg = "block topics=1 count=1 bytes=587029 at=0 cutoff=3000 pubs=proposer:pools members=all;payload topics=1 count=1 bytes=1048576 at=1000 cutoff=6000 pubs=proposer:pools members=all;columns topics=128 count=1 bytes=44072 at=1000 cutoff=6000 pubs=proposer:pools members=pools:all,vps:16,upper:8,mid:8,home:8;ptc topics=1 count=32 bytes=2314 at=9000 cutoff=12000 pubs=mix:pools=2016,vps=192,upper=32,mid=32,home=32 members=all"
+smsg_bytes = 2408
+smsg_count = 256
+smsg_cutoff_pct = 10
+smsg_deadline_ms = 5000
+smsg_node_lines = 1
+smsg_parts = 96
+smsg_pp_kinds = "block,payload"
+smsg_pp_limit = 10
+smsg_pp_r = 2
+smsg_publishers = "mix:pools=2016,vps=192,upper=32,mid=32,home=32"
+smsg_release_ms = 3000
+smsg_slots = 4
+smsg_slot_ms = 12000
+smsg_spread_ms = 0
+smsg_start_grid = 1
+smsg_subnets = 1
+smsg_validate_queue = 1000
+smsg_verify_us = 32
+smsg_verify_workers = 4
+smsg_vote_rules = "arrival,hold"

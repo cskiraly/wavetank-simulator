@@ -226,6 +226,12 @@ var assemblyChildCases = []assemblyChildCase{
 		"SEGMENT_PAIR_UEP=2"}},
 	{"variant/phase", []string{"SEGMENT_ARMS=phase", "SEGMENT_A_PHASE_R_FAST=5", "SEGMENT_DATACENTER_PCT=25"}},
 	{"variant/whole", []string{"SEGMENT_PAIR=one"}},
+	// Gossipsub-Plus on the whole arm: the research's settings, the pace alone, and a park without the discipline.
+	{"variant/whole", []string{"SEGMENT_IWANT_DISCIPLINE_MS=200", "SEGMENT_OFFER_TABLE=1", "SEGMENT_OFFER_REFUSALS=1",
+		"SEGMENT_OFFER_PER_PEER=18448", "SEGMENT_IHAVE_PARK=1", "SEGMENT_IHAVE_PARK_K=1", "SEGMENT_IHAVE_PARK_PROMISE_MS=400",
+		"SEGMENT_IHAVE_PARK_TTL_MS=30000", "SEGMENT_GOSSIP_PACE=16"}},
+	{"variant/whole", []string{"SEGMENT_GOSSIP_PACE=16"}},
+	{"variant/whole", []string{"SEGMENT_IHAVE_PARK=1"}},
 	{"shaped", nil},
 	{"warmup", []string{"SEGMENT_WARMUP_BYTES=-1"}},
 	{"failpublish", []string{"SEGMENT_FAIL_PUBLISH_WITHHOLD=3"}},

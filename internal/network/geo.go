@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"net"
 	"sort"
+	"strconv"
 	"time"
 
+	"github.com/cskiraly/wavetank-simulator/internal/scenario"
 	simlibp2p "github.com/libp2p/go-libp2p/x/simlibp2p"
 	"github.com/marcopolo/simnet"
 )
@@ -46,7 +48,8 @@ func GeoMix(x uint64) uint64 {
 // GeoLatency builds the packet-latency function over n nodes and returns it with a summary
 // of the realized pair distribution. Node identity is recovered from simnet's deterministic
 // index-to-IP mapping (IntToPublicIPv4: the low three octets carry index+1).
-func GeoLatency(t interface{ Helper() }, seed uint64, n int) (simlibp2p.LatencyFunc, string) {
+// SEGMENT_LATENCY_SCALE multiplies every latency (GeoLatencyPair).
+func GeoLatency(t TB, seed uint64, n int) (simlibp2p.LatencyFunc, string) {
 	fn, summary, _ := GeoLatencyPair(t, seed, n)
 	return fn, summary
 }
@@ -76,8 +79,27 @@ func GeoRegions(seed uint64, n int) []int {
 // The two-publisher driver needs the modelled one-way latency between two specific nodes -- to
 // place the proposer at a chosen distance from the builder, and to model a direct proposer-builder
 // channel as exactly one hop rather than as a guess.
-func GeoLatencyPair(t interface{ Helper() }, seed uint64, n int) (simlibp2p.LatencyFunc, string, func(i, j int) time.Duration) {
+//
+// SEGMENT_LATENCY_SCALE=<f> multiplies every latency of the model, a pair's and a packet's alike, and the
+// summary says so; the pairs keep their regions and their order.
+func GeoLatencyPair(t TB, seed uint64, n int) (simlibp2p.LatencyFunc, string, func(i, j int) time.Duration) {
 	t.Helper()
+	fn, summary, pair := geoLatencyPair(seed, n)
+	v := scenario.Getenv("SEGMENT_LATENCY_SCALE")
+	if v == "" {
+		return fn, summary, pair
+	}
+	f, err := strconv.ParseFloat(v, 64)
+	if err != nil || !(f > 0 && f <= 10) {
+		t.Fatalf("bad SEGMENT_LATENCY_SCALE %q (want a factor above 0, at most 10)", v)
+	}
+	scaled := func(d time.Duration) time.Duration { return time.Duration(float64(d) * f) }
+	return func(p *simnet.Packet) time.Duration { return scaled(fn(p)) }, fmt.Sprintf("%s; every latency times %s", summary, v),
+		func(i, j int) time.Duration { return scaled(pair(i, j)) }
+}
+
+// geoLatencyPair is GeoLatencyPair before SEGMENT_LATENCY_SCALE.
+func geoLatencyPair(seed uint64, n int) (simlibp2p.LatencyFunc, string, func(i, j int) time.Duration) {
 	region := GeoRegions(seed, n)
 	pair := func(i, j int) time.Duration {
 		if i == j {
