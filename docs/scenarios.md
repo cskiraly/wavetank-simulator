@@ -563,6 +563,10 @@ peer. `-set` changes that and the limit on announcements:
 | a window measured for each topic, from 800 ms on | `segment_request_rules=all,topics` |
 | a repeated request goes to a random announcer, or to the one expected to answer soonest | `segment_ask_order=random`, or `soonest` |
 | a limit of N announcements a heartbeat (`pushpull`, `pushpull-all`) | `segment_max_ihave_messages=N`, `smsg_pp_limit=N` |
+| the operators and the VPS nodes ask for pushes, and every node pushes to all that ask (`pushpull-all`) | `smsg_pp_want=pools,vps` |
+| the same, and a slower node pushes to two of them at most | `smsg_pp_want=pools,vps`, `smsg_pp_want_all=pools,vps` |
+| the same, on top of push-pull's own two pushes | the two above, and `smsg_pp_others=share` |
+| only the publisher pushes (`pushpull-all`) | `smsg_pp_r=0` |
 
 **Other situations:**
 

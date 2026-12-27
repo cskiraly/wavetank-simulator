@@ -169,7 +169,7 @@ func (p *Plus) Opts(i int) []pubsub.Option {
 		opts = append(opts, pubsub.WithPacedGossip(p.tick, 0))
 	}
 	opts = append(opts, p.rules.gossipOpts(i)...)
-	return append(opts, p.Pull.opts()...)
+	return append(opts, p.Pull.opts(i)...)
 }
 
 // Ordered reports whether the cell sets whom a retry asks (SEGMENT_ASK_ORDER).

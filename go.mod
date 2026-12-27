@@ -114,9 +114,9 @@ require (
 // branch wavetank): the router hooks seacast-go's gossipsub binding drives (RouterHooks), at the commit
 // that binding pins (de8231c); five commits for simulations on top: the router's random choices drawn
 // from a seeded source, memory savers for large networks (each off by default), and orders kept
-// deterministic under a seeded source; and seventeen commits with the rules of Gossipsub-Plus and
+// deterministic under a seeded source; and eighteen commits with the rules of Gossipsub-Plus and
 // Gossipsub-PushPull, all off by default.
-replace github.com/libp2p/go-libp2p-pubsub => github.com/cskiraly/go-libp2p-pubsub v0.17.1-0.20261226095643-8d9da60f90b8
+replace github.com/libp2p/go-libp2p-pubsub => github.com/cskiraly/go-libp2p-pubsub v0.17.1-0.20261226230409-69b708ee8cc0
 
 // simnet v0.0.7 with eight changes (THIRD_PARTY_NOTICES lists them), among them a rate link whose
 // burst is sized in line time, so that a 50 Mbps link delivers 50 Mbps on the real clock, and the

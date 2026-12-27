@@ -57,6 +57,9 @@ type PushPull struct {
 	// Limit is the receivers' limit of announcements a peer and heartbeat: at that many, a router pushes a message
 	// instead of announcing it. 0: it announces whatever the limit.
 	Limit int
+	// Choice is what node i does with its peers' wishes for pushes, nil for a node that asks nobody. Nil: no node does.
+	Choice func(i int) *pubsub.PushChoice
+	Wishes string // for the setup line, with Choice
 }
 
 // rules are a cell's settings of this file's knobs.
@@ -222,14 +225,19 @@ func (r *rules) gossipOpts(i int) (opts []pubsub.Option) {
 	return opts
 }
 
-// opts are the options of Gossipsub-PushPull, after every other rule's; none when the cell doesn't run it.
-func (pp *PushPull) opts() (opts []pubsub.Option) {
+// opts are node i's options of Gossipsub-PushPull, after every other rule's; none when the cell doesn't run it.
+func (pp *PushPull) opts(i int) (opts []pubsub.Option) {
 	if pp == nil {
 		return nil
 	}
 	opts = append(opts, pubsub.WithPushPull(pp.Match, pp.R))
 	if pp.Limit > 0 {
 		opts = append(opts, pubsub.WithAnnounceLimit(pp.Limit))
+	}
+	if pp.Choice != nil {
+		if c := pp.Choice(i); c != nil {
+			opts = append(opts, pubsub.WithPushChoice(*c))
+		}
 	}
 	return opts
 }
@@ -282,7 +290,7 @@ func (pp *PushPull) SetupLine() string {
 		limit = fmt.Sprintf("pushed instead of announced to a peer that got %d announcements in the last heartbeat interval", pp.Limit)
 	}
 	return fmt.Sprintf("gossipsub-pushpull on %s: a message is pushed to %d mesh peers less those that have it, and announced to the rest at once; "+
-		"the publisher pushes to its whole mesh; %s", pp.Kinds, pp.R, limit)
+		"the publisher pushes to its whole mesh; %s%s", pp.Kinds, pp.R, limit, pp.Wishes)
 }
 
 // knownAs says, by the order, which choices pubsub.RequestOrderStat.Known counts.

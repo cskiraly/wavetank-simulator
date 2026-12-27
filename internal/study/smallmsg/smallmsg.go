@@ -1750,7 +1750,8 @@ func runSmall(t cell.TB, b cell.Bubble, cfg smallConfig, v *cell.MeshVariant, p 
 			w.topicKind[w.kindTopic(c, s)] = c
 		}
 	}
-	if pp := smallPushPull(t, v, w.kinds, w.topicKind); pp != nil {
+	pp, wishes := smallPushPull(t, v, w.kinds, w.topicKind, w.class, w.classes) // SMSG_PP_KINDS, nil without it
+	if pp != nil {
 		v.Plus.Pull = pp
 	}
 	order := newSmallOrder(&w, cfg.order, n) // SMSG_ORDER's record, nil without it
@@ -1777,7 +1778,7 @@ func runSmall(t cell.TB, b cell.Bubble, cfg smallConfig, v *cell.MeshVariant, p 
 	adopt := newSmallAdopt(t, v, &w, cut, p.Seed) // SMSG_ADOPT, nil without it
 	windows := newSmallWindows()
 	choices := newSmallChoices(t, v, &w, silent, p) // SEGMENT_ASK_ORDER's choices, nil without it
-	onHost, pubsubHost := cut.onHost(pt.OnHost()), failFirstOpen(t, n)
+	onHost, pubsubHost := wishes.onHost(cut.onHost(pt.OnHost())), failFirstOpen(t, n)
 	var sg *smallSG // SMSG_SG_KINDS (sg.go), made once the partitions are known, before any bubble
 	perNodeOpts := func(t cell.TB) func(i int) []pubsub.Option {
 		return func(i int) []pubsub.Option {

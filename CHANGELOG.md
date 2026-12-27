@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.8.0
+
+- Adds Gossipsub-PushPull where each node tells its peers whether it wants pushes or only announcements:
+  `SMSG_PP_WANT` names the link classes whose nodes ask for pushes, `SMSG_PP_WANT_ALL` those whose nodes push to every
+  mesh peer that asked, and `SMSG_PP_OTHERS=share` lets the other peers have their share of the `SMSG_PP_R` pushes. All
+  are off by default. Every node knows its peers' wishes from the start, so the messages that would carry them aren't
+  simulated.
+- docs/scenarios.md, "PQ-Orbit's slot", has the settings of the runs that compare three ways to act on these wishes, and
+  of a network where only the publisher pushes.
+
 ## v0.7.0
 
 - Adds two orders in which a router asks the next announcer of a message (`SEGMENT_ASK_ORDER`): `random`, and `soonest`,

@@ -12,7 +12,7 @@ Kinds: text (read as it is), flag (set or not), int, ms (milliseconds), duration
 default), mbps (megabits a second), list (comma-separated), refused (no cell reads it: a cell that runs with it set
 refuses to run). The default is the reading site's, as its source writes it.
 
-308 knobs.
+311 knobs.
 
 | Name | Kind | Default | What it does |
 |---|---|---|---|
@@ -281,7 +281,10 @@ refuses to run). The default is the reading site's, as its source writes it.
 | `SMSG_PHASE_ALL` | text |  | the phase arm forwards no topic by its phase (a control): every topic's ids are pushed and asked as stock gossipsub's, the votes' too. On Wavetank the phase arm runs only as the base of a seacast-go cell, with every kind on seacast-go (SMSG_SG_KINDS naming the votes and every kind of SMSG_BG), so it needs this; it refuses any other phase cell |
 | `SMSG_PP_KINDS` | text |  | <kind>,... of the slot's kinds, votes among them, each once: Gossipsub-PushPull on their topics, on the whole arm with Gossipsub-Plus's knobs: a node pushes a message to SMSG_PP_R mesh peers less those that have it and announces it to the rest at once, and the publisher pushes to its whole mesh (pubsub.WithPushPull; unset: none) |
 | `SMSG_PP_LIMIT` | int |  | at this many announcements sent to a peer within a heartbeat interval, a node pushes a message of SMSG_PP_KINDS to it instead of announcing it (pubsub.WithAnnounceLimit; unset: it announces whatever the receiver's limit) |
+| `SMSG_PP_OTHERS` | text |  | share: with SMSG_PP_WANT, the peers that didn't ask for pushes share in SMSG_PP_R's pushes, as without it (unset: they get announcements only) |
 | `SMSG_PP_R` | int | `2` | the mesh peers that a node pushes a message of SMSG_PP_KINDS to, less those that have it (2) |
+| `SMSG_PP_WANT` | text |  | <class>,... of SEGMENT_TIERS, each once: the receivers choose who pushes to them. The nodes of these classes ask their peers for pushes, and the others only for announcements (pubsub.WithPushChoice). Every node knows its peers' wishes from the start: no message carries them, and none is counted (unset: nobody chooses) |
+| `SMSG_PP_WANT_ALL` | text |  | <class>,... of SEGMENT_TIERS, each once: with SMSG_PP_WANT, the classes whose nodes push a message to every mesh peer that asked for pushes and lacks it. A node of another class keeps to SMSG_PP_R pushes (unset: every class) |
 | `SMSG_PROPOSER_OWN` | text |  | 1: with pubs=proposer: tiers of more than one name in SMSG_BG, each tier's proposers are drawn from a stream of its own, and the pools' tier keeps the ones it has alone, so a cell where another tier proposes the block keeps the builder of the cell where a pool does (unset: one stream for every tier) |
 | `SMSG_PUBLISHERS` | text |  | each message's publisher: drawn uniformly over the nodes; message k of T at node k·n/T (the payload cell's SEGMENT_PUBLISHER=rotate); one fixed node for every message; drawn uniformly over one SEGMENT_TIERS tier; or, with mix:<tier>=<w>[,<tier>=<w>...], a tier drawn with the whole-number weights, then a node of it uniformly |
 | `SMSG_RELEASE_MS` | ms | `0` | the votes' release from the slot's start, before each one's spread draw (0): a vote goes out at r plus its draw, and SMSG_DEADLINE_MS stays its cutoff from the slot's start |

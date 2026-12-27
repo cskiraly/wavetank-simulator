@@ -10,19 +10,120 @@ package smallmsg
 //	SMSG_PP_R=<r>                     the mesh peers a router pushes to, less those that have the message (2)
 //	SMSG_PP_LIMIT=<n>                 at n announcements sent to a peer within a heartbeat interval, a router pushes the
 //	                                  message to it instead (unset: it announces whatever the limit)
+//	SMSG_PP_WANT=<class>[,<class>...] the receivers choose: the nodes of these link classes (SEGMENT_TIERS) ask their
+//	                                  peers for pushes, and the others only for announcements (pubsub.WithPushChoice).
+//	                                  Every node knows its peers' wishes from the start: no message carries them, and
+//	                                  none is counted
+//	SMSG_PP_WANT_ALL=<class>,...      the classes whose nodes push a message to every mesh peer that asked for pushes and
+//	                                  lacks it (unset: every class). A node of another class keeps to SMSG_PP_R pushes
+//	SMSG_PP_OTHERS=share              the peers that didn't ask share in SMSG_PP_R's pushes, as without SMSG_PP_WANT
+//	                                  (unset: they get announcements only)
 
 import (
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"github.com/cskiraly/wavetank-simulator/internal/arm/gossipsub"
 	"github.com/cskiraly/wavetank-simulator/internal/cell"
 	"github.com/cskiraly/wavetank-simulator/internal/scenario"
+	pubsub "github.com/libp2p/go-libp2p-pubsub"
+	"github.com/libp2p/go-libp2p/core/host"
+	"github.com/libp2p/go-libp2p/core/peer"
 )
 
-// smallPushPull reads the knobs; nil without SMSG_PP_KINDS. kinds are the slot's kinds, topicKind each topic's.
-func smallPushPull(t cell.TB, v *cell.MeshVariant, kinds []smallKind, topicKind map[string]int) *gossipsub.PushPull {
+// smallWishes are the nodes that ask for pushes under SMSG_PP_WANT; nil without it, and onHost takes nil.
+type smallWishes struct {
+	want []bool
+	mu   sync.Mutex
+	ids  atomic.Pointer[map[peer.ID]bool] // the asking nodes' peer IDs, copied on each write
+}
+
+// onHost notes the asking nodes' peer IDs as the hosts come up, then calls next.
+func (s *smallWishes) onHost(next func(int, host.Host)) func(int, host.Host) {
+	if s == nil {
+		return next
+	}
+	return func(i int, h host.Host) {
+		if s.want[i] {
+			s.mu.Lock()
+			ids := map[peer.ID]bool{h.ID(): true}
+			for p := range *s.ids.Load() {
+				ids[p] = true
+			}
+			s.ids.Store(&ids)
+			s.mu.Unlock()
+		}
+		if next != nil {
+			next(i, h)
+		}
+	}
+}
+
+// smallClassesOf reads a knob that names link classes, each once, as the set of them; nil without it.
+func smallClassesOf(t cell.TB, knob string, classes []string) map[string]bool {
+	t.Helper()
+	v := scenario.Getenv(knob)
+	if v == "" {
+		return nil
+	}
+	of := make(map[string]bool)
+	for _, name := range strings.Split(v, ",") {
+		if !slices.Contains(classes, name) || of[name] {
+			t.Fatalf("%s names %q: want classes of SEGMENT_TIERS (%s), each once", knob, name, strings.Join(classes, ","))
+		}
+		of[name] = true
+	}
+	return of
+}
+
+// newSmallWishes reads SMSG_PP_WANT and its two companions into pp; nil without SMSG_PP_WANT.
+func newSmallWishes(t cell.TB, pp *gossipsub.PushPull, class, classes []string) *smallWishes {
+	t.Helper()
+	want, all := smallClassesOf(t, "SMSG_PP_WANT", classes), smallClassesOf(t, "SMSG_PP_WANT_ALL", classes)
+	others := scenario.Getenv("SMSG_PP_OTHERS")
+	if others != "" && others != "share" {
+		t.Fatalf("bad SMSG_PP_OTHERS %q (want share)", others)
+	}
+	if want == nil {
+		if all != nil || others != "" {
+			t.Fatalf("SMSG_PP_WANT_ALL and SMSG_PP_OTHERS need SMSG_PP_WANT")
+		}
+		return nil
+	}
+	s := &smallWishes{want: make([]bool, len(class))}
+	s.ids.Store(&map[peer.ID]bool{})
+	asking, pushing := 0, 0
+	for i, c := range class {
+		if s.want[i] = want[c]; want[c] {
+			asking++
+		}
+		if all == nil || all[c] {
+			pushing++
+		}
+	}
+	pp.Choice = func(i int) *pubsub.PushChoice {
+		return &pubsub.PushChoice{
+			Wants:  func(p peer.ID) bool { return (*s.ids.Load())[p] },
+			All:    all == nil || all[class[i]],
+			Others: others == "share",
+		}
+	}
+	rest := "announcements only"
+	if others == "share" {
+		rest = "their share of the pushes"
+	}
+	pp.Wishes = fmt.Sprintf("; %d nodes ask for pushes (SMSG_PP_WANT), %d push to every mesh peer that asked (SMSG_PP_WANT_ALL), "+
+		"and the peers that didn't ask get %s (SMSG_PP_OTHERS)", asking, pushing, rest)
+	return s
+}
+
+// smallPushPull reads the knobs; nil without SMSG_PP_KINDS. kinds are the slot's kinds, topicKind each topic's, class
+// each node's link class and classes their order.
+func smallPushPull(t cell.TB, v *cell.MeshVariant, kinds []smallKind, topicKind map[string]int, class, classes []string) (*gossipsub.PushPull, *smallWishes) {
 	t.Helper()
 	names := scenario.Getenv("SMSG_PP_KINDS")
 	degree, limit := scenario.Getenv("SMSG_PP_R"), scenario.Getenv("SMSG_PP_LIMIT")
@@ -30,7 +131,12 @@ func smallPushPull(t cell.TB, v *cell.MeshVariant, kinds []smallKind, topicKind 
 		if degree != "" || limit != "" {
 			t.Fatalf("SMSG_PP_R and SMSG_PP_LIMIT need SMSG_PP_KINDS")
 		}
-		return nil
+		for _, knob := range []string{"SMSG_PP_WANT", "SMSG_PP_WANT_ALL", "SMSG_PP_OTHERS"} {
+			if scenario.Getenv(knob) != "" {
+				t.Fatalf("%s needs SMSG_PP_KINDS", knob)
+			}
+		}
+		return nil, nil
 	}
 	if v.Plus == nil {
 		t.Fatalf("SMSG_PP_KINDS needs SEGMENT_ARMS=whole with Gossipsub-Plus's knobs, whose rules on requests it builds on")
@@ -61,6 +167,7 @@ func smallPushPull(t cell.TB, v *cell.MeshVariant, kinds []smallKind, topicKind 
 		}
 		pp.Limit = n
 	}
+	wishes := newSmallWishes(t, pp, class, classes)
 	t.Logf("      %s", pp.SetupLine())
-	return pp
+	return pp, wishes
 }
