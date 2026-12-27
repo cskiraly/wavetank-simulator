@@ -75,3 +75,35 @@ func TestSmallWishesRefused(t *testing.T) {
 		t.Error("a choice without SMSG_PP_WANT")
 	}
 }
+
+// TestSmallPushPullLimitCounts: SMSG_PP_LIMIT_COUNTS=control changes what counts towards SMSG_PP_LIMIT, says so in the
+// setup line, and needs the limit and the kinds.
+func TestSmallPushPullLimitCounts(t *testing.T) {
+	kinds, topicKind := []smallKind{{spec: smallKindSpec{name: "votes"}}}, map[string]int{"t": 0}
+	class, classes := []string{"pools"}, []string{"pools"}
+	for _, c := range []struct {
+		kinds, limit, counts, says string
+		any                        bool
+	}{
+		{kinds: "votes", limit: "10", counts: "control", any: true},
+		{kinds: "votes", limit: "10"},
+		{kinds: "votes", counts: "control", says: "bad SMSG_PP_LIMIT_COUNTS"},
+		{kinds: "votes", limit: "10", counts: "ihave", says: "bad SMSG_PP_LIMIT_COUNTS"},
+		{counts: "control", says: "needs SMSG_PP_KINDS"},
+	} {
+		t.Setenv("SMSG_PP_KINDS", c.kinds)
+		t.Setenv("SMSG_PP_LIMIT", c.limit)
+		t.Setenv("SMSG_PP_LIMIT_COUNTS", c.counts)
+		var pp *gossipsub.PushPull
+		got := slotsRefusal(func(t cell.TB) {
+			pp, _ = smallPushPull(t, &cell.MeshVariant{Plus: &gossipsub.Plus{}}, kinds, topicKind, class, classes)
+		})
+		if !strings.Contains(got, c.says) || (got == "") != (c.says == "") {
+			t.Errorf("%+v: failed with %q", c, got)
+			continue
+		}
+		if c.says == "" && (pp.AnyControl != c.any || strings.Contains(pp.SetupLine(), "10 RPCs with a control message") != c.any) {
+			t.Errorf("%+v: counts every RPC with a control message %t, setup %q", c, pp.AnyControl, pp.SetupLine())
+		}
+	}
+}

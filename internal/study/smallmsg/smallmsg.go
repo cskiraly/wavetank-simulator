@@ -2212,7 +2212,9 @@ func runSmall(t cell.TB, b cell.Bubble, cfg smallConfig, v *cell.MeshVariant, p 
 					t.Logf("        %s", l)
 				}
 				adopt.report(t, w, own, &rec, cut, first, base.at, cfg.deadline, func(i int) int64 { return cell.UploadStatsOf(nw.Pubsubs[i]).AllBytes },
-					func(i int) (on, of int) { return v.Plus.Runs(nw.Pubsubs[i]) })
+					func(i int) (wrong []string, of int) { return v.Plus.Runs(i, nw.Pubsubs[i]) })
+				adopt.extension(t, v.Plus.PushPull(), n, func(i int) peer.ID { return nw.Hosts[i].ID() }, func(i int) []peer.ID { return nw.Hosts[i].Network().Peers() },
+					func(i int) ([]peer.ID, bool) { return nw.Pubsubs[i].PushPullPeers() })
 				// Gossipsub-Plus's counters over every node since the cell's start; none on stock gossipsub.
 				for _, l := range v.Plus.Lines(nw.Pubsubs, w.class, w.classes) {
 					t.Logf("        %s", l)

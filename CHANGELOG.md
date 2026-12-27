@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.0
+
+- Adds Gossipsub-PushPull as an extension of gossipsub v1.3 (`SMSG_PP_EXTENSION`): a node says in its `Extensions` control
+  message that it takes announcements in place of pushes, and the nodes with push-pull push to every peer that hasn't said
+  so. `SMSG_PP_SAY` names the nodes that say it, with push-pull or without. The messages are really sent, when the nodes
+  connect, and each slot's report checks who knows what of whom.
+- Adds networks where only some nodes have push-pull and the others follow Gossipsub-Plus (`SMSG_ADOPT_OTHERS`). The
+  report names the nodes with push-pull in the order of its one-figure-a-node lines.
+- `SMSG_PP_LIMIT_COUNTS=control` lets a node count every RPC with a control message towards the announcement limit.
+- docs/scenarios.md, "PQ-Orbit's slot", has the settings of the runs that compare who says it. All of these are off by
+  default.
+
 ## v0.8.0
 
 - Adds Gossipsub-PushPull where each node tells its peers whether it wants pushes or only announcements:

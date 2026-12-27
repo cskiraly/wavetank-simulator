@@ -57,9 +57,32 @@ type PushPull struct {
 	// Limit is the receivers' limit of announcements a peer and heartbeat: at that many, a router pushes a message
 	// instead of announcing it. 0: it announces whatever the limit.
 	Limit int
+	// AnyControl counts every RPC with a control message towards Limit, and not only those with an IHAVE.
+	AnyControl bool
 	// Choice is what node i does with its peers' wishes for pushes, nil for a node that asks nobody. Nil: no node does.
 	Choice func(i int) *pubsub.PushChoice
 	Wishes string // for the setup line, with Choice
+	// Extension makes the nodes say in gossipsub v1.3's Extensions control message that they take announcements
+	// (pubsub.WithPushPullExtension), and announce only to peers that said it.
+	Extension bool
+	// Counted counts the pushes to the other peers towards R (pubsub.WithPushesCounted), with Extension.
+	Counted bool
+	// Says names the nodes that say it, whether or not they push and pull themselves: a node without Gossipsub-PushPull
+	// that says it takes the announcements, and one with it that doesn't gets the pushes. Nil: each node with
+	// Gossipsub-PushPull. With Extension.
+	Says func(i int) bool
+	Said string // for the setup line, with Says
+}
+
+// says reports whether node i says the extension; pulls: it has Gossipsub-PushPull.
+func (pp *PushPull) says(i int, pulls bool) bool {
+	if pp == nil || !pp.Extension {
+		return false
+	}
+	if pp.Says == nil {
+		return pulls
+	}
+	return pp.Says(i)
 }
 
 // rules are a cell's settings of this file's knobs.
@@ -207,8 +230,9 @@ func (r *rules) requestOpts(trace pubsub.RequestTrace) (opts []pubsub.Option) {
 	return opts
 }
 
-// gossipOpts are node i's rules on announcements, after the pace's option.
-func (r *rules) gossipOpts(i int) (opts []pubsub.Option) {
+// gossipOpts are node i's rules on announcements, after the pace's option. limits: with what it counts towards a peer's
+// limit, too.
+func (r *rules) gossipOpts(i int, limits bool) (opts []pubsub.Option) {
 	if r.byPeer {
 		opts = append(opts, pubsub.WithPacedGossipPeers())
 	}
@@ -219,7 +243,7 @@ func (r *rules) gossipOpts(i int) (opts []pubsub.Option) {
 		}
 		opts = append(opts, pubsub.WithOwnGossipTrace(func(o pubsub.OwnGossipRelease) { r.releases.add(i, o) }))
 	}
-	if r.ihaveOnly {
+	if r.ihaveOnly && limits {
 		opts = append(opts, pubsub.WithIHaveOnlyLimit())
 	}
 	return opts
@@ -233,10 +257,23 @@ func (pp *PushPull) opts(i int) (opts []pubsub.Option) {
 	opts = append(opts, pubsub.WithPushPull(pp.Match, pp.R))
 	if pp.Limit > 0 {
 		opts = append(opts, pubsub.WithAnnounceLimit(pp.Limit))
+		if pp.AnyControl {
+			opts = append(opts, pubsub.WithAnnounceLimitAnyControl())
+		}
 	}
 	if pp.Choice != nil {
 		if c := pp.Choice(i); c != nil {
 			opts = append(opts, pubsub.WithPushChoice(*c))
+		}
+	}
+	if pp.Extension {
+		if pp.says(i, true) {
+			opts = append(opts, pubsub.WithPushPullExtension())
+		} else {
+			opts = append(opts, pubsub.WithPushPullByExtension())
+		}
+		if pp.Counted {
+			opts = append(opts, pubsub.WithPushesCounted())
 		}
 	}
 	return opts
@@ -287,10 +324,16 @@ func (r *rules) setup() (parts []string) {
 func (pp *PushPull) SetupLine() string {
 	limit := "announced whatever the receiver's limit"
 	if pp.Limit > 0 {
-		limit = fmt.Sprintf("pushed instead of announced to a peer that got %d announcements in the last heartbeat interval", pp.Limit)
+		limit = fmt.Sprintf("pushed instead of announced to a peer that got %d %s in the last heartbeat interval", pp.Limit,
+			map[bool]string{false: "announcements", true: "RPCs with a control message (SMSG_PP_LIMIT_COUNTS=control)"}[pp.AnyControl])
+	}
+	towards := ""
+	if pp.Extension {
+		towards = "; towards the peers that said in gossipsub's Extensions control message that they take announcements, and pushes to the others " +
+			map[bool]string{false: "on top (SMSG_PP_EXTENSION=1)", true: "as a part of those (SMSG_PP_EXTENSION=count)"}[pp.Counted] + pp.Said
 	}
 	return fmt.Sprintf("gossipsub-pushpull on %s: a message is pushed to %d mesh peers less those that have it, and announced to the rest at once; "+
-		"the publisher pushes to its whole mesh; %s%s", pp.Kinds, pp.R, limit, pp.Wishes)
+		"the publisher pushes to its whole mesh; %s%s%s", pp.Kinds, pp.R, limit, pp.Wishes, towards)
 }
 
 // knownAs says, by the order, which choices pubsub.RequestOrderStat.Known counts.

@@ -567,6 +567,10 @@ peer. `-set` changes that and the limit on announcements:
 | the same, and a slower node pushes to two of them at most | `smsg_pp_want=pools,vps`, `smsg_pp_want_all=pools,vps` |
 | the same, on top of push-pull's own two pushes | the two above, and `smsg_pp_others=share` |
 | only the publisher pushes (`pushpull-all`) | `smsg_pp_r=0` |
+| half of the nodes have push-pull and say so, the others run stock gossipsub (`pushpull-all`) | `smsg_adopt=50`, `smsg_pp_extension=1` |
+| the same, and the others follow Gossipsub-Plus | the two above, and `smsg_adopt_others=plus` |
+| the same, and every node says that it takes announcements | the three above, and `smsg_pp_say=all` |
+| the same, and only the nodes below 500 Mbps say it | `smsg_adopt=50`, `smsg_adopt_others=plus`, `smsg_pp_extension=count`, `smsg_pp_say=home,mid,upper` |
 
 **Other situations:**
 

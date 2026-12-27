@@ -34,6 +34,7 @@ package gossipsub
 // the post "EIP-8411: What segmented payload diffusion is made of" (ethresear.ch topic 26025).
 
 import (
+	"cmp"
 	"fmt"
 	"strconv"
 	"strings"
@@ -61,6 +62,11 @@ type Plus struct {
 	// Adopts names the nodes that follow all this, in a network where the others are stock gossipsub; the study sets it
 	// like Pull. Nil: every node.
 	Adopts func(i int) bool
+	// OthersPlus makes the nodes that Adopts leaves out follow Gossipsub-Plus, without Pull and at gossipsub's own limits
+	// (SEGMENT_MAX_IHAVE_MESSAGES, SEGMENT_MAX_IDONTWANT_MESSAGES and SEGMENT_IHAVE_COUNT are for the others).
+	OthersPlus bool
+	// OthersLimits gives those nodes the cell's limits too, with OthersPlus. One that says Pull's extension has them anyway.
+	OthersLimits bool
 	// Trace reports node i's requests under SEGMENT_ASK_ORDER; the study sets it like Pull. Nil: nothing is reported.
 	Trace func(i int) pubsub.RequestTrace
 
@@ -139,12 +145,21 @@ func PlusFromEnv(t TB) *Plus {
 
 // Opts are node i's options: the limits first, which set every parameter; the discipline before the park and the table,
 // which need it; the table before its bound, its count and the rules on requests; the pace before the rules on
-// announcements; and Gossipsub-PushPull last. A node that does not adopt the rules has none.
+// announcements; and Gossipsub-PushPull last. A node that does not adopt the rules has none, or under OthersPlus all but
+// the limits and Gossipsub-PushPull; it has the limits where limits says so, and Gossipsub-PushPull's extension alone
+// where it says that.
 func (p *Plus) Opts(i int) []pubsub.Option {
-	if p == nil || (p.Adopts != nil && !p.Adopts(i)) {
+	if p == nil {
 		return nil
 	}
-	opts := p.rules.limitOpts()
+	adopts := p.Adopts == nil || p.Adopts(i)
+	if !adopts && !p.OthersPlus {
+		return nil
+	}
+	var opts []pubsub.Option
+	if p.limits(i, adopts) {
+		opts = p.rules.limitOpts()
+	}
 	if p.Window > 0 {
 		opts = append(opts, pubsub.WithIWantDiscipline(p.Window))
 		if p.Park {
@@ -168,29 +183,69 @@ func (p *Plus) Opts(i int) []pubsub.Option {
 	if p.Pace > 0 {
 		opts = append(opts, pubsub.WithPacedGossip(p.tick, 0))
 	}
-	opts = append(opts, p.rules.gossipOpts(i)...)
+	opts = append(opts, p.rules.gossipOpts(i, p.limits(i, adopts))...)
+	if !adopts {
+		if p.Pull.says(i, false) {
+			opts = append(opts, pubsub.WithPushPullExtension())
+		}
+		return opts
+	}
 	return append(opts, p.Pull.opts(i)...)
+}
+
+// limits reports whether node i has the cell's limits of announcements and of IDONTWANTs.
+func (p *Plus) limits(i int, adopts bool) bool {
+	return adopts || p.OthersPlus && (p.OthersLimits || p.Pull.says(i, false))
 }
 
 // Ordered reports whether the cell sets whom a retry asks (SEGMENT_ASK_ORDER).
 func (p *Plus) Ordered() bool { return p != nil && p.rules.ordered }
 
-// Runs reads from node ps's router how many of the cell's pieces it runs, of those that keep a count of their own: the
-// pace, the rules on requests, the retries' order and the publisher's wait. of is how many of them the cell has.
-func (p *Plus) Runs(ps *pubsub.PubSub) (on, of int) {
+// PushPull is the cell's Gossipsub-PushPull, nil without it.
+func (p *Plus) PushPull() *PushPull {
+	if p == nil {
+		return nil
+	}
+	return p.Pull
+}
+
+// Runs reads from node i's router ps which of the cell's pieces it runs, of those that can be read: the pace, the rules on
+// requests, the retries' order, the publisher's wait, Gossipsub-PushPull with a limit, whether it heeds its peers'
+// extension, and the limit of announcements. Whether it says the extension only its peers can tell. wrong names those that it runs and shouldn't, or the reverse, and of is how many the cell has.
+func (p *Plus) Runs(i int, ps *pubsub.PubSub) (wrong []string, of int) {
 	_, pace := ps.PacedGossipStats()
 	_, request := ps.RequestRulesStats()
 	_, order := ps.RequestOrderStats()
 	_, own := ps.OwnGossipStats()
-	for _, x := range []struct{ has, runs bool }{{p.Pace > 0, pace}, {p.rules.request != nil, request}, {p.rules.ordered, order}, {p.rules.ownWait, own}} {
+	_, pull := ps.AnnounceLimitPushes()
+	_, extension := ps.PushPullPeers()
+	adopts := p.Adopts == nil || p.Adopts(i)
+	for _, x := range []struct {
+		name              string
+		has, others, runs bool
+	}{
+		{"the pace", p.Pace > 0, true, pace}, {"the rules on requests", p.rules.request != nil, true, request},
+		{"the retries' order", p.rules.ordered, true, order}, {"the publisher's wait", p.rules.ownWait, true, own},
+		{"push-pull", p.Pull != nil && p.Pull.Limit > 0, false, pull}, {"the extension", p.Pull != nil && p.Pull.Extension, p.Pull.says(i, false), extension},
+	} {
 		if x.has {
 			of++
 		}
-		if x.runs {
-			on++
+		if x.runs != (x.has && (adopts || p.OthersPlus && x.others)) {
+			wrong = append(wrong, x.name)
 		}
 	}
-	return on, of
+	if p.rules.maxIHave > 0 || p.rules.ihaveOnly {
+		of++
+		limit, ihaveOnly := MeshParams().MaxIHaveMessages, false
+		if p.limits(i, adopts) {
+			limit, ihaveOnly = cmp.Or(p.rules.maxIHave, limit), p.rules.ihaveOnly
+		}
+		if n, only, _ := ps.IHaveLimit(); n != limit || only != ihaveOnly {
+			wrong = append(wrong, fmt.Sprintf("a limit of %d announcements (IHAVEs alone %t), not of %d (%t)", n, only, limit, ihaveOnly))
+		}
+	}
+	return wrong, of
 }
 
 // SetupLine says what the arm runs, for the cell's setup lines; empty without Gossipsub-Plus.
